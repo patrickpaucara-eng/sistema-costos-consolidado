@@ -200,7 +200,7 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     prop = A.propuestas(series, periodo, hall, rel)
     prev = previos(libro); val = prev["VALUACION_PROMEDIO"]; par = dict(PER=periodo, EMP=emp)
     nom = _nombres(libro)
-    _, aristas, _ = R.correr(h, par, prev)
+    _, aristas, resumen_reparto = R.correr(h, par, prev)
     acts, ind = [], {}
     for a in aristas:                                   # inductor de cada actividad hacia los objetos (P4C)
         if a["etapa"] in ("P4C", "P4E"): ind[a["origen"]] = (a["criterio"], a["total"])
@@ -223,6 +223,7 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
         if sintesis != "ESTIMADO" else []
     r["kardex"] = _kardex(libro, val, periodo, nom)
     r["modelo"] = _modelo(libro)
+    if resumen_reparto.get("reciproco"): r["reciproco"] = resumen_reparto["reciproco"]     # C38-11 (E46): recíproco publicado
     r["control"] = _control(aristas, r, nom, _registrado(libro, periodo, emp))
     r["datos_libro"] = _datos_libro(libro, periodo, nom)
     from reyna_local import normal as N
