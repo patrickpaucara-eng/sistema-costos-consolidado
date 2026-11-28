@@ -19,6 +19,7 @@ Monto del destino = monto del origen × medida del destino / Σ medidas (Decimal
 Publicación con ALG-09 (2 decimales, residuo al mayor bruto; empate, menor código)."""
 from decimal import Decimal as D, ROUND_HALF_UP, getcontext
 from collections import OrderedDict, defaultdict
+from reyna_local.flujo import valor_linea, LineaSinValor
 
 getcontext().prec = 28
 PENDIENTE = False
@@ -33,7 +34,7 @@ FICHA = dict(nombre="REPARTO_ETAPAS", version="2.0", vigente_desde="2026-01-01",
 CONSUME = {
     "(sin MCD) REGLA_REPARTO": ["ETAPA", "ORIGEN", "CRITERIO", "DESDE"],
     "(sin MCD) MEDIDA": ["PERIODO", "EMPRESA", "CRITERIO", "NIVEL", "DESTINO", "CANTIDAD"],
-    "(sin MCD) LINEA": ["EVENTO", "NUMERO", "RECURSO", "CANTIDAD", "COSTO_UNITARIO_DOCUMENTO"],
+    "(sin MCD) LINEA": ["EVENTO", "NUMERO", "RECURSO", "CANTIDAD", "COSTO_UNITARIO_DOCUMENTO", "LIN_MTO"],
     "EVENTO": ["NUMERO", "PERIODO", "EMPRESA", "OBJETO", "CENTRO"],
     "RECURSO": ["CODIGO", "TIPO_RECURSO"],
     "(sin MCD) TIPO_RECURSO": ["CODIGO", "ELEMENTO_COSTO"],
@@ -148,7 +149,10 @@ def _origenes(hechos, previos, ele, eventos):
             monto[("P1", rec)] += val[k] * parte; consumo[rec][("OBJ", str(obj))] += q - x
             if x: perdida[(rec, str(obj))][0] += val[k] - val[k] * parte; perdida[(rec, str(obj))][1] += x
         else:
-            m = _d(r["CANTIDAD"]) * _d(r["COSTO_UNITARIO_DOCUMENTO"])
+            try:                                  # C38-2: regla única del valor de la línea (monto; si no, cantidad × costo unitario)
+                m = valor_linea(r, mto="LIN_MTO", can="CANTIDAD", cu="COSTO_UNITARIO_DOCUMENTO", eve="EVENTO", num="NUMERO", decimal=True, contraste=False)
+            except LineaSinValor as ex:
+                raise Rechazo(str(ex)) from None
             if e == "IND" and cen and not obj:
                 directo_cen[(rec, str(cen))] += m       # K3: el documento ya identifica el centro
             else:
@@ -218,6 +222,30 @@ def _reciproco(pares, dests):
     return efectivo
 
 
+def _reciproco_detalle(et, lvl, pares, dests, propio):
+    """C38-11: lo que el recíproco resolvió, para publicarlo. X = propio + Pᵀ X (Gauss-Jordan en Decimal); envío de i a k =
+    X_i × fracción(i→k). Σ envíos a destinos finales = Σ propio (conserva)."""
+    n = len(pares); idx = {p: i for i, p in enumerate(pares)}
+    sh = {p: {k: v / sum(dests[p].values()) for k, v in dests[p].items()} for p in pares}
+    A = [[(D(1) if i == j else D(0)) - sh[pares[j]].get(pares[i], D(0)) for j in range(n)] + [propio[pares[i]]] for i in range(n)]
+    for c in range(n):
+        f = max(range(c, n), key=lambda r: abs(A[r][c])); A[c], A[f] = A[f], A[c]; piv = A[c][c]; A[c] = [x / piv for x in A[c]]
+        for r in range(n):
+            if r != c and A[r][c] != 0:
+                k = A[r][c]; A[r] = [x - k * y for x, y in zip(A[r], A[c])]
+    X = {pares[i]: A[i][n] for i in range(n)}
+    nombre = lambda nd: nd[1]
+    centros = [dict(codigo=nombre(p), tipo=p[0], propio=float(red(propio[p])), reciproco=float(red(X[p]))) for p in pares]
+    fracc, envios, ecuaciones = [], [], []
+    for p in pares:
+        for k, v in sorted(sh[p].items()):
+            fracc.append(dict(origen=nombre(p), destino=k[1], destino_nivel=k[0], par=k in idx, fraccion=float(round(v, 6))))
+            envios.append(dict(origen=nombre(p), destino=k[1], destino_nivel=k[0], par=k in idx, monto=float(red(X[p] * v))))
+        terminos = " + ".join(f"{float(round(sh[q][p], 6)):g}·{nombre(q)}" for q in pares if p in sh[q])
+        ecuaciones.append(f"{nombre(p)} = {float(red(propio[p])):,.2f}" + (f" + {terminos}" if terminos else ""))
+    return dict(etapa=et, nivel=lvl, centros=centros, fracciones=fracc, envios=envios, ecuaciones=ecuaciones)
+
+
 def correr(hechos, parametros, previos):
     """Ejecuta ALG-04 en memoria. Devuelve (saldos finales de OBJETO por elemento, aristas, resumen de centros)."""
     per, emp = parametros["PER"], parametros["EMP"]
@@ -239,7 +267,7 @@ def correr(hechos, parametros, previos):
         saldo[("OBJ", o)]["MD|PERDIDA"] += m
         aristas.append(dict(etapa="P1", origen=rec, org_tipo="REC", org_ele="MD|PERDIDA", destino=o, nivel="OBJ", elemento="MD|PERDIDA",
                             criterio="CAUSANTE", medida=x, total=x, monto=m, naturaleza="PERDIDA"))
-    ocio_gen = []
+    ocio_gen = []; reciproco_pub = []
     for paso in PASES:
         et, lvl = paso if isinstance(paso, tuple) else (paso, None)
         if et in ("P1", "P2", "P3", "P4A"):
@@ -270,6 +298,7 @@ def correr(hechos, parametros, previos):
                 _validar_destinos(et, n[1], c0, dd[n], lvl, act, cen)
             if any(k in dd for n in dd for k in dd[n]):
                 recip = _reciproco(sorted(dd), dd)
+                reciproco_pub.append(_reciproco_detalle(et, lvl, sorted(dd), dd, {n: sum(saldo[n].values(), D(0)) for n in dd}))
                 for n in [x for x in recip if x not in nodos and any(saldo[x].values())]: nodos.append(n)
         for n in sorted(nodos, key=lambda n: (n[0], n[1])):
             tot_n = sum(saldo[n].values())
@@ -325,7 +354,7 @@ def correr(hechos, parametros, previos):
     varados = [(n, sum(v.values())) for n, v in saldo.items() if n[0] in ("CEN", "ACT", "REC") and any(abs(x) > D("1e-12") for x in v.values())]
     if varados: raise Rechazo("R-53: monto varado en " + ", ".join(f"{n[1]} ({red(m)})" for n, m in sorted(varados)))
     final = {n[1]: dict(v) for n, v in saldo.items() if n[0] == "OBJ"}
-    return final, aristas, dict(propio=propio, recibido=recibido, distribuido=distrib, ocio=ocio_gen)
+    return final, aristas, dict(propio=propio, recibido=recibido, distribuido=distrib, ocio=ocio_gen, reciproco=reciproco_pub)
 
 
 def calcular(hechos, parametros, previos):

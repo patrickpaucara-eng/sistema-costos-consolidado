@@ -104,6 +104,12 @@ def validar(libro):
     for i, r in enumerate(g("EVENTO")): ref("EVENTO", i, "EVE_PER", str(r.get("EVE_PER")), pers, "PERIODO")
     for i, r in enumerate(g("LINEA")):
         ref("LINEA", i, "LIN_EVE", r.get("LIN_EVE"), eventos, "EVENTO"); ref("LINEA", i, "LIN_REC", r.get("LIN_REC"), recs, "RECURSO")
+        x = r.get("LIN_EXC")                             # C38-4 / C38-6: merma en exceso numérica y dentro de lo consumido
+        if x not in (None, ""):
+            if not _num(x): err.append(f"Hoja LINEA, fila {i + 2}: LIN_EXC = «{x}» no es un número (escriba solo la cantidad).")
+            elif float(x) < 0: err.append(f"Hoja LINEA, fila {i + 2}: LIN_EXC = {x} es negativo; el exceso de merma va de 0 a LIN_CAN.")
+            elif float(x) > 0 and (not _num(r.get("LIN_CAN")) or float(x) > float(r["LIN_CAN"])):
+                err.append(f"Hoja LINEA, fila {i + 2}: exceso mayor que lo consumido (LIN_EXC = {x}, LIN_CAN = {r.get('LIN_CAN')}).")
     for i, r in enumerate(g("REGLA_REPARTO")):
         ref("REGLA_REPARTO", i, "RRE_ORIGEN", r.get("RRE_ORIGEN"), recs | cens | acts, "RECURSO, CENTRO ni ACTIVIDAD")
         ref("REGLA_REPARTO", i, "RRE_CRIT", r.get("RRE_CRIT"), cris, "CRITERIO")
@@ -122,6 +128,10 @@ def validar(libro):
     for i, r in enumerate(g("VENTA")):
         ref("VENTA", i, "VTA_PER", str(r.get("VTA_PER")), pers, "PERIODO"); ref("VENTA", i, "VTA_REC", str(r.get("VTA_REC")), prods, "los productos de OBJETO")
         if not _num(r.get("VTA_ING")): err.append(f"Hoja VENTA, fila {i + 2}: el ingreso (VTA_ING) debe ser un número.")
+    if not err:                                          # C38-3: toda entrada al almacén derivada de LINEA debe tener valor
+        from .flujo import faltantes, LineaSinValor
+        try: faltantes(libro)
+        except LineaSinValor as ex: err += str(ex).split("; ")
     return err[:200]
 
 

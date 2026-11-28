@@ -31,6 +31,22 @@ def validar(r):
         if s.get("tipo") == "PROYECTADO_EST" and not all(k in s for k in ("p05", "p50", "p95")): e.append(f"serie {s.get('periodo')}: estocástico sin P05/P50/P95")
     for x in r["estado_resultados"]:
         if x.get("categoria") not in CATEGORIAS_NIIF18: e.append(f"estado_resultados: categoría inválida {x.get('categoria')}")
+    if 'reciproco' in r:                                 # C38-11 (E46): opcional; por grupo recíproco P4B / P4E
+        g_ = r['reciproco']
+        if not isinstance(g_, list): e.append('reciproco: debe ser una lista')
+        else:
+            for g in g_:
+                if not isinstance(g, dict) or any(not isinstance(g.get(k), list) for k in ('centros', 'fracciones', 'envios', 'ecuaciones')) \
+                        or g.get('etapa') not in ('P4B', 'P4E'):
+                    e.append('reciproco: estructura incompleta'); continue
+                num = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)
+                if any(not num(c.get('propio')) or not num(c.get('reciproco')) for c in g['centros']): e.append('reciproco: costo propio o recíproco no numérico')
+                elif any(not num(x.get('monto')) for x in g['envios']) or any(not num(x.get('fraccion')) for x in g['fracciones']):
+                    e.append('reciproco: envío o fracción no numérico')
+                else:
+                    finales = sum(x['monto'] for x in g['envios'] if not x.get('par'))
+                    if abs(finales - sum(c['propio'] for c in g['centros'])) > 0.05 * max(1, len(g['envios'])):
+                        e.append(f"reciproco {g['etapa']}: lo enviado a destinos finales ≠ Σ costo propio")
     if 'costeo_variable' in r:
         cv = r['costeo_variable']
         if not isinstance(cv, dict) or any(k not in cv for k in ('productos', 'fijos_periodo', 'punto_equilibrio_ventas', 'regresiones', 'no_controlables')):

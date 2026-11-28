@@ -23,6 +23,34 @@ def _num(v):
     except (TypeError, ValueError): return None
 
 
+class LineaSinValor(ValueError):
+    """Una línea cuyo valor no se puede determinar (o es contradictorio): se rechaza, nunca vale 0 en silencio."""
+
+
+def _ent(v):
+    return str(int(v)) if isinstance(v, float) and v == int(v) else str(v)
+
+
+def valor_linea(linea, mto="LIN_MTO", can="LIN_CAN", cu="LIN_CU_DOC", eve="LIN_EVE", num="LIN_NUM", decimal=False, tc=1.0, contraste=True):
+    """Regla ÚNICA del valor de una línea (C38-2): LIN_MTO si es número; si no, LIN_CAN × LIN_CU_DOC; si faltan los dos,
+    rechazo. Si existen monto y producto y difieren en más de 0.01, rechazo (dato contradictorio): nunca se elige uno.
+    Los nombres de columna se pueden cambiar (el reparto lee conceptos). decimal=True devuelve Decimal exacto.
+    LIN_CU_DOC está en la moneda del documento y LIN_MTO en la funcional: tc = EVENTO.EVE_TC. Quien no conoce el tipo de
+    cambio (reparto) pasa contraste=False: usa el monto funcional y no compara monedas distintas."""
+    from decimal import Decimal
+    m, q, c = _num(linea.get(mto)), _num(linea.get(can)), _num(linea.get(cu))
+    donde = f"LINEA evento {_ent(linea.get(eve))} número {_ent(linea.get(num))}"
+    tc = _num(tc) or 1.0
+    if contraste and m is not None and q is not None and c is not None and abs(q * c * tc - m) > 0.01:
+        raise LineaSinValor(f"{donde}: el monto ({m:,.2f}) no coincide con cantidad × costo unitario × tipo de cambio ({q:g} × {c:g} × {tc:g} = {q * c * tc:,.2f}); "
+                            "dato contradictorio, corrija uno de los dos")
+    if m is not None:
+        return Decimal(str(linea.get(mto)).strip()) if decimal else m
+    if q is not None and c is not None:
+        return Decimal(str(linea.get(can)).strip()) * Decimal(str(linea.get(cu)).strip()) * Decimal(repr(tc)) if decimal else q * c * tc
+    raise LineaSinValor(f"{donde}: falta monto o costo unitario (LIN_MTO, o LIN_CAN y LIN_CU_DOC)")
+
+
 def faltantes(libro):
     """Filas de KARDEX que corresponden a líneas de transacciones con efecto en almacén y aún no están en el kardex."""
     wb = load_workbook(libro, read_only=True, data_only=True)
@@ -49,7 +77,7 @@ def faltantes(libro):
         except (TypeError, ValueError):
             continue
     ev = {int(_num(e["EVE_NUM"])): e for e in eve if _num(e.get("EVE_NUM")) is not None}
-    nuevas = []
+    nuevas, sin_valor = [], []
     for l in lin:
         ne, nl = int(_num(l.get("LIN_EVE")) or 0), int(_num(l.get("LIN_NUM")) or 0)
         e = ev.get(ne)
@@ -59,10 +87,14 @@ def faltantes(libro):
             if fc == 0: continue
             alm = cabeceras.get(ne, {}).get(t.get("TKX_ALM")) or almacen_de.get(l["LIN_REC"])
             can = fc * (_num(l.get("LIN_CAN")) or 0)
-            val = round(_num(l.get("LIN_MTO")) or 0, 2) if can > 0 else None     # las entradas llevan su valor; las salidas se valúan (ALG-01)
+            val = None                                   # las entradas llevan su valor; las salidas se valúan (ALG-01)
+            if can > 0:                                  # C38-3: una compra sin valor no entra al kardex a 0: se rechaza
+                try: val = round(valor_linea(l, tc=e.get("EVE_TC")), 2)
+                except LineaSinValor as ex: sin_valor.append(f"Hoja LINEA: entrada al almacén de {l['LIN_REC']}, {ex}"); continue
             nuevas.append(dict(KDX_EVE=ne, KDX_LIN=nl, KDX_ALM=alm, KDX_PER=e.get("EVE_PER"), KDX_FEC=e.get("EVE_FEC"),
                                KDX_TRX=e.get("EVE_TRX"), KDX_CPB=e.get("EVE_CPB") or f"{e.get('EVE_TRX')}-{ne}", KDX_REC=l["LIN_REC"],
                                KDX_CAN=can, KDX_VAL=val))
+    if sin_valor: raise LineaSinValor("; ".join(sin_valor))
     return nuevas
 
 
@@ -90,7 +122,7 @@ def ajustes_compra(libro, sintesis="REAL"):
     for l in lin: por_ev.setdefault(int(_num(l.get("LIN_EVE")) or 0), []).append(l)
     alm_de = {}
     for k in kdx: alm_de.setdefault(k.get("KDX_REC"), k.get("KDX_ALM"))
-    mto = lambda l: _num(l.get("LIN_MTO")) if _num(l.get("LIN_MTO")) is not None else (_num(l.get("LIN_CAN")) or 0) * (_num(l.get("LIN_CU_DOC")) or 0)
+    mto = lambda l: valor_linea(l, tc=(ev.get(int(_num(l.get("LIN_EVE")) or 0)) or {}).get("EVE_TC"))   # C38-2: una sola regla
     filas, gasto = [], []
     def prorratear(n_ev, monto, fecha, periodo, motivo, n_ajuste, split=False, trx="AJV"):
         dest = [l for l in por_ev.get(n_ev, []) if es_inv(l.get("LIN_REC"))]

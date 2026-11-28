@@ -1721,6 +1721,12 @@ main#principal{padding-top:0}
       cell(panel,'h3',`Matrices de ${ETAPA[etapa]||etapa} · ${ELEM[elemento]||elemento}`);
       cell(panel,'p',`Configuración y reparto publicados para todos los destinos de este elemento. La parte de la OT seleccionada es S/ ${number(filas.filter(t=>t.etapa===etapa).reduce((a,t)=>a+t.monto,0))}. Las filas de diferencia se muestran tal como llegan del contrato; esta pantalla no las ajusta.`);
       const cerrar=cell(panel,'button','Ocultar matrices');cerrar.type='button';cerrar.className='secondary';cerrar.addEventListener('click',()=>{panel.hidden=true;});
+      (r.reciproco||[]).filter(g=>g.etapa===etapa).forEach(g=>{   // C38-11 (E46): el recíproco tal como lo resolvió el motor
+        cell(panel,'h4','Método recíproco · ecuaciones y solución');
+        const ec=cell(panel,'p',g.ecuaciones.join('   ·   '));ec.className='reciproco-ecuaciones';
+        tablaMatriz(panel,'Costo propio y costo recíproco (solución del sistema).',['Centro o actividad','Costo propio S/','Costo recíproco S/'],g.centros.map(c=>[c.codigo,`S/ ${number(c.propio)}`,`S/ ${number(c.reciproco)}`]));
+        tablaMatriz(panel,'Envíos: costo recíproco × fracción de servicio.',['Origen','Destino','Fracción','Monto enviado S/'],g.envios.map((x,i)=>[x.origen,x.destino+(x.par?' (par)':''),number((g.fracciones[i]||{}).fraccion*100)+' %',`S/ ${number(x.monto)}`]));
+      });
       if(!lista.length){cell(panel,'p','No hay tramos para esta etapa y elemento.');return;}
       const origenes=[...new Map(lista.map(t=>[t.origen,[t.origen,t.origen_nombre]])).values()].sort((a,b)=>a[1].localeCompare(b[1]));
       const destinos=[...new Map(lista.map(t=>[t.destino,[t.destino,t.destino_nombre]])).values()].sort((a,b)=>a[1].localeCompare(b[1]));
