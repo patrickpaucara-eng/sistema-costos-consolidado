@@ -68,13 +68,19 @@ def test_numero_como_texto_se_rechaza(tmp_path, hoja, columna):
     assert any(f'Hoja {hoja}, fila 2:' in e and columna in e for e in errores)
 
 
-def test_criterio_cero_es_detectado_por_la_validacion(tmp_path):
+def test_criterio_cero_se_rechaza_al_cargar(tmp_path):
     fuente = HOSTILES / '06_criterio_suma_cero.xlsx'
     ficha, errores = calculo_local.registrar(tmp_path, fuente.read_bytes(), fuente.name)
-    assert errores == []
+    assert any('Hoja MEDIDA' in e and 'DES_OT' in e and 'suma 0' in e for e in errores)
     assert any('Hoja MEDIDA' in a and 'DES_OT' in a and 'suma 0' in a for a in libro_dbd.advertencias(fuente))
-    with pytest.raises(ValueError, match='I8: P4C DES.*DES_OT suma cero'):
-        calculo_local.calcular(tmp_path, '2025-07', 'REAL', ficha['id'])
+
+
+def test_pieza24_libros_hostiles_con_expectativas_corregidas():
+    script = HOSTILES / 'verificar_pieza24.py'
+    p = subprocess.run([sys.executable, '-I', str(script), str(ROOT / 'src'), str(HOSTILES)],
+                       capture_output=True, text=True, timeout=300, cwd=ROOT)
+    assert p.returncode == 0, p.stdout + p.stderr
+    assert 'PIEZA 24: OK' in p.stdout
 
 
 def test_controles_sanos_y_dos_calculos_simultaneos(tmp_path):

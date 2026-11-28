@@ -178,6 +178,9 @@ def validar(libro):
         from .flujo import faltantes, LineaSinValor
         try: faltantes(libro)
         except LineaSinValor as ex: err += str(ex).split("; ")
+    if not err:                                          # C37-7 (E44): un inductor usado en un reparto que suma 0 se rechaza al cargar
+        err += [a.replace("; revisa si hay costo por repartir.", ": no se puede repartir con un inductor en cero; registra sus medidas o retira la regla.")
+                for a in advertencias(libro)]
     return err[:200]
 
 
