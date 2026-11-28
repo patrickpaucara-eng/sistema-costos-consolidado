@@ -15,13 +15,16 @@ OBLIGATORIAS = ["EMPRESA", "PERIODO", "OBJETO", "RECURSO", "TIPO_RECURSO", "EVEN
 OPCIONALES = ["CENTRO", "ACTIVIDAD", "KARDEX", "CLIENTE", "BLOQUE"]
 COLUMNAS_OPCIONALES = {"ACT_NIVEL", "REC_COMPORT", "REC_PCT_VAR", "REC_CTRL", "REC_EVIT", "REC_COQ", "CRI_RESP", "CRI_EVID"}     # Modelo 3 (Oria): vacío = actividad operativa; los libros anteriores siguen válidos
 ETAPAS_VALIDAS = ("P1", "P2", "P3", "P4A", "P4B", "P4D", "P4E", "P4C", "P5", "P6", "P7", "OCIO")   # OCIO: criterio propio del ocio de un origen
+# PT es producto terminado inventariable de la plantilla; CAP identifica cargos
+# capitalizables en compras. No son elementos de reparto directo.
+ELEMENTOS_RECURSO = frozenset({"MD", "MAT", "PD", "MOD", "SD", "IND", "PT", "CAP"})
 DE_DATOS = OBLIGATORIAS + OPCIONALES + ["INV_PROCESO", "ESTIMACION", "LIN_ESTIM", "RESULTADO_METODO", "ALERTA", "PARAM_CAMBIO"]
 DESCRIPCION = {
     "EMPRESA": "Una fila: código, nombre y moneda funcional.",
     "PERIODO": "Un periodo por mes, código AAAA-MM.",
     "OBJETO": "Objetos de costo (órdenes, lotes): número, producto (OBJ_PRO) y cantidad producida.",
     "RECURSO": "Recursos que consumen costo (materiales, personal, servicios, gastos) con su tipo.",
-    "TIPO_RECURSO": "Tipo de recurso → elemento de costo (MAT, PER, IND, ADM, VTA, FIN…).",
+    "TIPO_RECURSO": "Tipo de recurso → elemento de costo (MD/MAT, PD/MOD, SD, IND; PT y CAP para inventario).",
     "EVENTO": "Cabecera de cada documento del ERP (compra, consumo, planilla, gasto): periodo, fecha, objeto o centro.",
     "LINEA": "Detalle de cada documento: recurso, cantidad, costo unitario e importe.",
     "KARDEX": "Movimientos de almacén de materiales; las entradas llevan su valor (KDX_VAL).",
@@ -36,7 +39,7 @@ DESCRIPCION = {
 }
 
 
-def _tablas(libro, nombres):
+def _tablas(libro, nombres, incluir_fila=False):
     wb = load_workbook(libro, read_only=True, data_only=True); out = {}
     try:
         for n in nombres:
@@ -44,7 +47,12 @@ def _tablas(libro, nombres):
             filas = list(wb[n].iter_rows(values_only=True))
             if not filas: out[n] = ([], []); continue
             cab = [c for c in filas[0]]
-            datos = [dict(zip(cab, f)) for f in filas[1:] if f and any(v not in (None, "") for v in f)]
+            datos = []
+            for numero, f in enumerate(filas[1:], 2):
+                if not f or not any(v not in (None, "") for v in f): continue
+                fila = dict(zip(cab, f))
+                if incluir_fila: fila["_fila_excel"] = numero
+                datos.append(fila)
             out[n] = (cab, datos)
     finally:
         wb.close()
@@ -64,7 +72,7 @@ def validar(libro):
     """Lista de errores (vacía = el libro cumple el formato DBD). Nunca corrige: rechaza y explica."""
     err = []
     try:
-        t = _tablas(libro, OBLIGATORIAS + OPCIONALES)
+        t = _tablas(libro, OBLIGATORIAS + OPCIONALES, incluir_fila=True)
     except Exception:
         return ["El archivo no es un libro Excel (.xlsx) legible."]
     modelo = cabeceras_plantilla()
@@ -78,6 +86,10 @@ def validar(libro):
         if n in OBLIGATORIAS and not filas: err.append(f"Hoja {n} está vacía. {DESCRIPCION.get(n, '')}")
     if err: return err
     g = lambda n: t.get(n, ([], []))[1]
+    for r in g("TIPO_RECURSO"):
+        valor = r.get("TRE_ELE")
+        if str(valor or "").strip().upper() not in ELEMENTOS_RECURSO:
+            err.append(f"Hoja TIPO_RECURSO, fila {r['_fila_excel']}: elemento «{valor}» no reconocido (TRE_ELE).")
     emp = [r["EMP_COD"] for r in g("EMPRESA")]
     if len(emp) != 1: err.append("Hoja EMPRESA: debe tener exactamente una empresa.")
     pers = {str(r["PER_COD"]) for r in g("PERIODO")}
