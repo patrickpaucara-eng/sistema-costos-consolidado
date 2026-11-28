@@ -1,5 +1,6 @@
 """Exporta exclusivamente datos de un contrato de resultados ya calculado."""
 from html import escape
+import csv
 import json
 from pathlib import Path
 from uuid import uuid4
@@ -8,11 +9,12 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 from .contrato import validar
 
-TIPOS = {'resultados': '.xlsx', 'analitica': '.xlsx', 'proyeccion': '.xlsx', 'html': '.html', 'codigo': '.docx'}
+TIPOS = {'resultados': '.xlsx', 'analitica': '.xlsx', 'proyeccion': '.xlsx', 'entrada': '.xlsx', 'propuestas': '.xlsx', 'html': '.html', 'codigo': '.docx'}
 SECCIONES = {
     'resultados': [('Objetos', 'objetos'), ('Actividades', 'actividades'), ('Estado NIIF 18', 'estado_resultados')],
     'analitica': [('Relevancia', 'relevancia'), ('Hallazgos', 'hallazgos')],
     'proyeccion': [('Serie', 'serie'), ('Escenarios', 'escenarios'), ('Propuestas', 'propuestas')],
+    'propuestas': [('Propuestas', 'propuestas'), ('Escenarios', 'escenarios'), ('Relevancia', 'relevancia')],
 }
 
 
@@ -37,6 +39,12 @@ def _libro(resultados, tipo, destino):
                        ('Síntesis', resultados['sintesis']), ('Moneda', resultados['moneda']),
                        ('Origen', resultados.get('_nota', 'Resultado suministrado'))]:
         resumen.append([key, _celda(value)])
+    if tipo == 'resultados':
+        indicadores = libro.create_sheet('Indicadores')
+        indicadores.append(['Indicador', 'Valor'])
+        for key, value in resultados['kpi'].items(): indicadores.append([key, _celda(value)])
+    if tipo == 'propuestas':
+        resumen.append(['Impacto anual total', sum(float(row.get('impacto_anual') or 0) for row in resultados['propuestas'])])
     for nombre, campo in SECCIONES[tipo]:
         hoja = libro.create_sheet(nombre)
         rows = resultados[campo]
@@ -54,6 +62,31 @@ def _libro(resultados, tipo, destino):
     libro.close()
 
 
+def _entrada(destino, raiz=None):
+    raiz = Path(raiz or Path(__file__).resolve().parents[2])
+    libro = Workbook()
+    fuentes = libro.active
+    fuentes.title = 'FUENTES'
+    for archivo in (raiz / 'datos/frenosa/FUENTES.md', raiz / 'datos/frenosa_supuestos/LEEME.md'):
+        if not archivo.is_file():
+            raise ValueError('Falta la documentación de las fuentes del caso.')
+        fuentes.append([archivo.relative_to(raiz).as_posix()])
+        for linea in archivo.read_text(encoding='utf-8').splitlines(): fuentes.append([_celda(linea)])
+    archivos = sorted((raiz / 'datos/frenosa').glob('*.csv')) + sorted((raiz / 'datos/frenosa_supuestos').glob('*.csv'))
+    if not archivos: raise ValueError('No se encontraron datos de entrada.')
+    nombres = set()
+    for archivo in archivos:
+        nombre = archivo.stem[:31]
+        if nombre.casefold() in nombres: raise ValueError('Hay nombres de hojas duplicados.')
+        nombres.add(nombre.casefold())
+        hoja = libro.create_sheet(nombre)
+        with archivo.open(encoding='utf-8', newline='') as f:
+            for fila in csv.reader(f): hoja.append([_celda(valor) for valor in fila])
+        hoja.freeze_panes = 'A2'
+    libro.save(destino)
+    libro.close()
+
+
 def _html(resultados, destino):
     def tabla(rows):
         columnas = _columnas(rows)
@@ -62,7 +95,7 @@ def _html(resultados, destino):
         head = ''.join('<th>' + escape(str(c)) + '</th>' for c in columnas)
         body = ''.join('<tr>' + ''.join('<td>' + escape(str(r.get(c, ''))) + '</td>' for c in columnas) + '</tr>' for r in rows)
         return '<table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table>'
-    kpis = ''.join('<li><b>' + escape(k) + ':</b> ' + escape(str(v)) + '</li>' for k, v in resultados['kpi'].items())
+    kpis = ''.join('<div class="kpi" data-valor="' + escape(str(v), quote=True) + '"><span>' + escape(k.replace('_',' ').capitalize()) + '</span><strong>' + escape(f'{v:,.2f}' if isinstance(v,(int,float)) else str(v)) + '</strong></div>' for k, v in resultados['kpi'].items())
     secciones = ''.join('<h2>' + escape(nombre) + '</h2>' + tabla(resultados[campo])
                         for nombre, campo in [*SECCIONES['resultados'], *SECCIONES['analitica'], *SECCIONES['proyeccion']])
     # Dibuja valores publicados; la banda corresponde al margen P05–P95.
@@ -134,18 +167,18 @@ def _html(resultados, destino):
             puntos.append(f'{x+width*.3:.2f},{190-float(item.get("acumulado",0))*150:.2f}')
         chart += '<h2>Relevancia</h2><svg viewBox="0 0 780 220" role="img" aria-label="Relevancia">' + ''.join(barras) + '<polyline fill="none" stroke="#243f80" stroke-width="2" points="' + ' '.join(puntos) + '"/></svg>'
     documento = ('<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                 '<title>Resultados de costos</title><style>body{font:16px system-ui;margin:2rem;color:#15253d}'
+                 '<title>Resultados de costos</title><style>body{font:16px system-ui;margin:0;background:#f1f6f4;color:#152e39}main{max-width:1200px;margin:auto;padding:2rem}h1{color:#116b61}.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem}.kpi{background:white;border:1px solid #cbded8;border-radius:12px;padding:1rem}.kpi span,.kpi strong{display:block}.kpi strong{font-size:1.3rem;color:#116b61}svg{width:100%;max-width:950px;background:white;border-radius:12px}'
                  'table{border-collapse:collapse;display:block;overflow:auto;margin-bottom:2rem}td,th{border:1px solid #ccd6e0;'
-                 'padding:.5rem;text-align:left}th{background:#e8eff8}li{margin:.5rem}</style><h1>Resultados de costos</h1><p>'
+                 'padding:.5rem;text-align:left}th{background:#e8eff8}li{margin:.5rem}</style><main><h1>Resultados de costos</h1><p>'
                  + escape(str(resultados.get('_nota', 'Resultado suministrado'))) + ' · ' + escape(resultados['periodo_actual'])
-                 + ' · ' + escape(resultados['sintesis']) + '</p><ul>' + kpis + '</ul>' + chart + secciones + '</html>')
+                 + ' · ' + escape(resultados['sintesis']) + '</p><div class="kpis">' + kpis + '</div>' + chart + secciones + '</main></html>')
     destino.write_text(documento, encoding='utf-8')
 
 
 def exportar(resultados, tipo, carpeta):
     if tipo not in TIPOS:
         raise ValueError('El tipo de reporte no existe.')
-    if tipo != 'codigo':
+    if tipo not in ('codigo', 'entrada'):
         if not isinstance(resultados, dict):
             raise ValueError('Se requieren resultados para exportar.')
         try:
@@ -158,7 +191,9 @@ def exportar(resultados, tipo, carpeta):
     carpeta.mkdir(parents=True, exist_ok=True, mode=0o700)
     destino = carpeta / (tipo + '-' + uuid4().hex + TIPOS[tipo])
     try:
-        if tipo in SECCIONES:
+        if tipo == 'entrada':
+            _entrada(destino)
+        elif tipo in SECCIONES:
             _libro(resultados, tipo, destino)
         elif tipo == 'html':
             _html(resultados, destino)
