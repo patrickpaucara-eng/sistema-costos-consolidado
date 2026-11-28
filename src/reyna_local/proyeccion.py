@@ -5,6 +5,12 @@ from math import ceil, isfinite
 from pathlib import Path
 
 from metodos import reparto_etapas as R
+from .flujo import valor_linea
+
+
+def _es_num(v):
+    try: float(v); return v not in (None, '') and not isinstance(v, bool)
+    except (TypeError, ValueError): return False
 from .analisis import pronostico_puntual
 
 
@@ -83,6 +89,9 @@ def proyectar_hechos(hechos, previos, empresa, periodo_base, objetos, recursos, 
         if std and q0: scale=float(std)*float(obj_info[oid].get('OBJ_CAN') or 0)*vol(products[oid])/q0
         new=deepcopy(line);new['EVENTO']=eid[old];new['CANTIDAD']=float(line.get('CANTIDAD') or 0)*scale
         if line.get('COSTO_UNITARIO_DOCUMENTO') is not None: new['COSTO_UNITARIO_DOCUMENTO']=float(line['COSTO_UNITARIO_DOCUMENTO'])*pre(rec)
+        if _es_num(line.get('LIN_MTO')):                 # C38-2: el monto escala igual que cantidad × costo unitario
+            new['LIN_MTO']=float(line['LIN_MTO'])*scale*pre(rec)
+            if new.get('COSTO_UNITARIO_DOCUMENTO') is not None and new['CANTIDAD']: new['COSTO_UNITARIO_DOCUMENTO']=new['LIN_MTO']/new['CANTIDAD']
         clone_lines.append(new); factors_line[(old,str(line['NUMERO']))]=(scale*pre(rec),rec)
     units={str(c['CRI_COD']):str(c.get('CRI_UNI') or '') for c in criterios}
     for row in hechos['(sin MCD) MEDIDA']:
@@ -123,11 +132,12 @@ def proyectar_hechos(hechos, previos, empresa, periodo_base, objetos, recursos, 
         if is_material:
             current=sum(float(v) for typ,key,concept,v in cloned_valuation if typ=='SALIDA' and concept=='MONTO' and any(key.startswith(p) for p in prefixes))
         else:
-            current=sum(float(x.get('CANTIDAD') or 0)*float(x.get('COSTO_UNITARIO_DOCUMENTO') or 0) for x in selected)
+            current=sum(float(valor_linea(x, mto='LIN_MTO', can='CANTIDAD', cu='COSTO_UNITARIO_DOCUMENTO', eve='EVENTO', num='NUMERO')) for x in selected)
         if target and current<=0: raise ValueError(f'El bloque {rec} no tiene líneas base valorizadas')
         ratio=target/current if current else 0
         for line in selected:
             if line.get('COSTO_UNITARIO_DOCUMENTO') is not None: line['COSTO_UNITARIO_DOCUMENTO']*=ratio
+            if _es_num(line.get('LIN_MTO')): line['LIN_MTO']=float(line['LIN_MTO'])*ratio
         if is_material:
             cloned_valuation = [(typ,key,concept,float(v)*ratio if typ=='SALIDA' and concept=='MONTO' and any(key.startswith(p) for p in prefixes) else v) for typ,key,concept,v in cloned_valuation]
         block_info.append({'recurso':rec,'requerido':required,'bloques':count,'monto':round(target,2)})

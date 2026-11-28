@@ -19,6 +19,7 @@ Monto del destino = monto del origen × medida del destino / Σ medidas (Decimal
 Publicación con ALG-09 (2 decimales, residuo al mayor bruto; empate, menor código)."""
 from decimal import Decimal as D, ROUND_HALF_UP, getcontext
 from collections import OrderedDict, defaultdict
+from reyna_local.flujo import valor_linea, LineaSinValor
 
 getcontext().prec = 28
 PENDIENTE = False
@@ -33,7 +34,7 @@ FICHA = dict(nombre="REPARTO_ETAPAS", version="2.0", vigente_desde="2026-01-01",
 CONSUME = {
     "(sin MCD) REGLA_REPARTO": ["ETAPA", "ORIGEN", "CRITERIO", "DESDE"],
     "(sin MCD) MEDIDA": ["PERIODO", "EMPRESA", "CRITERIO", "NIVEL", "DESTINO", "CANTIDAD"],
-    "(sin MCD) LINEA": ["EVENTO", "NUMERO", "RECURSO", "CANTIDAD", "COSTO_UNITARIO_DOCUMENTO"],
+    "(sin MCD) LINEA": ["EVENTO", "NUMERO", "RECURSO", "CANTIDAD", "COSTO_UNITARIO_DOCUMENTO", "LIN_MTO"],
     "EVENTO": ["NUMERO", "PERIODO", "EMPRESA", "OBJETO", "CENTRO"],
     "RECURSO": ["CODIGO", "TIPO_RECURSO"],
     "(sin MCD) TIPO_RECURSO": ["CODIGO", "ELEMENTO_COSTO"],
@@ -148,7 +149,10 @@ def _origenes(hechos, previos, ele, eventos):
             monto[("P1", rec)] += val[k] * parte; consumo[rec][("OBJ", str(obj))] += q - x
             if x: perdida[(rec, str(obj))][0] += val[k] - val[k] * parte; perdida[(rec, str(obj))][1] += x
         else:
-            m = _d(r["CANTIDAD"]) * _d(r["COSTO_UNITARIO_DOCUMENTO"])
+            try:                                  # C38-2: regla única del valor de la línea (monto; si no, cantidad × costo unitario)
+                m = valor_linea(r, mto="LIN_MTO", can="CANTIDAD", cu="COSTO_UNITARIO_DOCUMENTO", eve="EVENTO", num="NUMERO", decimal=True)
+            except LineaSinValor as ex:
+                raise Rechazo(str(ex)) from None
             if e == "IND" and cen and not obj:
                 directo_cen[(rec, str(cen))] += m       # K3: el documento ya identifica el centro
             else:

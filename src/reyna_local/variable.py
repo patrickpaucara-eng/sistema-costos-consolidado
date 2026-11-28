@@ -97,6 +97,8 @@ def analizar_libro(libro, resultado, hechos, par, previos, por_periodo, estimaci
     resources = [r for r in tablas['RECURSO'] if r.get('REC_EMP') in (None, '', emp)]
     types = {str(t['TRE_COD']): str(t.get('TRE_ELE') or '') for t in tablas['TIPO_RECURSO']}
     material = {str(r['REC_COD']) for r in resources if types.get(str(r.get('REC_TRE'))) in ('MAT', 'MD')}
+    from reyna_local.flujo import valor_linea
+    con_valor = {str(r['REC_COD']) for r in resources if R.ELEM.get(types.get(str(r.get('REC_TRE')))) not in (None, 'MD')}
     periods = {str(p['PER_COD']): int(p['PER_INI']) for p in tablas['PERIODO'] if p.get('PER_EMP') in (None, '', emp) and str(p.get('PER_COD')) <= periodo}
     events = {e['EVE_NUM']: e for e in tablas['EVENTO'] if e.get('EVE_EMP') in (None, '', emp) and str(e.get('EVE_PER')) in periods}
     costs, quantities = defaultdict(float), defaultdict(float)
@@ -109,6 +111,7 @@ def analizar_libro(libro, resultado, hechos, par, previos, por_periodo, estimaci
         if rec in material and not event.get('EVE_OBJ'): continue
         prefix = R._clave(line['LIN_EVE'],line['LIN_NUM']) + '-'
         value = next((v for k,v in valuation.items() if k.startswith(prefix)), None)
+        if value is None and rec in con_valor: value = valor_linea(line)       # C38-2: misma regla que el reparto (rechazo si falta)
         costs[(per,rec)] += value if value is not None else qty * float(line.get('LIN_CU_DOC') or 0)
     history = {}
     for resource in resources:
