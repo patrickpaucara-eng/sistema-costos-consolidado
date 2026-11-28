@@ -60,6 +60,8 @@ def generar(plantilla, salida):
         qreb, qmpr = (150,20) if m == 7 else (14.7*n, 2*n)
         material(per, 5, 200 if m >= 7 else qreb+qmpr, 43 if m == 7 else 43.5 if m == 8 else 40)
         material(per, 10, qreb, obj=f'OT-SRV-REB-{per}', excess=3 if m == 7 else 0)
+        if m == 7:   # C38-10: cuenta del motor operativo con la merma en exceso de julio (3 kg × 42 = 126); sin ella el cierre no concilia
+            put('CTA_OBJ_PER', COP_OBJ=f'OT-SRV-REB-{per}', COP_PER=per, COP_PERD=126, COP_EMP=EMP)
         material(per, 11, qmpr, obj=f'OT-SRV-MPR-{per}')
         for rec, amount in [('MOD',12000),('ALQ',3000),('ENE',1500),('SUP',2500),('ADM01',2000)]:
             eid, _ = event(per, 20, 'T17')
