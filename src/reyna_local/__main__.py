@@ -522,6 +522,8 @@ class ReynaHandler(BaseHTTPRequestHandler):
                         vs=[valores.get(k) for k in ('media','minimo','maximo')]
                         if any(isinstance(v,bool) or not isinstance(v,(int,float)) or not math.isfinite(v) for v in vs) or vs[0]<0 or vs[1]>vs[0] or vs[2]<vs[0]:
                             raise ValueError('Receta inválida.')
+                sin_precio = not es_pedido and body.get('precio_mercado') in (None, '')
+                if sin_precio: body['precio_mercado'] = 0   # E51: sin precio se cotiza igual; el precio solo afecta objetivo y brecha
                 if not es_pedido and body.get('meses'):
                     from .cotizador import cotizar_proyectado
                     from .libro_dbd import empresa as leer_empresa
@@ -530,6 +532,9 @@ class ReynaHandler(BaseHTTPRequestHandler):
                                                body.get('curva') or 'pareja', body.get('contrato') or 'CERRADO', familia=body.get('familia'), unidades=body.get('unidades'))
                 elif not es_pedido:
                     quote = cotizar(result, data['MEDIDA'], body.get('actividades'), body.get('materiales'), body.get('precio_mercado'), body.get('margen_objetivo'), producto=body.get('producto'), carpeta_aprendizaje=store.root, empresa_aprendizaje=empresa)
+                if sin_precio:
+                    quote.update(precio_mercado=None, costo_objetivo=None, brecha=None)
+                    quote.setdefault('avisos', []).append('Sin precio de mercado: el costo es válido; objetivo y brecha no se calculan.')
                 if provisional:
                     quote['aviso'] = 'tasas provisionales: mes no cerrado'
                     quote['avisos'].append(quote['aviso'])

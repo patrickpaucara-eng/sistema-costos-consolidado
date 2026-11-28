@@ -313,7 +313,7 @@ main#principal{padding-top:0}
                 <select id="pedido-familia" aria-label="Familia del producto" required><option value="">Cargando familias…</option></select>
                 <input id="pedido-producto" aria-label="Producto o servicio" required placeholder="Ej.: SW50">
               </fieldset>
-              <label>Cantidad <input id="pedido-cantidad" type="number" min="0.001" step="any" required></label>
+              <label>Cantidad <input id="pedido-cantidad" type="number" min="0" step="any" required placeholder="Ej.: 2"></label>
               <label>Cliente <input id="pedido-cliente" required placeholder="Nombre del cliente"></label>
               <label>Fecha requerida <input id="pedido-fecha" type="date" required></label>
               <label>Contrato <select id="pedido-contrato"><option value="CERRADO">Precio cerrado</option><option value="REAJUSTE">Con reajuste</option></select></label>
@@ -336,15 +336,20 @@ main#principal{padding-top:0}
           </section>
         </form>
         <details id="cot-avanzado">
-          <summary>Avanzado: cotización manual por actividades e inductores</summary>
-          <p>Usa este modo para introducir actividades e inductores. El contrato y las políticas vienen de Configuración; el precio de mercado se indica en el paso Resultado.</p>
-          <form id="cotizar-form" class="fields">
-            <label>Actividades <select id="cot-actividad"></select></label><label>Cantidad actividad <input id="cot-actividad-cantidad" type="number" min="0" step="any" value="1"></label>
-            <label>Material opcional <select id="cot-material"></select></label><label>Cantidad material <input id="cot-material-cantidad" type="number" min="0" step="any" value="0"></label>
-            <button type="submit">Cotizar manualmente</button>
+          <summary id="cot-avanzado-titulo">Avanzado: cotización manual por actividades e inductores</summary>
+          <p id="cot-avanzado-ayuda">Arma la lista: cada «Agregar» suma una sola línea (una actividad o un material). Usa las tasas del último mes calculado. El precio de mercado es opcional: solo sirve para el margen y la brecha.</p>
+          <form id="cotizar-form" class="stack">
+            <div class="fields">
+              <label>Qué agregar <select id="cot-tipo"><option value="actividad">Actividad</option><option value="material">Material</option></select></label>
+              <label id="cot-actividad-campo">Actividad <select id="cot-actividad"></select></label>
+              <label id="cot-material-campo" hidden>Material <select id="cot-material"></select></label>
+              <label>Cantidad <input id="cot-linea-cantidad" type="number" min="0" step="any" placeholder="Ej.: 40"></label>
+            </div>
+            <div class="actions"><button type="button" id="cot-agregar">Agregar a la lista</button><button type="button" id="cot-vaciar" class="secondary">Vaciar lista</button></div>
+            <div id="cot-lista" class="result-table"></div>
+            <label>Precio de mercado (opcional, S/) <input id="cot-precio" type="number" min="0" step="any" placeholder="Déjalo vacío si aún no lo conoces"></label>
+            <button type="submit" id="cot-cotizar">Cotizar</button>
           </form>
-          <p class="legend">Para varias actividades o materiales, agrega cada línea antes de cotizar.</p>
-          <button type="button" id="cot-agregar">Agregar a la lista</button><div id="cot-lista" class="result-table"></div>
           <p id="cot-estado" role="status"></p><div id="cot-resultado" class="result-table"></div>
         </details>
         <section id="pedido-paso-aceptar" class="pedido-paso stack" data-paso="3" hidden>
@@ -1325,41 +1330,63 @@ main#principal{padding-top:0}
   cargarSuficiencia();
   let resultadoActual = null;
   function rangos(items) { graph('result-rangos',items,root=>{ const vals=items.flatMap(x=>[x.margen_p05,x.margen_p50,x.margen_p95]).filter(x=>typeof x==='number'); if(!vals.length)return; const low=Math.min(0,...vals),high=Math.max(1,...vals),scale=v=>210+(v-low)*560/(high-low); svg('line',{x1:scale(0),x2:scale(0),y1:10,y2:215,stroke:'#b85142','stroke-dasharray':'3 3'},root); items.forEach((row,i)=>{const y=30+i*170/Math.max(1,items.length); if([row.margen_p05,row.margen_p50,row.margen_p95].every(v=>typeof v==='number')){svg('line',{x1:scale(row.margen_p05),x2:scale(row.margen_p95),y1:y,y2:y,stroke:'#118067','stroke-width':5},root);svg('circle',{cx:scale(row.margen_p50),cy:y,r:5,fill:'#243f80'},root);} const t=svg('text',{x:5,y:y+4},root);t.textContent=row.nombre;}); }); }
+  function nombresLibro(r){
+    const m=r.modelo||{}, n=new Map();
+    (m.recursos||[]).forEach(x=>n.set(String(x.codigo),{nombre:x.nombre||'',unidad:x.unidad||''}));
+    (m.actividades||[]).forEach(x=>n.set(String(x.codigo),{nombre:x.nombre||'',unidad:x.unidad||''}));
+    (r.actividades||[]).forEach(x=>{const k=String(x.codigo);if(!n.get(k)?.nombre&&x.nombre)n.set(k,{nombre:x.nombre,unidad:n.get(k)?.unidad||x.unidad||''});});
+    return n;
+  }
+  function etiquetaLibro(nombres,codigo){const x=nombres.get(String(codigo))||{};const base=x.nombre&&x.nombre!==codigo?x.nombre:codigo;return x.unidad?`${base} (${x.unidad})`:base;}
+  function montoConexion(t){
+    if(t.monto_tramo!=null)return `S/ ${value(t.monto_tramo)}`;
+    if(Number.isFinite(t.tasa)&&Number.isFinite(t.cantidad_destino))return `S/ ${number(t.tasa*t.cantidad_destino)} (tasa × medida; este resultado se publicó sin el monto del tramo)`;
+    if(t.monto!=null)return `parte de la orden S/ ${value(t.monto)} (el resultado publicado no trae el monto del tramo completo ni su tasa)`;
+    return 'monto no publicado: el resultado no trae monto, tasa ni medida de este tramo';
+  }
   function planta(r) {
     const root=$('planta-bloques'), details=$('planta-detalle'); root.replaceChildren(); details.replaceChildren();
-    const trazas=r.trazas||[];
-    const grupos=[['Recursos', t=>t.raiz], ['Centros', t=>['P4A','P4B','P4D'].includes(t.etapa)],
-      ['Actividades', t=>['P4D','P4E','P4C'].includes(t.etapa)], ['Órdenes', t=>t.destino===t.objeto]];
-    grupos.forEach(([nombre, filtro])=>{const b=cell(root,'button',nombre); b.type='button';b.addEventListener('click',()=>{
-      const filas=trazas.filter(filtro); table('planta-detalle',filas,[['etapa','Etapa'],['origen_nombre','Origen'],['destino_nombre','Destino'],['objeto','Orden'],['monto','Parte de la orden S/']]);
-    });});
-    const grafo=cell(root,'div','');grafo.id='planta-nodos';const salida=cell(root,'div','');salida.id='planta-enlaces';
-    function nodo(codigo,nombre){const b=cell(grafo,'button',nombre||codigo);b.type='button';b.dataset.nodo=codigo;b.addEventListener('click',()=>{
-      salida.replaceChildren();const vecinos=trazas.filter(t=>t.origen===codigo||t.destino===codigo);
-      const vistos=new Set();vecinos.forEach(t=>{const clave=JSON.stringify([t.origen,t.destino,t.etapa,t.monto_tramo]);if(vistos.has(clave))return;vistos.add(clave);
-        const fila=cell(salida,'p','');cell(fila,'span',`${t.origen_nombre} → ${t.destino_nombre} · ${t.etapa} · monto del tramo: ${value(t.monto_tramo)} · `);
-        const siguiente=t.origen===codigo?t.destino:t.origen;const etiqueta=t.origen===codigo?t.destino_nombre:t.origen_nombre;
-        const boton=cell(fila,'button','Ver '+etiqueta);boton.type='button';boton.addEventListener('click',()=>{grafo.querySelectorAll('button').forEach(x=>{if(x.dataset.nodo===siguiente)x.click();});});
+    const trazas=r.trazas||[], nombres=nombresLibro(r), modelo=r.modelo||{};
+    const actividades=new Set([...(modelo.actividades||[]),...(r.actividades||[])].map(x=>String(x.codigo)));
+    const centros=new Set([...(modelo.centros||[]),...((r.datos_libro||{}).centros||[])].map(x=>String(x.codigo)));
+    const ordenes=new Set(trazas.map(t=>String(t.objeto)));
+    const recursos=new Set(trazas.filter(t=>t.raiz).map(t=>String(t.origen)));
+    const nombreDe=new Map();trazas.forEach(t=>{nombreDe.set(String(t.origen),t.origen_nombre);nombreDe.set(String(t.destino),t.destino_nombre);});
+    const etiqueta=c=>{const e=etiquetaLibro(nombres,c);return e===c&&nombreDe.get(c)?nombreDe.get(c):e;};
+    const montoNodo=(c,bloque)=>trazas.filter(t=>bloque==='Órdenes'?(t.raiz&&String(t.objeto)===c):String(t.origen)===c).reduce((s,t)=>s+(Number(t.monto)||0),0);
+    const bloques=[['Recursos',recursos],['Centros',[...centros].filter(c=>nombreDe.has(c))],['Actividades',[...actividades].filter(c=>nombreDe.has(c))],['Órdenes',ordenes]];
+    const grafo=document.createElement('div');grafo.id='planta-nodos';const salida=document.createElement('div');salida.id='planta-enlaces';
+    const nota=document.createElement('p');nota.className='legend';nota.textContent='Elige un bloque. Total = costo que ese bloque hace llegar a las órdenes del periodo.';
+    function verNodo(codigo){
+      salida.replaceChildren();cell(salida,'h4','Conexiones de '+etiqueta(codigo)+' (monto del tramo completo, todas las órdenes)');
+      const vistos=new Set();trazas.filter(t=>t.origen===codigo||t.destino===codigo).forEach(t=>{
+        const clave=JSON.stringify([t.origen,t.destino,t.etapa,t.elemento]);if(vistos.has(clave))return;vistos.add(clave);
+        const fila=cell(salida,'p','');fila.className='planta-arista';
+        cell(fila,'span',`${etiqueta(String(t.origen))} → ${etiqueta(String(t.destino))} · ${t.etapa}${t.elemento?' · '+t.elemento:''} · monto del tramo: ${montoConexion(t)} `);
+        const sig=String(t.origen)===codigo?String(t.destino):String(t.origen);
+        const boton=cell(fila,'button','Ver '+etiqueta(sig));boton.type='button';boton.addEventListener('click',()=>verNodo(sig));
       });
-    });}
-    const nodos=new Map();trazas.forEach(t=>{if(t.origen)nodos.set(t.origen,t.origen_nombre);if(t.destino)nodos.set(t.destino,t.destino_nombre);});nodos.forEach((nombre,codigo)=>nodo(codigo,nombre));
-    const conexiones=cell(root,'div','');conexiones.id='planta-grafo';cell(conexiones,'p','Conexiones registradas (el importe corresponde a cada tramo; no sumar rutas repetidas):');
-    const unicas=new Set();trazas.forEach(t=>{const clave=JSON.stringify([t.origen,t.destino,t.etapa,t.monto_tramo]);if(unicas.has(clave))return;unicas.add(clave);
-      const linea=cell(conexiones,'div','');linea.className='planta-arista';
-      for(const [codigo,nombre] of [[t.origen,t.origen_nombre],[t.destino,t.destino_nombre]]){
-        if(codigo===t.destino)cell(linea,'span',` → ${t.etapa}: S/ ${value(t.monto_tramo)} → `);
-        const b=cell(linea,'button',nombre||codigo);b.type='button';b.dataset.codigo=codigo;b.addEventListener('click',()=>{const n=[...grafo.querySelectorAll('button')].find(x=>x.dataset.nodo===codigo);if(n)n.click();});
-      }
-    });
+    }
+    function verBloque(nombre,codigos){
+      grafo.replaceChildren();salida.replaceChildren();
+      const filas=[...codigos].map(c=>({codigo:c,nombre:etiqueta(c),monto:montoNodo(c,nombre)})).sort((a,b)=>b.monto-a.monto);
+      table('planta-detalle',filas,[['nombre',{Recursos:'Recurso',Centros:'Centro',Actividades:'Actividad','Órdenes':'Orden'}[nombre]],['codigo','Código'],['monto','Llega a las órdenes S/']]);
+      filas.forEach(f=>{const b=cell(grafo,'button',`${f.nombre} · S/ ${number(f.monto)}`);b.type='button';b.dataset.nodo=f.codigo;b.addEventListener('click',()=>verNodo(f.codigo));});
+    }
+    bloques.forEach(([nombre,codigos])=>{const lista=[...codigos];const total=lista.reduce((s,c)=>s+montoNodo(c,nombre),0);
+      const b=cell(root,'button',`${nombre} (${lista.length}) · S/ ${number(total)}`);b.type='button';b.dataset.bloque=nombre;b.addEventListener('click',()=>verBloque(nombre,lista));});
+    root.append(nota,grafo,salida);
     if(!trazas.length) cell(details,'p','No hay trazas disponibles para esta síntesis.');
   }
   function opcionesCotizador(r) {
     const a=$('cot-actividad'), m=$('cot-material'); a.replaceChildren(); m.replaceChildren();
-    const reglas=(r.modelo||{}).reglas||[];
-    (r.actividades||[]).filter(x=>reglas.filter(y=>y.etapa==='P4C'&&y.origen===x.codigo&&y.inductor).length===1).forEach(x=>{const o=cell(a,'option',x.codigo);o.value=x.codigo;});
-    const vacio=cell(m,'option','Sin material');vacio.value='';
-    [...new Set((r.kardex||[]).map(x=>x.material).filter(Boolean))].sort().forEach(x=>{const o=cell(m,'option',x);o.value=x;});
+    const reglas=(r.modelo||{}).reglas||[], nombres=nombresLibro(r); cotNombres=nombres;
+    const va=cell(a,'option','Elige una actividad');va.value='';
+    (r.actividades||[]).filter(x=>reglas.filter(y=>y.etapa==='P4C'&&y.origen===x.codigo&&y.inductor).length===1).forEach(x=>{const o=cell(a,'option',`${etiquetaLibro(nombres,x.codigo)} · ${x.codigo}`);o.value=x.codigo;});
+    const vacio=cell(m,'option','Elige un material');vacio.value='';
+    [...new Set((r.kardex||[]).map(x=>x.material).filter(Boolean))].sort().forEach(x=>{const o=cell(m,'option',`${etiquetaLibro(nombres,x)} · ${x}`);o.value=x;});
   }
+  let cotNombres=new Map();
   let familiasPedido=[];
   let ultimaCotizacion=null;
   const pedidoConfigBase={dias:'',margen:30,meses:0,intervalo:3,curva:'s',lote:'',preparacion:0,contingencia:0,
@@ -1400,7 +1427,6 @@ main#principal{padding-top:0}
   }
   mostrarPasoPedido(1);
   $('pedido-continuar').addEventListener('click',()=>{
-    if(!familiasPedido.length&&$('cot-avanzado').open){mostrarPasoPedido(2);$('pedido-precio').focus();return;}
     const paso=$('pedido-paso-cliente');const faltante=[...paso.querySelectorAll('input,select')].find(x=>!x.checkValidity());
     if(faltante){faltante.reportValidity();faltante.focus();return;}mostrarPasoPedido(2);$('pedido-precio').focus();
   });
@@ -1421,14 +1447,23 @@ main#principal{padding-top:0}
     const box=$('pedido-falta-confirmar'),root=$('pedido-parametros-tecnicos');root.replaceChildren();box.hidden=!(faltantes||[]).length;
     (faltantes||[]).forEach(p=>{const label=cell(root,'label',`${p.nombre} (${p.unidad}) · ${p.motivo}`);const input=document.createElement('input');input.type='number';input.step='any';input.dataset.parametroTecnico=p.codigo;input.required=true;if(anteriores[p.codigo]!=null)input.value=anteriores[p.codigo];label.append(input);});
   }
+  function modoPedidoActividades(activo){
+    // E48/E51: sin familias, la cotización por actividades es el camino principal del paso 1 (con su propio precio opcional).
+    const box=$('cot-avanzado'),paso=$('pedido-paso-cliente'),campos=paso.querySelector(':scope > .fields');
+    if(activo){mostrarPasoPedido(1);paso.insertBefore(box,campos);box.open=true;campos.hidden=true;$('pedido-parametros').hidden=true;$('pedido-continuar').hidden=true;
+      $('cot-avanzado-titulo').textContent='Cotizar por actividades y materiales';
+      $('pedido-familia-estado').textContent='Este libro aún no tiene familias de producto (hoja FAMILIA_PARAM): cotiza indicando las actividades y materiales del pedido.';}
+    else{$('cotizador').insertBefore(box,$('pedido-paso-aceptar'));box.open=false;campos.hidden=false;$('pedido-parametros').hidden=false;$('pedido-continuar').hidden=false;
+      $('cot-avanzado-titulo').textContent='Avanzado: cotización manual por actividades e inductores';}
+  }
   async function cargarFamiliasPedido(){
     const select=$('pedido-familia'),estado=$('pedido-familia-estado');select.replaceChildren(new Option('Cargando familias…',''));$('pedido-parametros').replaceChildren();
     cargarConfigPedido();
     try{const response=await fetch('/api/pedido/familias?'+new URLSearchParams({empresa:$('result-empresa').value}));const data=await response.json();if(!response.ok)throw Error(data.error||'No se pudieron leer las familias.');
       familiasPedido=data.familias||[];select.replaceChildren(new Option('Selecciona una familia',''));$('fam-familia').replaceChildren(new Option('Selecciona una familia',''));familiasPedido.forEach(f=>{select.add(new Option(f.codigo,f.codigo));$('fam-familia').add(new Option(f.codigo,f.codigo));});pintarUltimaFamilia();
-      renderCapacidadesDefinir();if(!familiasPedido.length){estado.textContent=data.aviso||'Este libro no tiene familias parametrizadas. Usa Avanzado o agrega la hoja FAMILIA_PARAM.';$('cot-avanzado').open=true;return;}
-      estado.textContent='Elige una familia para cargar sus datos.';$('cot-avanzado').open=false;
-    }catch(error){familiasPedido=[];select.replaceChildren(new Option('Sin familias configuradas',''));$('fam-familia').replaceChildren(new Option('Sin familias configuradas',''));pintarUltimaFamilia();estado.textContent='No se pudieron leer las plantillas del libro. '+error.message;$('cot-avanzado').open=true;renderCapacidadesDefinir();}
+      renderCapacidadesDefinir();if(!familiasPedido.length){modoPedidoActividades(true);return;}
+      modoPedidoActividades(false);estado.textContent='Elige una familia para cargar sus datos.';
+    }catch(error){familiasPedido=[];select.replaceChildren(new Option('Sin familias configuradas',''));$('fam-familia').replaceChildren(new Option('Sin familias configuradas',''));pintarUltimaFamilia();modoPedidoActividades(true);estado.textContent='No se pudieron leer las plantillas del libro ('+error.message+'). Cotiza por actividades.';renderCapacidadesDefinir();}
   }
   $('pedido-familia').addEventListener('change',pintarParametrosPedido);
   $('pedido-form').addEventListener('submit',async event=>{
@@ -1470,11 +1505,24 @@ main#principal{padding-top:0}
       ?'Cotización preliminar guardada en este navegador y equipo. No se creó una OT.'
       :'No se pudo guardar la cotización preliminar: el almacenamiento local está bloqueado o lleno. No se creó una OT.';
   });
-  const cotLista={actividades:{},materiales:{}};
-  function pintarCotLista(){const filas=[...Object.entries(cotLista.actividades).map(([c,q])=>({tipo:'Actividad',codigo:c,cantidad:q})),...Object.entries(cotLista.materiales).map(([c,q])=>({tipo:'Material',codigo:c,cantidad:q}))];
-    table('cot-lista',filas,[['tipo','Tipo'],['codigo','Código'],['cantidad','Cantidad']]);}
-  $('cot-agregar').addEventListener('click',()=>{const a=$('cot-actividad').value,qa=Number($('cot-actividad-cantidad').value)||0,m=$('cot-material').value,qm=Number($('cot-material-cantidad').value)||0;
-    if(a&&qa>0)cotLista.actividades[a]=(cotLista.actividades[a]||0)+qa; if(m&&qm>0)cotLista.materiales[m]=(cotLista.materiales[m]||0)+qm; pintarCotLista();});
+  let cotLista=[];
+  function cotEtiqueta(codigo){return etiquetaLibro(cotNombres,codigo);}
+  function pintarCotLista(){
+    const root=$('cot-lista');root.replaceChildren();
+    if(!cotLista.length){cell(root,'p','La lista está vacía. Elige una actividad o un material, indica la cantidad y pulsa «Agregar a la lista».');return;}
+    const t=document.createElement('table'),h=t.createTHead().insertRow();['Tipo','Concepto','Código','Cantidad',''].forEach(x=>cell(h,'th',x));const body=t.createTBody();
+    cotLista.forEach((l,i)=>{const tr=body.insertRow();tr.dataset.linea=String(i);cell(tr,'td',l.tipo==='actividad'?'Actividad':'Material');cell(tr,'td',cotEtiqueta(l.codigo));cell(tr,'td',l.codigo);cell(tr,'td',number(l.cantidad));
+      const td=cell(tr,'td','');const b=cell(td,'button','Quitar');b.type='button';b.className='secondary cot-quitar';b.addEventListener('click',()=>{cotLista.splice(i,1);pintarCotLista();});});
+    root.appendChild(t);
+  }
+  $('cot-tipo').addEventListener('change',()=>{const act=$('cot-tipo').value==='actividad';$('cot-actividad-campo').hidden=!act;$('cot-material-campo').hidden=act;});
+  $('cot-agregar').addEventListener('click',()=>{const tipo=$('cot-tipo').value,codigo=$(tipo==='actividad'?'cot-actividad':'cot-material').value,texto=$('cot-linea-cantidad').value,q=Number(texto);
+    if(!codigo){$('cot-estado').textContent=tipo==='actividad'?'Elige una actividad.':'Elige un material.';return;}
+    if(texto===''||!Number.isFinite(q)||q<=0){$('cot-estado').textContent='Indica una cantidad mayor que cero.';$('cot-linea-cantidad').focus();return;}
+    const previa=cotLista.find(l=>l.tipo===tipo&&l.codigo===codigo);if(previa)previa.cantidad+=q;else cotLista.push({tipo,codigo,cantidad:q});
+    $('cot-linea-cantidad').value='';$('cot-estado').textContent=`Agregado: ${cotEtiqueta(codigo)} ${number(q)}.`;pintarCotLista();});
+  $('cot-vaciar').addEventListener('click',()=>{cotLista=[];pintarCotLista();$('cot-resultado').replaceChildren();$('cot-estado').textContent='Lista vaciada.';});
+  pintarCotLista();
   function pintarUltimaFamilia(){
     const familia=$('fam-familia').value, q=ultimaCotizacion, pedido=q?._pedido;
     $('fam-ultima').textContent=familia&&pedido?.familia===familia&&pedido?.empresa===$('result-empresa').value&&q.costo_esperado!=null
@@ -1491,18 +1539,19 @@ main#principal{padding-top:0}
     else $('pedido-familia-estado').textContent='Selecciona una familia parametrizada del libro para cotizar.';
   });
   $('cotizar-form').addEventListener('submit',async event=>{
-    event.preventDefault(); const estado=$('cot-estado'); estado.textContent='Cotizando…'; $('cot-resultado').replaceChildren();
-    const a=$('cot-actividad').value, m=$('cot-material').value; const vacia=!Object.keys(cotLista.actividades).length&&!Object.keys(cotLista.materiales).length;
-    const act=vacia?(a?{[a]:Number($('cot-actividad-cantidad').value)}:{}):cotLista.actividades, mat=vacia?(m?{[m]:Number($('cot-material-cantidad').value)}:{}):cotLista.materiales;
-    const meses=Number(pedidoConfig.meses)||0, precio=Number($('pedido-precio').value);
-    if($('pedido-precio').value===''||!Number.isFinite(precio)){estado.textContent='Indica el precio de mercado en el paso Resultado antes de usar Avanzado.';return;}
+    event.preventDefault(); const estado=$('cot-estado'); $('cot-resultado').replaceChildren();
+    if(!cotLista.length){estado.textContent='Agrega al menos una línea a la lista antes de cotizar.';return;}
+    const act={},mat={};cotLista.forEach(l=>{const d=l.tipo==='actividad'?act:mat;d[l.codigo]=(d[l.codigo]||0)+l.cantidad;});
+    const meses=Number(pedidoConfig.meses)||0, textoPrecio=$('cot-precio').value, precio=textoPrecio===''?null:Number(textoPrecio);
+    if(precio!==null&&(!Number.isFinite(precio)||precio<0)){estado.textContent='El precio de mercado debe ser un número positivo o quedar vacío.';return;}
+    estado.textContent='Cotizando…';
     const body={empresa:$('result-empresa').value,actividades:act,materiales:mat,precio_mercado:precio,margen_objetivo:Number(pedidoConfig.margen)/100};
     if(meses>0)Object.assign(body,{meses,intervalo:Number(pedidoConfig.intervalo),curva:pedidoConfig.curva,contrato:$('pedido-contrato').value});
-
+    const precioTxt=data=>data.precio_mercado==null?' · sin precio de mercado: indícalo para ver objetivo y brecha.':` · objetivo: S/ ${number(data.costo_objetivo)} · brecha: S/ ${number(data.brecha)}.`;
     try {const response=await fetch('/api/cotizar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw Error(data.error||'No se pudo cotizar.');
-      if(meses>0){estado.textContent=`Costo proyectado de la OT: S/ ${number(data.total)} (hoy costaría S/ ${number(data.costo_base_mes_actual)}) · objetivo: S/ ${number(data.costo_objetivo)} · brecha: S/ ${number(data.brecha)}. ${data.recomendacion} ${(data.avisos||[]).join(' · ')}`;
+      if(meses>0){estado.textContent=`Costo proyectado de la OT: S/ ${number(data.total)} (hoy costaría S/ ${number(data.costo_base_mes_actual)})${precioTxt(data)} ${data.recomendacion||''} ${(data.avisos||[]).join(' · ')}`;
         table('cot-resultado',data.intervalos.map(x=>({tramo:`Mes ${x.desde_mes}–${x.hasta_mes}`,medio:x.mes_medio,proporcion:number(x.proporcion*100)+' %',costo:x.costo})),[['tramo','Intervalo'],['medio','Mes medio (tasa)'],['proporcion','Parte de la obra'],['costo','Costo S/']]);}
-      else{estado.textContent=`Costo: S/ ${number(data.costo_pedido)} · objetivo: S/ ${number(data.costo_objetivo)} · brecha: S/ ${number(data.brecha)}. ${(data.avisos||[]).join(' · ')}`;table('cot-resultado',data.lineas||[],[['tipo','Tipo'],['codigo','Código'],['cantidad','Cantidad'],['tasa','Tasa'],['importe','Importe S/']]);}
+      else{estado.textContent=`Costo: S/ ${number(data.costo_pedido)}${precioTxt(data)} ${(data.avisos||[]).join(' · ')}`;table('cot-resultado',(data.lineas||[]).map(l=>({...l,concepto:cotEtiqueta(l.codigo)})),[['tipo','Tipo'],['concepto','Concepto'],['codigo','Código'],['cantidad','Cantidad'],['tasa','Tasa S/'],['importe','Importe S/']]);}
     } catch(e){estado.textContent=e.message;}
   });
   $('cot-aceptar-box').addEventListener('toggle',async()=>{try{const x=await fetch('/api/workspaces'),j=await x.json();$('ac-espacio').replaceChildren(...(j.workspaces||j||[]).map(w=>{const o=document.createElement('option');o.value=w.id;o.textContent=w.name||w.id;return o;}));}catch{}});

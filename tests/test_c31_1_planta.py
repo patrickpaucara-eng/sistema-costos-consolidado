@@ -14,7 +14,9 @@ def test_aristas_y_nodos_en_chromium(tmp_path):
             page=b.new_page();page.goto(f'http://127.0.0.1:{s.server_port}/')
             sync.expect(page.locator('#result-status')).to_contain_text('actualizados',timeout=30000)
             ir_a_pestana(page, '#dashboard')
-            line=page.locator('#planta-grafo .planta-arista').first
+            page.locator('#planta-bloques > button').first.click()
+            page.locator('#planta-nodos button').first.click()
+            line=page.locator('#planta-enlaces .planta-arista').first
             sync.expect(line).to_contain_text(' → ')
             line.locator('button').first.click()
             assert page.locator('#planta-enlaces p').count()>0
