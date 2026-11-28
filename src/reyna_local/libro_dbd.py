@@ -17,6 +17,9 @@ VERSION = "1.0-MN01"
 OBLIGATORIAS = ["EMPRESA", "PERIODO", "OBJETO", "RECURSO", "TIPO_RECURSO", "EVENTO", "LINEA", "REGLA_REPARTO", "CRITERIO", "MEDIDA", "VENTA"]
 OPCIONALES = ["CENTRO", "ACTIVIDAD", "KARDEX", "CLIENTE", "BLOQUE"]
 COLUMNAS_OPCIONALES = {"ACT_NIVEL", "REC_COMPORT", "REC_PCT_VAR", "REC_CTRL", "REC_EVIT", "REC_COQ", "CRI_RESP", "CRI_EVID"}     # Modelo 3 (Oria): vacío = actividad operativa; los libros anteriores siguen válidos
+# C38-1: dominio de TRE_ELE. Elementos de costo MD/MAT, PD/MOD, SD, IND; PT (producto terminado inventariable de la
+# plantilla) y CAP (cargos capitalizables en compras) se conservan: no son reparto directo pero no se pierden.
+ELEMENTOS_RECURSO = frozenset({"MD", "MAT", "PD", "MOD", "SD", "IND", "PT", "CAP"})
 ETAPAS_VALIDAS = ("P1", "P2", "P3", "P4A", "P4B", "P4D", "P4E", "P4C", "P5", "P6", "P7", "OCIO")   # OCIO: criterio propio del ocio de un origen
 DE_DATOS = OBLIGATORIAS + OPCIONALES + ["INV_PROCESO", "ESTIMACION", "LIN_ESTIM", "RESULTADO_METODO", "ALERTA", "PARAM_CAMBIO"]
 DESCRIPCION = {
@@ -24,7 +27,7 @@ DESCRIPCION = {
     "PERIODO": "Un periodo por mes, código AAAA-MM.",
     "OBJETO": "Objetos de costo (órdenes, lotes): número, producto (OBJ_PRO) y cantidad producida.",
     "RECURSO": "Recursos que consumen costo (materiales, personal, servicios, gastos) con su tipo.",
-    "TIPO_RECURSO": "Tipo de recurso → elemento de costo (MAT, PER, IND, ADM, VTA, FIN…).",
+    "TIPO_RECURSO": "Tipo de recurso → elemento de costo (MD/MAT, PD/MOD, SD, IND; PT y CAP para inventario).",
     "EVENTO": "Cabecera de cada documento del ERP (compra, consumo, planilla, gasto): periodo, fecha, objeto o centro.",
     "LINEA": "Detalle de cada documento: recurso, cantidad, costo unitario e importe.",
     "KARDEX": "Movimientos de almacén de materiales; las entradas llevan su valor (KDX_VAL).",
@@ -94,6 +97,11 @@ def validar(libro):
         if n in OBLIGATORIAS and not filas: err.append(f"Hoja {n} está vacía. {DESCRIPCION.get(n, '')}")
     if err: return err
     g = lambda n: t.get(n, ([], []))[1]
+    for r in g("TIPO_RECURSO"):                          # C38-1: se normaliza (strip/upper) y fuera del dominio se rechaza
+        valor = r.get("TRE_ELE")
+        if str(valor or "").strip().upper() not in ELEMENTOS_RECURSO:
+            err.append(f"Hoja TIPO_RECURSO, fila {r['_fila_excel']}: elemento «{valor}» no reconocido (TRE_ELE); "
+                       f"use {', '.join(sorted(ELEMENTOS_RECURSO))}.")
     from .motor_espejo import claves_primarias_dbd, norm
     try:
         claves = claves_primarias_dbd()
