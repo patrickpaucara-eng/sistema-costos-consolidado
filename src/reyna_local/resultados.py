@@ -18,8 +18,14 @@ def previos(libro):
     (LINEA.LIN_EXC, NIC 2 §16 a): esa parte no va a la orden, es pérdida del periodo."""
     exc = {}
     for l in P.leer(libro, ["LINEA"]).get("LINEA", []):
-        try: x = float(l.get("LIN_EXC") or 0)
-        except (TypeError, ValueError): x = 0
+        donde = f"LINEA evento {R._clave(l.get('LIN_EVE'), l.get('LIN_NUM'))}"
+        try: x = float(l.get("LIN_EXC") or 0)             # C38-6: un texto no se vuelve 0
+        except (TypeError, ValueError): raise R.Rechazo(f"{donde}: LIN_EXC = «{l.get('LIN_EXC')}» no es un número") from None
+        try: q = float(l.get("LIN_CAN") or 0)
+        except (TypeError, ValueError): q = 0.0
+        if x < 0 or x > q and x > 0:                      # C38-4: nunca material normal negativo
+            raise R.Rechazo(f"{donde}: exceso mayor que lo consumido (LIN_EXC = {x:g}, LIN_CAN = {q:g})" if x > 0 else
+                            f"{donde}: LIN_EXC = {x:g} es negativo")
         if x > 0: exc[R._clave(l["LIN_EVE"], l["LIN_NUM"])] = x
     return {"VALUACION_PROMEDIO": valuacion_alg01(libro), "EXCESO": exc}
 
