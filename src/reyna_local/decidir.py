@@ -151,8 +151,10 @@ def asignar_recurso(resultado, criterio, destino, demanda_maxima=None):
         cantidad_producida = cantidad_producto.get(producto, cantidad)
         if not producto or cantidad <= 0 or cantidad_producida <= 0:
             continue
-        venta = ventas.get(producto, 0.0)
-        maximo = float(maximos.get(producto, venta * 1.5))
+        if maximos.get(producto) in (None, ''):          # C38-12: sin factor inventado (antes venta × 1.5)
+            raise ValueError(f'Falta demanda por producto: indique la demanda máxima de {producto}.')
+        try: maximo = float(maximos[producto])
+        except (TypeError, ValueError): raise ValueError(f'La demanda máxima de {producto} debe ser un número.') from None
         if not isfinite(maximo) or maximo < 0:
             raise ValueError(f'La demanda máxima de {producto} debe ser finita y no negativa.')
         mc_unitario = float(fila.get('margen_contribucion') or 0.0) / cantidad
