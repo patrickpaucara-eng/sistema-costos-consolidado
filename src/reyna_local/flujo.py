@@ -74,7 +74,7 @@ def faltantes(libro):
         except (TypeError, ValueError):
             continue
     ev = {int(_num(e["EVE_NUM"])): e for e in eve if _num(e.get("EVE_NUM")) is not None}
-    nuevas = []
+    nuevas, sin_valor = [], []
     for l in lin:
         ne, nl = int(_num(l.get("LIN_EVE")) or 0), int(_num(l.get("LIN_NUM")) or 0)
         e = ev.get(ne)
@@ -84,10 +84,14 @@ def faltantes(libro):
             if fc == 0: continue
             alm = cabeceras.get(ne, {}).get(t.get("TKX_ALM")) or almacen_de.get(l["LIN_REC"])
             can = fc * (_num(l.get("LIN_CAN")) or 0)
-            val = round(_num(l.get("LIN_MTO")) or 0, 2) if can > 0 else None     # las entradas llevan su valor; las salidas se valúan (ALG-01)
+            val = None                                   # las entradas llevan su valor; las salidas se valúan (ALG-01)
+            if can > 0:                                  # C38-3: una compra sin valor no entra al kardex a 0: se rechaza
+                try: val = round(valor_linea(l), 2)
+                except LineaSinValor as ex: sin_valor.append(f"Hoja LINEA: entrada al almacén de {l['LIN_REC']}, {ex}"); continue
             nuevas.append(dict(KDX_EVE=ne, KDX_LIN=nl, KDX_ALM=alm, KDX_PER=e.get("EVE_PER"), KDX_FEC=e.get("EVE_FEC"),
                                KDX_TRX=e.get("EVE_TRX"), KDX_CPB=e.get("EVE_CPB") or f"{e.get('EVE_TRX')}-{ne}", KDX_REC=l["LIN_REC"],
                                KDX_CAN=can, KDX_VAL=val))
+    if sin_valor: raise LineaSinValor("; ".join(sin_valor))
     return nuevas
 
 

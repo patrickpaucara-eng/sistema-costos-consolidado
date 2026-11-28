@@ -122,6 +122,10 @@ def validar(libro):
     for i, r in enumerate(g("VENTA")):
         ref("VENTA", i, "VTA_PER", str(r.get("VTA_PER")), pers, "PERIODO"); ref("VENTA", i, "VTA_REC", str(r.get("VTA_REC")), prods, "los productos de OBJETO")
         if not _num(r.get("VTA_ING")): err.append(f"Hoja VENTA, fila {i + 2}: el ingreso (VTA_ING) debe ser un número.")
+    if not err:                                          # C38-3: toda entrada al almacén derivada de LINEA debe tener valor
+        from .flujo import faltantes, LineaSinValor
+        try: faltantes(libro)
+        except LineaSinValor as ex: err += str(ex).split("; ")
     return err[:200]
 
 
