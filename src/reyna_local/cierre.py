@@ -30,6 +30,17 @@ def _carpeta(base): d = Path(base) / "resultados" / "cierres"; d.mkdir(parents=T
 def _huella(contenido): return hashlib.sha256(json.dumps(contenido, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def _sello_estado(p):
+    """C38-7: sello del estado y del historial de aprobaciones (usuario y fecha de cada paso), encadenado a la huella del
+    contenido. Editar el estado o el historial a mano invalida el sello."""
+    return _huella(dict(huella=p["huella"], estado=p["estado"], historial=p["historial"]))
+
+
+def _candado():
+    from .calculo_local import _lock                     # C38-8: el mismo candado que el cálculo (reentrante)
+    return _lock
+
+
 def _perfil(libro, usuario):
     wb = load_workbook(libro, read_only=True)
     try:
@@ -96,27 +107,37 @@ def emitir(base, empresa, periodo, usuario, calcular, libro, motivo=""):
     """Cierra (o reabre) el periodo: calcula las tres síntesis, verifica, concilia y sella una nueva versión."""
     if "EMITIR" not in PERFIL or not (_perfil(libro, usuario) or set()) & PERFIL["EMITIR"]:
         raise Rechazo(f"El usuario {usuario} no tiene perfil para emitir el cierre (COSTOS).")
-    res = {s: calcular(base, periodo, s, empresa) for s in ("REAL", "CONTABLE", "ESTIMADO")}
-    conc = conciliar(libro, res["REAL"])
-    malos = _bloqueantes(res, conc)
-    if malos:
-        raise Rechazo("No se puede cerrar: " + "; ".join(malos[:8]))
-    previas = [x for x in listar(base, empresa) if x["periodo"] == periodo]
-    if previas and not motivo:
-        raise Rechazo("El periodo ya tiene un cierre. Para reabrirlo indica el motivo: se emitirá una nueva versión.")
-    version = 1 + max((x["version"] for x in previas), default=0)
-    contenido = dict(empresa_id=empresa, empresa=res["REAL"]["empresa"]["nombre"], periodo=periodo, version=version,
-                     previo=(max(previas, key=lambda x: x["version"])["huella"] if previas else None), motivo=motivo or None,
-                     sello=res["REAL"].get("sello"), conciliacion=conc, resultados=res)
-    h = _huella(contenido)
-    paquete = dict(contenido, huella=h, estado="EMITIDO",
-                   historial=[dict(accion="EMITIR", usuario=usuario, fecha=datetime.now().isoformat(timespec="seconds"), comentario=motivo or "Cierre del periodo")])
-    pid = f"{empresa}_{periodo}_v{version}"
-    (_carpeta(base) / f"{pid}.json").write_text(json.dumps(paquete, ensure_ascii=False), encoding="utf-8")
-    return dict(id=pid, version=version, estado="EMITIDO", huella=h, conciliacion=conc)
+    with _candado():                                     # C38-8: versión asignada y archivo creado dentro del bloqueo
+        res = {s: calcular(base, periodo, s, empresa) for s in ("REAL", "CONTABLE", "ESTIMADO")}
+        conc = conciliar(libro, res["REAL"])
+        malos = _bloqueantes(res, conc)
+        if malos:
+            raise Rechazo("No se puede cerrar: " + "; ".join(malos[:8]))
+        previas = [x for x in listar(base, empresa) if x["periodo"] == periodo]
+        if previas and not motivo:
+            raise Rechazo("El periodo ya tiene un cierre. Para reabrirlo indica el motivo: se emitirá una nueva versión.")
+        version = 1 + max((x["version"] for x in previas), default=0)
+        contenido = dict(empresa_id=empresa, empresa=res["REAL"]["empresa"]["nombre"], periodo=periodo, version=version,
+                         previo=(max(previas, key=lambda x: x["version"])["huella"] if previas else None), motivo=motivo or None,
+                         sello=res["REAL"].get("sello"), conciliacion=conc, resultados=res)
+        h = _huella(contenido)
+        paquete = dict(contenido, huella=h, estado="EMITIDO",
+                       historial=[dict(accion="EMITIR", usuario=usuario, fecha=datetime.now().isoformat(timespec="seconds"), comentario=motivo or "Cierre del periodo")])
+        paquete["sello_estado"] = _sello_estado(paquete)
+        pid = f"{empresa}_{periodo}_v{version}"
+        try:
+            with open(_carpeta(base) / f"{pid}.json", "x", encoding="utf-8") as fh: fh.write(json.dumps(paquete, ensure_ascii=False))
+        except FileExistsError:
+            raise Rechazo(f"Ya existe la versión {version} del cierre de {periodo}: otra emisión llegó antes. Vuelva a intentarlo.") from None
+        return dict(id=pid, version=version, estado="EMITIDO", huella=h, conciliacion=conc)
 
 
 def accion(base, pid, que, usuario, comentario, libro):
+    with _candado():                                     # C38-8: leer-modificar-escribir sin carreras
+        return _accion(base, pid, que, usuario, comentario, libro)
+
+
+def _accion(base, pid, que, usuario, comentario, libro):
     if not re.fullmatch(r"[a-z0-9_]+_\d{4}-\d{2}_v\d+", pid): raise Rechazo("Paquete inválido.")
     f = _carpeta(base) / f"{pid}.json"
     if not f.is_file(): raise Rechazo("El paquete no existe.")
@@ -132,11 +153,13 @@ def accion(base, pid, que, usuario, comentario, libro):
     if verificar(base, pid)["estado"] != "INTEGRO": raise Rechazo("El contenido del paquete fue alterado: no se puede continuar.")
     p["estado"] = nuevo
     p["historial"].append(dict(accion=que, usuario=usuario, fecha=datetime.now().isoformat(timespec="seconds"), comentario=comentario or ""))
+    p["sello_estado"] = _sello_estado(p)
     f.write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
     return dict(id=pid, estado=nuevo)
 
 
 def verificar(base, pid):
     f = _carpeta(base) / f"{pid}.json"; p = json.loads(f.read_text(encoding="utf-8"))
-    contenido = {k: v for k, v in p.items() if k not in ("huella", "estado", "historial")}
-    return dict(id=pid, estado="INTEGRO" if _huella(contenido) == p["huella"] else "ALTERADO")
+    contenido = {k: v for k, v in p.items() if k not in ("huella", "estado", "historial", "sello_estado")}
+    ok = _huella(contenido) == p.get("huella") and p.get("sello_estado") == _sello_estado(p)
+    return dict(id=pid, estado="INTEGRO" if ok else "ALTERADO")

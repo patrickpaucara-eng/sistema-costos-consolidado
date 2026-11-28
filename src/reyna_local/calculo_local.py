@@ -7,13 +7,13 @@ import os
 from pathlib import Path
 import shutil
 import tempfile
-from threading import Lock
+from threading import RLock
 
 from .contrato import validar
 from . import libro_dbd as B
 
 from .raiz import RAIZ
-_lock = Lock()
+_lock = RLock()                                          # C38-8: reentrante; cierre.emitir() toma el mismo candado
 _cache = {}
 
 
