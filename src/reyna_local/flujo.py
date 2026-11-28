@@ -114,7 +114,7 @@ def ajustes_compra(libro, sintesis="REAL"):
         _, tre = _tabla(wb, "TIPO_RECURSO"); _, cen = _tabla(wb, "CENTRO")
     finally:
         wb.close()
-    ele = {t["TRE_COD"]: str(t.get("TRE_ELE") or "") for t in tre}; inv_t = {t["TRE_COD"] for t in tre if str(t.get("TRE_INV") or "").upper() == "S"}
+    ele = {t["TRE_COD"]: str(t.get("TRE_ELE") or "").strip().upper() for t in tre}; inv_t = {t["TRE_COD"] for t in tre if str(t.get("TRE_INV") or "").upper() == "S"}
     tipo = {r["REC_COD"]: r.get("REC_TRE") for r in rec}
     es_cap = lambda r_: ele.get(tipo.get(r_)) == "CAP"; es_inv = lambda r_: tipo.get(r_) in inv_t
     ev = {int(_num(e["EVE_NUM"])): e for e in eve if _num(e.get("EVE_NUM")) is not None}
@@ -173,13 +173,28 @@ def preparar(libro, sintesis="REAL"):
     de adquisición y, en REAL, el centro de compras fuera del reparto (ya está en el inventario). Sin cambios: el mismo libro."""
     libro = Path(libro); h = hashlib.sha256(libro.read_bytes()).hexdigest() + ("C" if sintesis == "CONTABLE" else "R")
     if h in _cache and Path(_cache[h]).is_file(): return _cache[h]
+    # Normalizar sobre la copia de cálculo, nunca sobre el libro del usuario.
+    # El puerto de lectura, las proyecciones y los métodos reciben así la misma
+    # clasificación, sin reescribir la evidencia original.
+    wb_tipos = load_workbook(libro, read_only=True, data_only=True)
+    try:
+        _, tipos = _tabla(wb_tipos, "TIPO_RECURSO")
+        normalizar = any(isinstance(t.get("TRE_ELE"), str) and t["TRE_ELE"] != t["TRE_ELE"].strip().upper() for t in tipos)
+    finally:
+        wb_tipos.close()
     nuevas = faltantes(libro)
     ajustes, gasto, com_fuera = ajustes_compra(libro, sintesis)
     com_todos = _centros_com(libro)
-    if not nuevas and not ajustes and not gasto and not com_todos:
+    if not nuevas and not ajustes and not gasto and not com_todos and not normalizar:
         _cache[h] = str(libro); return str(libro)
     d = Path(tempfile.mkdtemp(prefix="reyna-flujo-")); copia = d / libro.name; shutil.copy(libro, copia)
     wb = load_workbook(copia); ws = wb["KARDEX"]; cab = [c.value for c in ws[1]]
+    if normalizar:
+        tipos_ws = wb["TIPO_RECURSO"]
+        col = [c.value for c in tipos_ws[1]].index("TRE_ELE") + 1
+        for fila in tipos_ws.iter_rows(min_row=2):
+            celda = fila[col - 1]
+            if isinstance(celda.value, str): celda.value = celda.value.strip().upper()
     for k in nuevas + ajustes: ws.append([k.get(c) for c in cab])
     if com_fuera:                                    # REAL: el costo de compras ya vive en el inventario
         ce = [c.value for c in wb["EVENTO"][1]]; fuera = set()

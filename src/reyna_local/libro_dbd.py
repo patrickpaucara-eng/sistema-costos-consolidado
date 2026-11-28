@@ -1,7 +1,10 @@
 """Entrada única del sistema: un libro Excel con la estructura del DBD (Reyna). El sistema no se adapta a los datos de
 cada empresa; cada empresa usa un ADAPTADOR propio (p. ej. casos/frenosa/generar.py) que llena este formato.
 Aquí: validación estricta con mensajes en español, huella (sello) y plantilla vacía."""
-import hashlib, re, shutil
+import hashlib, math, re, shutil
+from collections import defaultdict
+from datetime import date, datetime
+from numbers import Real
 from pathlib import Path
 
 from openpyxl import load_workbook
@@ -14,6 +17,9 @@ VERSION = "1.0-MN01"
 OBLIGATORIAS = ["EMPRESA", "PERIODO", "OBJETO", "RECURSO", "TIPO_RECURSO", "EVENTO", "LINEA", "REGLA_REPARTO", "CRITERIO", "MEDIDA", "VENTA"]
 OPCIONALES = ["CENTRO", "ACTIVIDAD", "KARDEX", "CLIENTE", "BLOQUE"]
 COLUMNAS_OPCIONALES = {"ACT_NIVEL", "REC_COMPORT", "REC_PCT_VAR", "REC_CTRL", "REC_EVIT", "REC_COQ", "CRI_RESP", "CRI_EVID"}     # Modelo 3 (Oria): vacío = actividad operativa; los libros anteriores siguen válidos
+# C38-1: dominio de TRE_ELE. Elementos de costo MD/MAT, PD/MOD, SD, IND; PT (producto terminado inventariable de la
+# plantilla) y CAP (cargos capitalizables en compras) se conservan: no son reparto directo pero no se pierden.
+ELEMENTOS_RECURSO = frozenset({"MD", "MAT", "PD", "MOD", "SD", "IND", "PT", "CAP"})
 ETAPAS_VALIDAS = ("P1", "P2", "P3", "P4A", "P4B", "P4D", "P4E", "P4C", "P5", "P6", "P7", "OCIO")   # OCIO: criterio propio del ocio de un origen
 DE_DATOS = OBLIGATORIAS + OPCIONALES + ["INV_PROCESO", "ESTIMACION", "LIN_ESTIM", "RESULTADO_METODO", "ALERTA", "PARAM_CAMBIO"]
 DESCRIPCION = {
@@ -21,7 +27,7 @@ DESCRIPCION = {
     "PERIODO": "Un periodo por mes, código AAAA-MM.",
     "OBJETO": "Objetos de costo (órdenes, lotes): número, producto (OBJ_PRO) y cantidad producida.",
     "RECURSO": "Recursos que consumen costo (materiales, personal, servicios, gastos) con su tipo.",
-    "TIPO_RECURSO": "Tipo de recurso → elemento de costo (MAT, PER, IND, ADM, VTA, FIN…).",
+    "TIPO_RECURSO": "Tipo de recurso → elemento de costo (MD/MAT, PD/MOD, SD, IND; PT y CAP para inventario).",
     "EVENTO": "Cabecera de cada documento del ERP (compra, consumo, planilla, gasto): periodo, fecha, objeto o centro.",
     "LINEA": "Detalle de cada documento: recurso, cantidad, costo unitario e importe.",
     "KARDEX": "Movimientos de almacén de materiales; las entradas llevan su valor (KDX_VAL).",
@@ -36,7 +42,7 @@ DESCRIPCION = {
 }
 
 
-def _tablas(libro, nombres):
+def _tablas(libro, nombres, incluir_fila=False):
     wb = load_workbook(libro, read_only=True, data_only=True); out = {}
     try:
         for n in nombres:
@@ -44,7 +50,12 @@ def _tablas(libro, nombres):
             filas = list(wb[n].iter_rows(values_only=True))
             if not filas: out[n] = ([], []); continue
             cab = [c for c in filas[0]]
-            datos = [dict(zip(cab, f)) for f in filas[1:] if f and any(v not in (None, "") for v in f)]
+            datos = []
+            for numero, f in enumerate(filas[1:], 2):
+                if not f or not any(v not in (None, "") for v in f): continue
+                fila = dict(zip(cab, f))
+                if incluir_fila: fila["_fila_excel"] = numero
+                datos.append(fila)
             out[n] = (cab, datos)
     finally:
         wb.close()
@@ -56,15 +67,23 @@ def cabeceras_plantilla():
 
 
 def _num(v):
-    try: float(v); return True
-    except (TypeError, ValueError): return False
+    return isinstance(v, Real) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _fecha(v):
+    if isinstance(v, datetime): return v.date()
+    if isinstance(v, date): return v
+    s = str(v or "")
+    if not re.fullmatch(r"\d{8}", s): return None
+    try: return datetime.strptime(s, "%Y%m%d").date()
+    except ValueError: return None
 
 
 def validar(libro):
     """Lista de errores (vacía = el libro cumple el formato DBD). Nunca corrige: rechaza y explica."""
     err = []
     try:
-        t = _tablas(libro, OBLIGATORIAS + OPCIONALES)
+        t = _tablas(libro, OBLIGATORIAS + OPCIONALES, incluir_fila=True)
     except Exception:
         return ["El archivo no es un libro Excel (.xlsx) legible."]
     modelo = cabeceras_plantilla()
@@ -78,11 +97,42 @@ def validar(libro):
         if n in OBLIGATORIAS and not filas: err.append(f"Hoja {n} está vacía. {DESCRIPCION.get(n, '')}")
     if err: return err
     g = lambda n: t.get(n, ([], []))[1]
+    for r in g("TIPO_RECURSO"):                          # C38-1: se normaliza (strip/upper) y fuera del dominio se rechaza
+        valor = r.get("TRE_ELE")
+        if str(valor or "").strip().upper() not in ELEMENTOS_RECURSO:
+            err.append(f"Hoja TIPO_RECURSO, fila {r['_fila_excel']}: elemento «{valor}» no reconocido (TRE_ELE); "
+                       f"use {', '.join(sorted(ELEMENTOS_RECURSO))}.")
+    from .motor_espejo import claves_primarias_dbd, norm
+    try:
+        claves = claves_primarias_dbd()
+    except Exception:
+        return ["Falta el modelo interno del DBD para validar las claves del libro."]
+    for nombre, (cab, filas) in t.items():
+        columnas = claves.get(nombre, ())
+        if not columnas or any(c not in cab for c in columnas): continue
+        vistas = {}
+        for fila in filas:
+            valores = tuple(fila.get(c) for c in columnas)
+            if any(v in (None, "") for v in valores):
+                faltantes = ", ".join(c for c, v in zip(columnas, valores) if v in (None, ""))
+                err.append(f"Hoja {nombre}, fila {fila['_fila_excel']}: falta la clave {faltantes}.")
+                continue
+            llave = tuple(norm(v) for v in valores)
+            if llave in vistas:
+                detalle = ", ".join(f"{c} «{v}»" for c, v in zip(columnas, valores))
+                err.append(f"Hoja {nombre}, fila {fila['_fila_excel']}: clave {detalle} repetida (ya está en la fila {vistas[llave]}).")
+            else: vistas[llave] = fila["_fila_excel"]
     emp = [r["EMP_COD"] for r in g("EMPRESA")]
     if len(emp) != 1: err.append("Hoja EMPRESA: debe tener exactamente una empresa.")
     pers = {str(r["PER_COD"]) for r in g("PERIODO")}
     for p in pers:
         if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", p): err.append(f"Hoja PERIODO: el código «{p}» no tiene la forma AAAA-MM.")
+    for r in g("PERIODO"):
+        ini, fin = r.get("PER_INI"), r.get("PER_FIN")
+        a, b = _fecha(ini), _fecha(fin)
+        if ini not in (None, "") and a is None: err.append(f"Hoja PERIODO, fila {r['_fila_excel']}: PER_INI «{ini}» no es una fecha válida.")
+        if fin not in (None, "") and b is None: err.append(f"Hoja PERIODO, fila {r['_fila_excel']}: PER_FIN «{fin}» no es una fecha válida.")
+        if a and b and a > b: err.append(f"Hoja PERIODO, fila {r['_fila_excel']}: PER_INI ({ini}) es posterior a PER_FIN ({fin}).")
     recs = {r["REC_COD"] for r in g("RECURSO")}; tipos = {r["TRE_COD"] for r in g("TIPO_RECURSO")}
     cris = {r["CRI_COD"] for r in g("CRITERIO")}; cens = {r["CEN_COD"] for r in g("CENTRO")}; acts = {r["ACT_COD"] for r in g("ACTIVIDAD")}
     objs = {r["OBJ_NUM"]: r for r in g("OBJETO")}; prods = {str(r.get("OBJ_PRO")) for r in objs.values()}
@@ -110,6 +160,10 @@ def validar(libro):
             elif float(x) < 0: err.append(f"Hoja LINEA, fila {i + 2}: LIN_EXC = {x} es negativo; el exceso de merma va de 0 a LIN_CAN.")
             elif float(x) > 0 and (not _num(r.get("LIN_CAN")) or float(x) > float(r["LIN_CAN"])):
                 err.append(f"Hoja LINEA, fila {i + 2}: exceso mayor que lo consumido (LIN_EXC = {x}, LIN_CAN = {r.get('LIN_CAN')}).")
+        for columna in ("LIN_CAN", "LIN_CU_DOC", "LIN_MTO"):
+            valor = r.get(columna)
+            if valor not in (None, "") and not _num(valor):
+                err.append(f"Hoja LINEA, fila {r['_fila_excel']}: {columna} debe ser un número; valor «{valor}».")
     for i, r in enumerate(g("REGLA_REPARTO")):
         ref("REGLA_REPARTO", i, "RRE_ORIGEN", r.get("RRE_ORIGEN"), recs | cens | acts, "RECURSO, CENTRO ni ACTIVIDAD")
         ref("REGLA_REPARTO", i, "RRE_CRIT", r.get("RRE_CRIT"), cris, "CRITERIO")
@@ -132,7 +186,26 @@ def validar(libro):
         from .flujo import faltantes, LineaSinValor
         try: faltantes(libro)
         except LineaSinValor as ex: err += str(ex).split("; ")
+    if not err:                                          # C37-7 (E44): un inductor usado en un reparto que suma 0 se rechaza al cargar
+        err += [a.replace("; revisa si hay costo por repartir.", ": no se puede repartir con un inductor en cero; registra sus medidas o retira la regla.")
+                for a in advertencias(libro)]
     return err[:200]
+
+
+def advertencias(libro):
+    """Avisa de inductores declarados con medidas que suman cero, sin inferir su costo."""
+    t = _tablas(libro, ["MEDIDA", "REGLA_REPARTO"], incluir_fila=True)
+    reglas = {r.get("RRE_CRIT") for r in t.get("REGLA_REPARTO", ([], []))[1]}
+    grupos = defaultdict(list)
+    for r in t.get("MEDIDA", ([], []))[1]:
+        if r.get("MED_CRIT") in reglas and str(r.get("MED_NIVEL") or "").upper() != "CAP":
+            grupos[(r.get("MED_PER"), r.get("MED_EMP"), r.get("MED_CRIT"))].append(r)
+    avisos = []
+    for (periodo, _, criterio), filas in grupos.items():
+        if filas and all(_num(f.get("MED_CAN")) and f["MED_CAN"] == 0 for f in filas):
+            numeros = ", ".join(str(f["_fila_excel"]) for f in filas[:5])
+            avisos.append(f"Hoja MEDIDA, filas {numeros}: el criterio {criterio} suma 0 en {periodo}; revisa si hay costo por repartir.")
+    return avisos[:200]
 
 
 def empresa(libro):

@@ -37,16 +37,26 @@ class S1(unittest.TestCase):
         self.assertEqual(res["etapa"], "ok", C.resumen(res))
         self.assertEqual(C.costos(res), C.BASE)
 
+    # C38-1: aserción final ajustada de «no se pierde» a lo corregido: fuera del dominio → rechazo al cargar con
+    # hoja, fila y valor; escrito con espacios o minúsculas → se normaliza y el total queda en 28,140.
     def test_S1a_TRE_ELE_ADM(self):
-        """TRE_ELE = ADM (valor que libro_dbd documenta como válido)."""
-        self._no_pierde(C.calcular(C.libro(_tipo_adm("ADM"))), "ADM01 con TRE_ELE=ADM")
+        """TRE_ELE = ADM (fuera del dominio declarado)."""
+        res = C.calcular(C.libro(_tipo_adm("ADM")))
+        self.assertEqual(res["etapa"], "registrar", C.resumen(res))
+        self.assertTrue(any("TIPO_RECURSO" in m and "«ADM»" in m and "no reconocido" in m for m in res["mensaje"]), res["mensaje"])
 
     def test_S1b_TRE_ELE_IND_con_espacio(self):
         """«IND » (espacio al final) en el tipo INDIRECTO: afecta ALQ, ENE, SUP y ADM01."""
-        self._no_pierde(C.calcular(C.libro(_ind_mal_escrito("IND "))), "INDIRECTO con TRE_ELE='IND '")
+        res = C.calcular(C.libro(_ind_mal_escrito("IND ")))
+        self.assertEqual(res["etapa"], "ok", C.resumen(res))
+        self._no_pierde(res, "INDIRECTO con TRE_ELE='IND '")
+        self.assertEqual(C.costos(res), C.BASE)
 
     def test_S1c_TRE_ELE_minusculas(self):
-        self._no_pierde(C.calcular(C.libro(_ind_mal_escrito("Ind"))), "INDIRECTO con TRE_ELE='Ind'")
+        res = C.calcular(C.libro(_ind_mal_escrito("Ind")))
+        self.assertEqual(res["etapa"], "ok", C.resumen(res))
+        self._no_pierde(res, "INDIRECTO con TRE_ELE='Ind'")
+        self.assertEqual(C.costos(res), C.BASE)
 
 
 if __name__ == "__main__":

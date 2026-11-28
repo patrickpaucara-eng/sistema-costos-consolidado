@@ -29,13 +29,11 @@ ESPERADO = {
     "01_hoja_obligatoria_borrada.xlsx": {"validar": ["Falta la hoja CRITERIO. Inductores (unidad de medida)."]},
     "02_celdas_vacias_MEDIDA.xlsx": {"validar": [f"Hoja MEDIDA, fila {f}: la cantidad debe ser un número ≥ 0." for f in (184, 185, 186)]},
     "03_texto_en_monto.xlsx": {"validar": ["Hoja VENTA, fila 14: el ingreso (VTA_ING) debe ser un número."]},
-    # hallazgos: hoy pasan sin aviso. Cuando otro agente los corrija, esta prueba fallará A PROPÓSITO y habrá que
-    # cambiar el «esperado» por el mensaje nuevo (eso confirma la corrección).
-    "04_fechas_al_reves.xlsx": {"validar": [], "calcular": OK_JULIO, "hallazgo": True},
-    "05_codigo_duplicado.xlsx": {"validar": [], "calcular": {"OT-SRV-REB-2025-07": (12.0, 22975.0),
-                                                            "OT-SRV-MPR-2025-07": (10.0, 5165.0)}, "hallazgo": True},
-    "06_criterio_suma_cero.xlsx": {"validar": [], "error": "I8: P4C DES tiene monto 5700.00 y su criterio DES_OT suma cero",
-                                   "hallazgo": True},
+    # E44 corregido en C37-7: los tres hallazgos ahora se rechazan al cargar (antes pasaban; 05 cambiaba REB a 12 u.).
+    "04_fechas_al_reves.xlsx": {"validar": ["Hoja PERIODO, fila 8: PER_INI (20250731) es posterior a PER_FIN (20250701)."]},
+    "05_codigo_duplicado.xlsx": {"validar": ["Hoja OBJETO, fila 18: clave OBJ_NUM «OT-SRV-REB-2025-07» repetida (ya está en la fila 14)."]},
+    "06_criterio_suma_cero.xlsx": {"validar": ["Hoja MEDIDA, filas 190, 191: el criterio DES_OT suma 0 en 2025-07: no se puede repartir "
+                                               "con un inductor en cero; registra sus medidas o retira la regla."]},
     "07_archivo_truncado.xlsx": {"validar": ["El archivo no es un libro Excel (.xlsx) legible."], "sin_leeme": True},
     "08_columnas_otro_orden.xlsx": {"validar": [], "calcular": OK_JULIO},
 }
