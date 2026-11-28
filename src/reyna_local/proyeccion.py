@@ -132,7 +132,7 @@ def proyectar_hechos(hechos, previos, empresa, periodo_base, objetos, recursos, 
         if is_material:
             current=sum(float(v) for typ,key,concept,v in cloned_valuation if typ=='SALIDA' and concept=='MONTO' and any(key.startswith(p) for p in prefixes))
         else:
-            current=sum(float(valor_linea(x, mto='LIN_MTO', can='CANTIDAD', cu='COSTO_UNITARIO_DOCUMENTO', eve='EVENTO', num='NUMERO')) for x in selected)
+            current=sum(float(valor_linea(x, mto='LIN_MTO', can='CANTIDAD', cu='COSTO_UNITARIO_DOCUMENTO', eve='EVENTO', num='NUMERO', contraste=False)) for x in selected)
         if target and current<=0: raise ValueError(f'El bloque {rec} no tiene líneas base valorizadas')
         ratio=target/current if current else 0
         for line in selected:

@@ -362,7 +362,7 @@ def _registrado(libro, periodo, emp):
         try: q = float(k.get("KDX_CAN") or 0)
         except (TypeError, ValueError): q = 0.0
         if l is not None and q > 0:
-            try: k["KDX_VAL"] = float(valor_linea(l))
+            try: k["KDX_VAL"] = float(valor_linea(l, contraste=False))
             except LineaSinValor: pass                   # sin valor en LINEA: lo rechaza validar(); aquí queda el del kardex
     val = {}
     for tipo, clave, conc, v in V.calcular(h, {}, {})[0]:
@@ -379,7 +379,7 @@ def _registrado(libro, periodo, emp):
             if not e.get("EVE_OBJ"): continue            # entradas al almacén: llegan a las órdenes por sus salidas
             m = val.get(R._clave(l["LIN_EVE"], l["LIN_NUM"]), 0.0)
         else:
-            m = float(valor_linea(l))
+            m = float(valor_linea(l, contraste=False))
         out[base] = out.get(base, 0.0) + m
     return out
 

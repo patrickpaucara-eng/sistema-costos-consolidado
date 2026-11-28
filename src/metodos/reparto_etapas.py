@@ -150,7 +150,7 @@ def _origenes(hechos, previos, ele, eventos):
             if x: perdida[(rec, str(obj))][0] += val[k] - val[k] * parte; perdida[(rec, str(obj))][1] += x
         else:
             try:                                  # C38-2: regla única del valor de la línea (monto; si no, cantidad × costo unitario)
-                m = valor_linea(r, mto="LIN_MTO", can="CANTIDAD", cu="COSTO_UNITARIO_DOCUMENTO", eve="EVENTO", num="NUMERO", decimal=True)
+                m = valor_linea(r, mto="LIN_MTO", can="CANTIDAD", cu="COSTO_UNITARIO_DOCUMENTO", eve="EVENTO", num="NUMERO", decimal=True, contraste=False)
             except LineaSinValor as ex:
                 raise Rechazo(str(ex)) from None
             if e == "IND" and cen and not obj:

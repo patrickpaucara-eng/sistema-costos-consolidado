@@ -111,7 +111,7 @@ def analizar_libro(libro, resultado, hechos, par, previos, por_periodo, estimaci
         if rec in material and not event.get('EVE_OBJ'): continue
         prefix = R._clave(line['LIN_EVE'],line['LIN_NUM']) + '-'
         value = next((v for k,v in valuation.items() if k.startswith(prefix)), None)
-        if value is None and rec in con_valor: value = valor_linea(line)       # C38-2: misma regla que el reparto (rechazo si falta)
+        if value is None and rec in con_valor: value = valor_linea(line, contraste=False)     # C38-2: misma regla que el reparto (rechazo si falta)
         costs[(per,rec)] += value if value is not None else qty * float(line.get('LIN_CU_DOC') or 0)
     history = {}
     for resource in resources:
