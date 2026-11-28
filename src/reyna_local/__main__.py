@@ -749,7 +749,7 @@ class ReynaHandler(BaseHTTPRequestHandler):
             return
         if target.path == "/api/proyeccion" and method == "GET":
             from .calculo_local import ruta_libro
-            from .proyeccion import proyectar_granular
+            from .proyeccion import proyectar_vigente
             try:
                 q = parse_qs(target.query, keep_blank_values=True, max_num_fields=2)
                 if set(q) - {'empresa','meses'} or any(len(v) != 1 for v in q.values()): raise ValueError('Parámetros inválidos.')
@@ -758,7 +758,7 @@ class ReynaHandler(BaseHTTPRequestHandler):
                 months = int(q.get('meses',['6'])[0])
                 from .libro_dbd import empresa as leer_empresa
                 path = ruta_libro(store.root, company)
-                result = proyectar_granular(path, leer_empresa(path)[0], months)
+                result = proyectar_vigente(path, leer_empresa(path)[0], months, carpeta_registro=store.root)
             except (ValueError, KeyError) as exc: raise Problem(422,str(exc)) from None
             self._json(200,result)
             return

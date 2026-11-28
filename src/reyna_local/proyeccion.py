@@ -336,19 +336,13 @@ def medir_contra_ingenuos(filas, reales):
                              'comparacion': 'los tres modelos se miden sobre las mismas filas, con historia solo hasta el mes anterior'}}
 
 
-def precision(libro, emp, minimo=4):
+def precision(libro, emp, minimo=4, _cache=None):
     """A2 (decisión 25-nov, reemplaza la síntesis ESTIMADO): para cada mes pasado t, lo que el sistema habría proyectado con la
     historia hasta t−1 (mismo motor, recursos pronosticados) contra el costo real de t, por producto y total.
     Mide qué tan bien proyecta el sistema; es la base del aprendizaje."""
-    import puerto_lectura as P
     from .resultados import calcular_periodos
-    book=Path(libro); cache=calcular_periodos(book,emp); por=cache[0]
-    objs={str(o['OBJ_NUM']):str(o['OBJ_PRO']) for o in P.leer(book,['OBJETO'])['OBJETO']}
-    per=sorted(por); filas=[]; reales={}
-    for t in per:
-        real=reales[t]=defaultdict(float)
-        for o,v in por[t].items():
-            real[objs.get(str(o),str(o))]+=sum(float(x) for k,x in v.items() if k.split('|')[0] in ('MD','PD','SD','CIF','GAD','GVT','GFI'))
+    book=Path(libro); cache=_cache or calcular_periodos(book,emp)
+    reales=_reales(book,cache); per=sorted(reales); filas=[]
     for i in range(minimo, len(per)):
         t=per[i]; pr=proyectar_granular(book, emp, 1, hasta=per[i-1], _cache=cache)['meses'][0]
         real=reales[t]
@@ -364,3 +358,99 @@ def precision(libro, emp, minimo=4):
     for fila,ing in zip(resumen,medidas['ingenuo_por_mes']): fila.update({k:v for k,v in ing.items() if k!='periodo'})
     return {'medidas':medidas,'gana':medidas['mes_total']['gana'],'por_producto':filas,'por_mes':resumen,'error_medio_abs_pct':round(sum(errs)/len(errs),2) if errs else None,
             'metodo':'proyección de un mes con la historia hasta el mes anterior, por el mismo motor ABC'}
+
+
+def _reales(book, cache):
+    """{periodo: {producto: costo real total}} del motor (los siete elementos)."""
+    import puerto_lectura as P
+    objs={str(o['OBJ_NUM']):str(o['OBJ_PRO']) for o in P.leer(book,['OBJETO'])['OBJETO']}
+    reales={}
+    for t in sorted(cache[0]):
+        real=reales[t]=defaultdict(float)
+        for o,v in cache[0][t].items():
+            real[objs.get(str(o),str(o))]+=sum(float(x) for k,x in v.items() if k.split('|')[0] in ('MD','PD','SD','CIF','GAD','GVT','GFI'))
+    return {k:dict(v) for k,v in reales.items()}
+
+
+CRITERIO_METODO = 'menor WAPE fuera de muestra del costo total mensual entre el sistema, el último valor y el promedio de 3 (C41-5)'
+
+
+def metodo_vigente(medidas, periodo_base):
+    """C41-5 (decisión del dueño 28-nov): el método vigente es el de menor WAPE fuera de muestra del costo total del mes.
+    Empate: se respeta el orden sistema → último valor → promedio de 3. Sin WAPE medible: el sistema, dicho con texto.
+    Vigente desde el mes siguiente a `periodo_base` hasta la próxima reevaluación (cada cálculo la repite)."""
+    comp = medidas['mes_total'] if medidas else None
+    modelos = comp['modelos'] if comp else {}
+    w = {k: modelos[k]['wape_pct'] for k in MODELOS if k in modelos and modelos[k]['wape_pct'] is not None}
+    if w:
+        mejor = min(w.values()); metodo = next(k for k in MODELOS if k in w and abs(w[k] - mejor) < 1e-9)
+        otros = ', '.join(f"{_NOMBRE[k]} {w[k]:.2f} %" for k in MODELOS if k in w and k != metodo)
+        motivo = f"Se usa {_NOMBRE[metodo]}: WAPE fuera de muestra {mejor:.2f} % en {comp['comparables']} mes(es)" + (f" (frente a {otros})." if otros else ".")
+        if metodo != 'sistema': motivo += ' El sistema no le gana al modelo ingenuo; la proyección usa el ingenuo hasta que el sistema lo supere.'
+    else:
+        metodo = 'sistema'; mejor = None
+        motivo = 'Se usa el sistema: no hay meses comparables para medir el WAPE (' + ((comp or {}).get('gana') or {}).get('texto', 'historia insuficiente') + ').'
+    return {'metodo': metodo, 'nombre': _NOMBRE[metodo], 'wape_pct': mejor, 'wape_por_metodo': w,
+            'comparables': comp['comparables'] if comp else 0, 'criterio': CRITERIO_METODO, 'motivo': motivo,
+            'evaluado_con_historia_hasta': periodo_base, 'vigente_desde': _mes(periodo_base, 1),
+            'vigente_hasta': 'próxima reevaluación (cada cálculo vuelve a medir)'}
+
+
+def _valor_ingenuo(metodo, hist):
+    if metodo == 'ultimo_valor': return hist[-1] if hist else None
+    if metodo == 'promedio_3': return sum(hist[-3:]) / 3 if len(hist) >= 3 else None
+    return None
+
+
+def aplicar_metodo(proy, reales, vigente):
+    """Reemplaza el costo total de cada producto y mes por el del método vigente cuando no es el sistema.
+    El ingreso no cambia; el margen se recalcula. El desglose por recurso, centro y actividad sigue siendo el del sistema."""
+    proy['metodo_vigente'] = vigente
+    if vigente['metodo'] == 'sistema':
+        return proy
+    meses = sorted(reales)
+    for m in proy['meses']:
+        for p in m['productos']:
+            hist = [reales[t][p['producto']] for t in meses if p['producto'] in reales[t]]
+            v = _valor_ingenuo(vigente['metodo'], hist)
+            p['costo_total_sistema'] = p['costo_total']
+            if v is None:
+                p['metodo'] = 'sistema'; p['motivo_metodo'] = f"{p['producto']} no tiene historia para {_NOMBRE[vigente['metodo']]}; se usa el sistema."
+                continue
+            p['costo_total'] = round(v, 2); p['margen'] = round(p['ingreso'] - p['costo_total'], 2); p['metodo'] = vigente['metodo']
+        it = m['productos']
+        m['total_sistema'] = m['total']
+        m['total'] = {'costo_total': round(sum(x['costo_total'] for x in it), 2), 'ingreso': round(sum(x['ingreso'] for x in it), 2),
+                      'margen': round(sum(x['margen'] for x in it), 2)}
+        m['desglose_metodo'] = 'sistema (el desglose ABC no aplica a un modelo ingenuo)'
+    return proy
+
+
+def registrar_metodo(carpeta, empresa, vigente):
+    """Registro con vigencia: se agrega una fila solo cuando cambia el método. Devuelve el historial."""
+    import json
+    ruta = Path(carpeta) / 'metodo_proyeccion.jsonl'
+    hist = []
+    if ruta.exists():
+        hist = [json.loads(x) for x in ruta.read_text(encoding='utf-8').splitlines() if x.strip()]
+    propios = [x for x in hist if x.get('empresa') == empresa]
+    if not propios or propios[-1]['metodo'] != vigente['metodo']:
+        fila = {'empresa': empresa, 'metodo': vigente['metodo'], 'vigente_desde': vigente['vigente_desde'],
+                'wape_pct': vigente['wape_pct'], 'motivo': vigente['motivo']}
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        with ruta.open('a', encoding='utf-8') as f: f.write(json.dumps(fila, ensure_ascii=False) + '\n')
+        propios.append(fila)
+    return propios
+
+
+def proyectar_vigente(libro, emp, meses=6, carpeta_registro=None, minimo=4):
+    """C41-5: reevalúa el método (precisión fuera de muestra), proyecta con el motor y aplica el método vigente."""
+    from .resultados import calcular_periodos
+    book = Path(libro); cache = calcular_periodos(book, emp)
+    prec = precision(book, emp, minimo, _cache=cache)
+    proy = proyectar_granular(book, emp, meses, _cache=cache)
+    vigente = metodo_vigente(prec['medidas'], proy['base'])
+    aplicar_metodo(proy, _reales(book, cache), vigente)
+    if carpeta_registro is not None:
+        proy['historial_metodo'] = registrar_metodo(carpeta_registro, emp, vigente)
+    return proy
