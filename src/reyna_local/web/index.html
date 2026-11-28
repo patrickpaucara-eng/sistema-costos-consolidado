@@ -367,8 +367,17 @@ main#principal{padding-top:0}
       </section>
       <section id="laboratorio" class="panel stack section-link"><h2>Laboratorio</h2><p>Selecciona un espacio original en Registrar → Espacios de trabajo. Se creará una copia independiente; registra los hechos de prueba en ella y luego compara.</p><button type="button" id="lab-crear">Crear laboratorio del espacio seleccionado</button><p id="lab-estado" role="status"></p><p id="lab-identidad"></p><div class="actions"><button type="button" id="lab-editar" disabled>Registrar hechos en la copia</button><button type="button" id="lab-comparar" disabled>Recalcular y comparar</button></div><div id="lab-tabla" class="result-table"></div></section>
       <section id="proyeccion" class="panel stack section-link"><h2>Futuro: costo proyectado</h2><p class="legend">Se pronostica cada recurso (precio, cantidad e inductor) con su historia y se pasa por el mismo motor ABC: el costo sale por recurso, centro, actividad y orden.</p><p class="legend" id="c33-limite-futuro" role="note">El costo variable se proyecta lineal dentro del rango observado de cantidades.</p><p id="futuro-estado" role="status"></p><div id="futuro-meses" class="result-table"></div><div class="fields split"><label>Mes <select id="futuro-mes"></select></label><label>Ver por <select id="futuro-nivel"><option value="ordenes">Orden</option><option value="recursos">Recurso</option><option value="centros">Centro</option><option value="actividades">Actividad</option></select></label></div><div id="futuro-desglose" class="result-table"></div><h3>Proyección estadística del margen</h3><p id="banda-aviso" class="legend"></p><div id="result-proyeccion" class="result-table"></div><h3>Sensibilidad del margen (±10 %)</h3><p id="sensibilidad-estado" role="status"></p><div id="sensibilidad-tornado"></div><div id="simulacion"><h3>Simulación y escenarios</h3><p class="legend">Cada barra va del P05 al P95 del margen simulado; el punto es la mediana; la línea roja es margen cero (a su izquierda hay pérdida).</p><div id="result-rangos"></div><div id="result-escenarios" class="result-table"></div></div></section>
-      <section id="decidir" class="panel stack section-link"><h2>Decidir con costos</h2><p class="legend">Estado de resultados gerencial (costeo variable), punto de equilibrio, relevancia (regla del 10 %) y decisiones de corto plazo. Usa el resultado REAL del periodo.</p><p id="decidir-nota" class="data-badge"></p><h3>Estado de resultados gerencial</h3><div id="decidir-er" class="result-table"></div><h3>Punto de equilibrio</h3><p id="decidir-pe-pond"></p><div id="decidir-pe" class="result-table"></div><h3>Relevancia (supera el 10 % del costo)</h3><div id="decidir-rel" class="result-table"></div><h3>Decisión</h3><p>Para evaluar un pedido, ve a <a href="#cotizador">Pedido</a>.</p><form id="decidir-form" class="fields split"><label>Caso <select id="dc-caso"><option value="tercerizar">Producir o tercerizar</option><option value="eliminar">Eliminar línea</option></select></label><label>Producto <select id="dc-producto"></select></label><label data-tercerizar>Unidades <input id="dc-unidades" type="number" min="0" step="any" placeholder="Falta dato"></label><label data-tercerizar>Precio de compra por unidad <input id="dc-precio" type="number" min="0" step="any" placeholder="Falta dato"></label><label data-tercerizar>Costo de mantener por unidad <input id="dc-mantener" type="number" min="0" step="any" placeholder="Falta dato; escribe 0 si corresponde"></label><label data-tercerizar>Costo de transición <input id="dc-extra" type="number" min="0" step="any" placeholder="Falta dato; escribe 0 si corresponde"></label><button id="dc-evaluar" type="submit" disabled>Evaluar</button></form><p id="dc-costos" role="status"></p><p id="dc-form-estado" role="status"></p><div id="decidir-resultado" class="result-table"></div><h3>Mezcla óptima con Solver</h3><p class="legend">Descarga un modelo Excel desde los datos REAL; revisa las capacidades y los supuestos antes de resolver.</p><button id="solver-exportar" type="button" data-exportar="solver" disabled>Exportar modelo para Solver</button><p id="solver-export-status" role="status"></p><h3>Asignar un recurso escaso</h3><p class="legend">Elige una capacidad. El sistema ordena por margen de contribución por unidad del recurso y asigna hasta la demanda máxima indicada. La demanda inicial usa las ventas registradas del periodo y se puede editar. Si falta una venta, ingresa la demanda antes de asignar.</p><p class="legend" id="c33-limite-decision" role="note">Una sola restricción. Con varias, use Exportar a Excel para Solver.</p><label>Recurso o actividad <select id="dc-recurso"></select></label><p id="dc-capacidad" role="status"></p><div id="dc-demanda-maxima" class="fields split"></div><button id="dc-asignar" type="button" disabled>Asignar capacidad</button><p id="dc-escasez-estado" role="status"></p><div id="dc-escasez-resultado" class="result-table"></div><h3>Procesar más o vender ahora</h3><p class="legend">Compara el ingreso adicional después del punto de separación con su costo incremental, por unidad.</p><form id="dc-proceso-form" class="fields split"><label>Precio si vendo ahora (por unidad) <input id="dc-proceso-venta-actual" type="number" min="0" step="any" required></label><label>Precio después de procesar (por unidad) <input id="dc-proceso-venta-final" type="number" min="0" step="any" required></label><label>Costo de procesamiento adicional (por unidad) <input id="dc-proceso-costo" type="number" min="0" step="any" required></label><button type="submit">Comparar opciones</button></form><div id="dc-proceso-resultado" class="result-table" role="status"></div></section>
-      <section id="propuestas" class="panel stack section-link"><h2>Propuestas</h2><div id="propuestas-por-decisor"></div><div id="result-propuestas" class="result-table"></div><p id="result-propuestas-total"></p></section><section id="aprendido" class="panel stack section-link"><h2>Lo que aprendió</h2><p class="legend">Seguimiento de propuestas aprobadas y resultados medidos en meses posteriores.</p><div id="aprendizaje" class="kpi-grid"></div><button id="ap-actualizar" type="button">Actualizar calibraciones</button><p id="ap-estado" role="status"></p><div id="ap-calibraciones"></div><div id="seguimiento" class="result-table"></div><h3>Precisión de la proyección</h3><p class="legend">Lo que el sistema habría proyectado para cada mes con la historia hasta el mes anterior (mismo motor, recursos pronosticados), contra el costo real. Reemplaza a la antigua síntesis ESTIMADO.</p><p id="precision-estado"></p><div id="precision-tabla" class="result-table"></div></section>
+      <section id="decidir" class="panel stack section-link"><h2>Decidir con costos</h2><p class="legend">Estado de resultados gerencial (costeo variable), punto de equilibrio, relevancia (regla del 10 %) y decisiones de corto plazo. Usa el resultado REAL del periodo.</p><p id="decidir-nota" class="data-badge"></p><h3>Estado de resultados gerencial</h3><div id="decidir-er" class="result-table"></div>
+        <h3>Margen por capas</h3>
+        <p class="legend">En soles. El costo de servir suma el directo, el CIF y los gastos de venta asignados al producto. La contribución proviene del costeo variable publicado.</p>
+        <p id="margen-capas-estado" role="status"></p>
+        <div id="margen-capas" class="result-table"></div>
+        <h3>Punto de equilibrio</h3><p id="decidir-pe-pond"></p><div id="decidir-pe" class="result-table"></div><h3>Relevancia (supera el 10 % del costo)</h3><div id="decidir-rel" class="result-table"></div><h3>Decisión</h3><p>Para evaluar un pedido, ve a <a href="#cotizador">Pedido</a>.</p><form id="decidir-form" class="fields split"><label>Caso <select id="dc-caso"><option value="tercerizar">Producir o tercerizar</option><option value="eliminar">Eliminar línea</option></select></label><label>Producto <select id="dc-producto"></select></label><label data-tercerizar>Unidades <input id="dc-unidades" type="number" min="0" step="any" placeholder="Falta dato"></label><label data-tercerizar>Precio de compra por unidad <input id="dc-precio" type="number" min="0" step="any" placeholder="Falta dato"></label><label data-tercerizar>Costo de mantener por unidad <input id="dc-mantener" type="number" min="0" step="any" placeholder="Falta dato; escribe 0 si corresponde"></label><label data-tercerizar>Costo de transición <input id="dc-extra" type="number" min="0" step="any" placeholder="Falta dato; escribe 0 si corresponde"></label><button id="dc-evaluar" type="submit" disabled>Evaluar</button></form><p id="dc-costos" role="status"></p><p id="dc-form-estado" role="status"></p><div id="decidir-resultado" class="result-table"></div><h3>Mezcla óptima con Solver</h3><p class="legend">Descarga un modelo Excel desde los datos REAL; revisa las capacidades y los supuestos antes de resolver.</p><button id="solver-exportar" type="button" data-exportar="solver" disabled>Exportar modelo para Solver</button><p id="solver-export-status" role="status"></p><h3>Asignar un recurso escaso</h3><p class="legend">Elige una capacidad. El sistema ordena por margen de contribución por unidad del recurso y asigna hasta la demanda máxima indicada. La demanda inicial usa las ventas registradas del periodo y se puede editar. Si falta una venta, ingresa la demanda antes de asignar.</p><p class="legend" id="c33-limite-decision" role="note">Una sola restricción. Con varias, use Exportar a Excel para Solver.</p><label>Recurso o actividad <select id="dc-recurso"></select></label><p id="dc-capacidad" role="status"></p><div id="dc-demanda-maxima" class="fields split"></div><button id="dc-asignar" type="button" disabled>Asignar capacidad</button><p id="dc-escasez-estado" role="status"></p><div id="dc-escasez-resultado" class="result-table"></div><h3>Procesar más o vender ahora</h3><p class="legend">Compara el ingreso adicional después del punto de separación con su costo incremental, por unidad.</p><form id="dc-proceso-form" class="fields split"><label>Precio si vendo ahora (por unidad) <input id="dc-proceso-venta-actual" type="number" min="0" step="any" required></label><label>Precio después de procesar (por unidad) <input id="dc-proceso-venta-final" type="number" min="0" step="any" required></label><label>Costo de procesamiento adicional (por unidad) <input id="dc-proceso-costo" type="number" min="0" step="any" required></label><button type="submit">Comparar opciones</button></form><div id="dc-proceso-resultado" class="result-table" role="status"></div></section>
+      <section id="propuestas" class="panel stack section-link"><h2>Propuestas</h2>
+        <p class="legend">Las decisiones y sus motivos se guardan solo en este navegador y equipo. Registrar una decisión no cambia precios, compras ni personal.</p>
+        <div id="propuestas-por-decisor" class="stack"></div><div id="result-propuestas" class="result-table"></div><p id="result-propuestas-total"></p></section><section id="aprendido" class="panel stack section-link"><h2>Lo que aprendió</h2>
+        <p class="legend">El sistema propone; ejecutar sin aprobación requiere habilitación del dueño.</p>
+        <p class="legend">Seguimiento de propuestas en cierres aprobados y resultados medidos en meses posteriores.</p><div id="aprendizaje" class="kpi-grid"></div><button id="ap-actualizar" type="button">Actualizar calibraciones</button><p id="ap-estado" role="status"></p><div id="ap-calibraciones"></div><div id="seguimiento" class="result-table"></div><h3>Precisión de la proyección</h3><p class="legend">Lo que el sistema habría proyectado para cada mes con la historia hasta el mes anterior (mismo motor, recursos pronosticados), contra el costo real. Reemplaza a la antigua síntesis ESTIMADO.</p><p id="precision-estado"></p><div id="precision-tabla" class="result-table"></div></section>
       <section id="ruta" class="panel stack section-link"><h2>Ficha de la orden</h2><div id="ficha-cab" class="ficha-cab"></div><div id="ficha-elementos" class="kpi-grid"></div><h3>Hoja de costos por orden</h3><div id="ficha-costos" class="result-table"></div><div id="ficha-sintesis" class="result-table"></div><h3>Ruta del costo</h3><p class="legend">Cada tramo muestra cuánto se reparte, la medida sobre el total y cuánto avanza. La columna «Parte de esta OT» incluye también la proporción de los pasos posteriores; en el último tramo, coincide con lo asignado. «Ver matrices» abre la configuración y el cuadre por etapa.</p>
         <div class="ruta-sel"><div class="field"><label for="ruta-objeto">Orden</label><select id="ruta-objeto"></select></div><div class="field"><label for="ruta-elemento">Elemento</label><select id="ruta-elemento"></select></div></div>
         <div id="ruta-pasos" class="paso"></div><div id="ruta-matrices" class="result-table" hidden></div><h3>Detalle de mano de obra por recurso</h3><p class="legend">Se identifica a cada persona únicamente si está registrada como recurso individual; un recurso agregado conserva su nombre original.</p><div id="ruta-personas" class="result-table"></div><h3>Desde qué recursos</h3><div id="ruta-origen" class="result-table"></div><h3>A través de qué actividades o centros</h3><div id="ruta-via" class="result-table"></div><details><summary>Ver todos los tramos (detalle de cálculo)</summary><p>La frase «monto total del tramo no está disponible» y la nota anterior sobre «tasa CIF en P4C» describían la vista previa; ahora la base de distribución y el monto del tramo se muestran. Base × medida del destino ÷ total del inductor = monto que avanza por el tramo. La parte de esta OT puede ser menor si el costo se reparte de nuevo en etapas posteriores. La matriz muestra el total recibido, lo distribuido y cualquier diferencia sin ajustar las cifras.</p><div id="ruta-tabla" class="result-table"></div></details><h3 id="kardex-titulo">Kardex del material (promedio ponderado)</h3><div id="ruta-kardex" class="result-table"></div></section>
@@ -1009,6 +1018,30 @@ main#principal{padding-top:0}
       container.querySelectorAll("[data-variable]").forEach(el => { if (el.value !== "") result[el.dataset.variable] = el.value; });
       return result;
     }
+    function collectExecutionFields(controls) {
+      const values = {};
+      for (const control of controls) {
+        const variable = control.dataset.variable;
+        const label = control.getAttribute("aria-label") || variable;
+        const value = control.value.trim();
+        const numeric = control.type === "number";
+        if (numeric && ((value === "" && control.dataset.tocado === "true")
+            || (value !== "" && !Number.isFinite(control.valueAsNumber)))) {
+          control.focus();
+          throw new Error(`Escribe un número válido en «${label}».`);
+        }
+        if (value !== "" && control.dataset.tipo === "fecha" && !/^\d{8}$/.test(value)) {
+          control.focus();
+          throw new Error(`Escribe la fecha de «${label}» como AAAAMMDD.`);
+        }
+        if (value !== "" && control.dataset.opciones && !JSON.parse(control.dataset.opciones).includes(value)) {
+          control.focus();
+          throw new Error(`Selecciona «${label}» de la lista.`);
+        }
+        if (control.value !== "") values[variable] = numeric ? control.valueAsNumber : control.value;
+      }
+      return values;
+    }
     function readExecution() {
       const payload = {
         transaction: transaction.value,
@@ -1016,34 +1049,9 @@ main#principal{padding-top:0}
         request_id: requestId.value.trim()
       };
       if (!guidedFields.length) throw new Error("Espera a que se carguen los campos de la transacción.");
-      payload.header = {};
-      for (const field of guidedFields.filter(f => f.nivel === "C")) {
-        const control = [...guided.querySelectorAll(":scope > label [data-variable]")].find(el => el.dataset.variable === field.variable);
-        if (control && control.value !== "") payload.header[field.variable] = control.value;
-      }
-      payload.lines = [...guided.querySelectorAll("tbody tr")].map(collectFields);
-      for (const field of guidedFields) {
-        const control = [...guided.querySelectorAll("[data-variable]")].find(el => el.dataset.variable === field.variable);
-        if (!control) continue;
-        const value = control.value.trim();
-        if (field.tipo === "numero" && control.dataset.tocado === "true" && value === "") {
-          control.focus();
-          throw new Error(`Escribe un número válido en «${field.etiqueta || field.variable}».`);
-        }
-        if (value !== "" && field.tipo === "numero" && !Number.isFinite(Number(value))) {
-          control.focus();
-          throw new Error(`Escribe un número válido en «${field.etiqueta || field.variable}».`);
-        }
-        if (value !== "" && field.tipo === "fecha" && !/^\d{8}$/.test(value)) {
-          control.focus();
-          throw new Error(`Escribe la fecha de «${field.etiqueta || field.variable}» como AAAAMMDD.`);
-        }
-        if (value !== "" && field.lista && !control.dataset.sistemaAsignado
-            && !JSON.parse(control.dataset.opciones || "[]").includes(value)) {
-          control.focus();
-          throw new Error(`Selecciona «${field.etiqueta || field.variable}» de la lista.`);
-        }
-      }
+      payload.header = collectExecutionFields(guided.querySelectorAll(":scope > label [data-variable]"));
+      payload.lines = [...guided.querySelectorAll("tbody tr")]
+        .map(row => collectExecutionFields(row.querySelectorAll("[data-variable]")));
       // El kardex del libro usa fechas AAAAMMDD numéricas; evitar mezclar texto y números en la copia.
       if (laboratorioActual && selectedWorkspace?.id === laboratorioActual.id && /^\d{8}$/.test(String(payload.header.FECHA || ''))) {
         payload.header.FECHA = Number(payload.header.FECHA);
@@ -1605,15 +1613,134 @@ main#principal{padding-top:0}
     try{const x=await fetch('/api/decidir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await x.json();if(!x.ok)throw Error(j.error||'No se pudo comparar.');
       table('dc-proceso-resultado',Object.entries(j).map(([k,v])=>({concepto:k.replaceAll('_',' '),valor:v})),[['concepto','Concepto'],['valor','Valor']]);}
     catch(err){$('dc-proceso-resultado').textContent=err.message;}});
-  function propuestasPorDecisor(r){
-    const root=$('propuestas-por-decisor');root.replaceChildren();const grupos=new Map();
-    (r.propuestas||[]).forEach(p=>{const responsable=p.responsable||'Sin responsable';if(!grupos.has(responsable))grupos.set(responsable,[]);grupos.get(responsable).push(p);});
-    grupos.forEach((items,responsable)=>{const seccion=cell(root,'section','');cell(seccion,'h3',responsable);items.forEach(x=>{cell(seccion,'p',`${x.codigo}: ${x.descripcion}`);const d=cell(seccion,'details','');cell(d,'summary','Cómo se calculó');if(x.cu_base!=null&&x.cu_objetivo!=null&&x.cantidad_mes!=null)cell(d,'p',`Brecha de costo unitario (${value(x.cu_base)} − ${value(x.cu_objetivo)}) × cantidad mensual ${value(x.cantidad_mes)} × 12. Impacto anual informado: S/ ${value(x.impacto_anual)}. Puede incluir ajustes o redondeo.`);else cell(d,'p','El contrato no aporta el desglose de esta propuesta.');});const b=cell(seccion,'button','Descargar propuestas de '+responsable);b.type='button';b.addEventListener('click',()=>{const blob=new Blob([JSON.stringify({empresa:r.empresa,periodo:r.periodo_actual,sintesis:r.sintesis,responsable,propuestas:items},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='propuestas-'+responsable.replace(/[^a-z0-9_-]/gi,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});});
+  function pintarMargenCapas(r) {
+    const estado=$('margen-capas-estado'), root=$('margen-capas');
+    if(r.sintesis!=='REAL') {
+      root.replaceChildren();
+      estado.textContent='Consulta los resultados de la síntesis REAL para ver el margen por capas.';
+      return;
+    }
+    estado.textContent=`${r.empresa.nombre} · ${r.periodo_actual} · ${r.sintesis}`;
+    const ordenes=new Map();
+    for(const orden of r.objetos) {
+      if(!ordenes.has(orden.producto)) ordenes.set(orden.producto,[]);
+      ordenes.get(orden.producto).push(orden);
+    }
+    const contribuciones=new Map((r.costeo_variable?.productos||[]).map(p=>[p.producto,p.margen_contribucion]));
+    const sumar=importes=>importes.every(Number.isFinite) ? importes.reduce((total,importe)=>total+importe,0) : null;
+    const monto=importe=>Number.isFinite(importe) ? importe : 'falta dato';
+    const filas=[...ordenes].map(([producto,objetos])=>{
+      const ingreso=sumar(objetos.map(o=>o.ingreso));
+      const directo=sumar(objetos.flatMap(o=>[o.md,o.mod])); // MOD ya incluye servicios directos.
+      const actividades=sumar(objetos.map(o=>o.cif));
+      const venta=sumar(objetos.map(o=>o.gasto_venta));
+      const servir=sumar([directo,actividades,venta]);
+      const administracion=sumar(objetos.map(o=>o.admin));
+      return {producto,ingreso:monto(ingreso),directo:monto(directo),actividades:monto(actividades),venta:monto(venta),
+        servir:monto(servir),contribucion:monto(contribuciones.get(producto)),administracion:monto(administracion)};
+    });
+    table('margen-capas',filas,[['producto','Producto'],['ingreso','Ingreso'],['directo','Directo (MD + MOD + SD)'],
+      ['actividades','Actividades (CIF)'],['venta','Gastos de venta'],['servir','Costo de servir'],
+      ['contribucion','Margen de contribución'],['administracion','Administración asignada (aparte)']]);
   }
-  function render(r) {
+  const decisionesPropuesta=new Map([['Aceptar','Aceptada'],['Rechazar','Rechazada'],['Posponer','Pospuesta']]);
+  function formularioDecisionPropuesta(card,r,empresa,x) {
+    const estado=cell(card,'p','');
+    estado.setAttribute('role','status');
+    const clave='reyna-propuesta:'+JSON.stringify([empresa,r.empresa.codigo,r.periodo_actual,r.sintesis,x.codigo]);
+    let guardada;
+    try {
+      guardada=JSON.parse(localStorage.getItem(clave)||'null');
+    } catch {
+      estado.textContent='No se pudo leer la decisión en este navegador.';
+      return;
+    }
+    const mostrarDecision=decision=>{
+      estado.textContent=`${decisionesPropuesta.get(decision.accion)}. Motivo: ${decision.motivo}`;
+    };
+    if(guardada) {
+      mostrarDecision(guardada);
+      if(guardada.accion!=='Posponer') return;
+    }
+    const form=cell(card,'form','');
+    form.className='fields split';
+    const seleccion=cell(cell(form,'label','Decisión'),'select','');
+    seleccion.setAttribute('aria-label','Decisión');
+    seleccion.required=true;
+    cell(seleccion,'option','Elige una acción').value='';
+    for(const accion of decisionesPropuesta.keys()) cell(seleccion,'option',accion).value=accion;
+    const motivo=cell(cell(form,'label','Motivo (obligatorio)'),'textarea','');
+    motivo.required=true;
+    motivo.rows=2;
+    const boton=cell(form,'button','Registrar decisión');
+    boton.type='submit';
+    motivo.addEventListener('input',()=>motivo.setCustomValidity(''));
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(empresa!==$('result-empresa').value || r.periodo_actual!==$('result-periodo').value || r.sintesis!==$('result-sintesis').value) {
+        estado.textContent='Consulta los resultados de la empresa, periodo y síntesis de la selección actual.';
+        return;
+      }
+      const decision={accion:seleccion.value,motivo:motivo.value.trim()};
+      if(!decisionesPropuesta.has(decision.accion)) return;
+      if(!decision.motivo) {
+        motivo.setCustomValidity('Escribe el motivo de la decisión.');
+        motivo.reportValidity();
+        return;
+      }
+      try {
+        localStorage.setItem(clave,JSON.stringify(decision));
+      } catch {
+        estado.textContent='No se pudo guardar la decisión en este navegador.';
+        return;
+      }
+      mostrarDecision(decision);
+      if(decision.accion==='Posponer') form.reset();
+      else form.remove();
+    });
+  }
+  function propuestasPorDecisor(r,empresa) {
+    const root=$('propuestas-por-decisor'), grupos=new Map();
+    root.replaceChildren();
+    for(const p of r.propuestas) {
+      const responsable=p.responsable||'Sin responsable';
+      if(!grupos.has(responsable)) grupos.set(responsable,[]);
+      grupos.get(responsable).push(p);
+    }
+    for(const [responsable,items] of grupos) {
+      const seccion=cell(root,'section','');
+      seccion.className='stack';
+      cell(seccion,'h3',responsable);
+      for(const x of items) {
+        const card=cell(seccion,'article','');
+        card.className='panel stack';
+        card.dataset.propuesta=x.codigo;
+        cell(card,'p',`${x.codigo}: ${x.descripcion}`);
+        const detalle=cell(card,'details','');
+        cell(detalle,'summary','Cómo se calculó');
+        if(x.cu_base!=null && x.cu_objetivo!=null && x.cantidad_mes!=null) {
+          cell(detalle,'p',`Brecha de costo unitario (${value(x.cu_base)} − ${value(x.cu_objetivo)}) × cantidad mensual ${value(x.cantidad_mes)} × 12. Impacto anual informado: S/ ${value(x.impacto_anual)}. Puede incluir ajustes o redondeo.`);
+        } else {
+          cell(detalle,'p','El contrato no aporta el desglose de esta propuesta.');
+        }
+        formularioDecisionPropuesta(card,r,empresa,x);
+      }
+      const boton=cell(seccion,'button','Descargar propuestas de '+responsable);
+      boton.type='button';
+      boton.addEventListener('click',()=>{
+        const blob=new Blob([JSON.stringify({empresa:r.empresa,periodo:r.periodo_actual,sintesis:r.sintesis,responsable,propuestas:items},null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;
+        a.download='propuestas-'+responsable.replace(/[^a-z0-9_-]/gi,'_')+'.json';
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+      });
+    }
+  }
+  function render(r,empresa) {
     resultadoActual = r;
     planta(r);
-    propuestasPorDecisor(r); pintarDecidir(r);
+    propuestasPorDecisor(r,empresa); pintarDecidir(r); pintarMargenCapas(r);
     const est=r.estrategico||{}, coq=est.coq||{}, gobierno=est.gobierno_dato||{};
     table('estrategico-coq',Object.entries(coq).map(([campo,importe])=>({campo,importe})),[['campo','Concepto'],['importe','Valor']]);
     $('estrategico-gobierno').textContent=`Datos completos: ${value(gobierno.completos)} de ${value(gobierno.usados)} · proporción: ${value(gobierno.porcentaje)}`;
@@ -1650,7 +1777,7 @@ main#principal{padding-top:0}
     ruta(r); control(r); modeloABC(r); comparar(r); datosLibro(r); ordenesClic(r); inventarios(r); normal(r); cierres();
     table('result-propuestas',r.propuestas,[['codigo','Código'],['descripcion','Propuesta'],['impacto_anual','Impacto anual S/'],['impacto_esperado','Impacto esperado (aprendido) S/'],['base_aprendizaje','Base del ajuste'],['plazo','Plazo'],['responsable','Responsable']]);
     const ap=$('aprendizaje'); ap.replaceChildren(); Object.entries(r.aprendizaje||{}).forEach(([e,v])=>{const k=cell(ap,'div','');k.className='kpi';cell(k,'span',`Efectividad ${ELEM[e]||e} (${v.mediciones} mediciones)`);cell(k,'b',number(v.factor*100)+' %');});
-    table('seguimiento',r.seguimiento||[],[['propuesta','Propuesta'],['decidida_en','Aprobada en'],['cu_base','CU base'],['cu_objetivo','CU objetivo'],['cu_actual','CU actual'],['ahorro_prometido_mes','Ahorro prometido S/'],['ahorro_realizado_mes','Ahorro realizado S/'],['cumplimiento','Cumplimiento']]);
+    table('seguimiento',r.seguimiento||[],[['propuesta','Propuesta'],['decidida_en','Cierre aprobado en'],['cu_base','CU base'],['cu_objetivo','CU objetivo'],['cu_actual','CU actual'],['ahorro_prometido_mes','Ahorro prometido S/'],['ahorro_realizado_mes','Ahorro realizado S/'],['cumplimiento','Cumplimiento']]);
   }
   // DBD p. 26: «a igual error, igual mensaje» → un solo catálogo para todas las pantallas
   const MSG={consultando:'Consultando…',actualizado:'Resultados actualizados.',calculando:'Calculando… (unos segundos)',calculado:'Cálculo completado.',
@@ -1876,13 +2003,15 @@ main#principal{padding-top:0}
       table('cierre-conc',j.conciliacion,[['cuenta','Cuenta del motor'],['motor','Motor S/'],['costeo','Costeo S/'],['diferencia','Diferencia'],['detalle','Detalle']]); cierres(); }
     catch(e){ est.textContent='✗ '+(e.message||MSG.sinConexion); } });
   async function load() { $('result-status').textContent=MSG.consultando;
-    try { const response=await fetch('/api/resultados?'+params()); if(response.status===404){ $('result-status').textContent=MSG.sinResultado; return; }
-      if(!response.ok) throw Error(); const crudo=await response.text(); window.__resultadoCrudo=crudo; render(JSON.parse(crudo)); $('result-status').textContent=MSG.actualizado; }
+    const consulta=params();
+    try { const response=await fetch('/api/resultados?'+consulta); if(response.status===404){ $('result-status').textContent=MSG.sinResultado; return; }
+      if(!response.ok) throw Error(); const crudo=await response.text(); window.__resultadoCrudo=crudo; render(JSON.parse(crudo),consulta.get('empresa')); $('result-status').textContent=MSG.actualizado; }
     catch { $('result-status').textContent=MSG.sinConexion; } }
   $('result-calcular').addEventListener('click', async () => {
     const button=$('result-calcular'); button.disabled=true; $('result-status').textContent=MSG.calculando;
-    try { const response=await fetch('/api/calcular?'+params(),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
-      if(!response.ok){ const e=await response.json().catch(()=>({})); throw Error(e.error||''); } render(await response.json()); $('result-status').textContent=MSG.calculado; }
+    const consulta=params();
+    try { const response=await fetch('/api/calcular?'+consulta,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
+      if(!response.ok){ const e=await response.json().catch(()=>({})); throw Error(e.error||''); } render(await response.json(),consulta.get('empresa')); $('result-status').textContent=MSG.calculado; }
     catch (e) { $('result-status').textContent=(e.message||MSG.errorCalculo); } finally { button.disabled=false; }
   });
   document.querySelectorAll('[data-exportar]').forEach(button=>button.addEventListener('click',async()=>{
