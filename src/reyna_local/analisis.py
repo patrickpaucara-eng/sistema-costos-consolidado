@@ -93,7 +93,7 @@ def pronostico_puntual(y, horizonte, par=None):
 MIN_ERRORES = 3      # errores reales mínimos para estimar la banda de un horizonte
 
 
-def _errores_horizonte(y, modelo, par, h, m0):
+def _errores_horizonte(y, par, h, m0):
     """Errores reales a h meses: para cada origen t ≥ m0, el MODELO SE ELIGE solo con y[:t] (R02: sin mirar el futuro; con historia
     insuficiente para elegir, ingenuo), se pronostica recursivamente h pasos y se compara con y[t+h-1]."""
     out = []
@@ -134,7 +134,7 @@ def proyectar(serie_meses, horizonte=6, n=2000, semilla=2010, par=None):
         per = f"{a}-{mm:02d}"
         det = dv[h - 1] - dc[h - 1]
         filas.append(dict(periodo=per, tipo="PROYECTADO_DET", ventas=round(dv[h - 1], 2), costo_total=round(dc[h - 1], 2), margen=round(det, 2)))
-        e = _errores_horizonte(mg, mm_, par, h, m0); errores_h.append(len(e))
+        e = _errores_horizonte(mg, par, h, m0); errores_h.append(len(e))
         if len(e) < MIN_ERRORES or not any(abs(x) > 1e-9 for x in e):   # R02: sin variación histórica tampoco se estima
             no_est.append(per); continue
         ab = sorted(abs(x) for x in e); k = math.ceil((len(ab) + 1) * 0.90)       # conformal: rango finito-muestral del 90 %
@@ -170,32 +170,81 @@ def estimado(series, periodo, par=None):
 
 ESCENARIOS = [("Base", {}), ("Precio del material +10 %", {"precio_material": 1.10}), ("Volumen −10 %", {"volumen": 0.90}),
               ("Salarios +5 %", {"salario": 1.05}), ("Precio de venta +3 %", {"precio_venta": 1.03})]
+RANGOS_SUPUESTOS = {"precio_material": (0.95, 1.08, 1.0), "volumen": (0.85, 1.10, 1.0), "precio_venta": (0.97, 1.03, 1.0)}
+AVISO_ESCENARIOS = "simula el margen, no recalcula toda la red ABC"
 
 
-def margen_escenario(t, f):
+def _ventas_costo_escenario(t, f):
     """t: totales del periodo {ventas, MD, PD, SD, CIF, GAD, GVT, GFI}. Reglas: MD y comisiones variables con el volumen;
     MOD, CIF, administración y financieros fijos en el mes (salvo el factor salario sobre MOD); ventas por volumen × precio."""
     vol, pm, pv, sal = f.get("volumen", 1), f.get("precio_material", 1), f.get("precio_venta", 1), f.get("salario", 1)
     ventas = t["ventas"] * vol * pv
     costo = t["MD"] * vol * pm + t["PD"] * sal + t["SD"] * vol + t["CIF"] + t["GAD"] + t["GVT"] * vol * pv + t["GFI"]
+    return ventas, costo
+
+
+def margen_escenario(t, f):
+    """Margen determinístico bajo los factores del escenario."""
+    ventas, costo = _ventas_costo_escenario(t, f)
     return ventas - costo
 
 
-def escenarios(t, n=2000, semilla=2010):
-    """Determinístico por escenario + Monte Carlo (triangular) de margen y probabilidad de pérdida para cada uno."""
-    rng = random.Random(semilla); out = []
+def _errores_escenarios(historia, par):
+    if len(historia) - par["min_entrenamiento"] < MIN_ERRORES:
+        return []
+    _, ventas, costos = zip(*historia)
+    m0 = par["min_entrenamiento"]
+    return list(zip(_errores_horizonte(ventas, par, 1, m0), _errores_horizonte(costos, par, 1, m0)))
+
+
+def escenarios(t, n=2000, semilla=2010, *, historia=(), presupuesto=None, par=None):
+    """Monte Carlo del margen y del costo total de cada escenario.
+
+    historia: (periodo, ventas, costo_total) de meses observados, una fila por periodo y en la
+    misma base monetaria que t. Se remuestrean juntos los errores a un paso de ventas y costo
+    del mismo mes y se suman al escenario. Con menos de MIN_ERRORES pares o sin variación
+    observada en los errores, se usan las perturbaciones triangulares marcadas SUPUESTO.
+    El presupuesto es un límite de costo total. La cola promedia costos estrictamente
+    mayores al P90 muestral y queda sin valor cuando ninguna réplica lo supera.
+    """
+    if n <= 0:
+        raise ValueError("Se necesita al menos una simulación")
+    if presupuesto is not None and not math.isfinite(presupuesto):
+        raise ValueError("El presupuesto debe ser un importe finito")
+    historia = sorted(historia, key=lambda fila: fila[0])
+    periodos = [periodo for periodo, _, _ in historia]
+    if len(set(periodos)) != len(periodos):
+        raise ValueError("La historia de escenarios tiene periodos duplicados")
+    if any(not math.isfinite(v) or not math.isfinite(c) for _, v, c in historia):
+        raise ValueError("La historia de escenarios debe contener importes finitos")
+    errores = _errores_escenarios(historia, dict(PARAM_PRON, **(par or {})))
+    medido = any(abs(ev) > 1e-9 or abs(ec) > 1e-9 for ev, ec in errores)
+    rng = random.Random(semilla)
+    out = []
     for nombre, f in ESCENARIOS:
-        sims = []
+        ventas_base, costo_base = _ventas_costo_escenario(t, f)
+        margenes, costos = [], []
         for _ in range(n):
-            g = dict(f)
-            g["precio_material"] = f.get("precio_material", 1) * rng.triangular(0.95, 1.08, 1.0)
-            g["volumen"] = f.get("volumen", 1) * rng.triangular(0.85, 1.10, 1.0)
-            g["precio_venta"] = f.get("precio_venta", 1) * rng.triangular(0.97, 1.03, 1.0)
-            sims.append(margen_escenario(t, g))
-        sims.sort()
-        out.append(dict(nombre=nombre, supuestos=f, margen=round(margen_escenario(t, f), 2), margen_p50=round(PR.cuantil(sims, 0.5), 2),
-                        margen_p05=round(PR.cuantil(sims, 0.05), 2), margen_p95=round(PR.cuantil(sims, 0.95), 2),
-                        prob_perdida=round(sum(1 for s in sims if s < 0) / n, 4)))
+            if medido:
+                error_ventas, error_costo = rng.choice(errores)
+                ventas, costo = ventas_base + error_ventas, costo_base + error_costo
+            else:
+                g = dict(f)
+                for factor, rango in RANGOS_SUPUESTOS.items():
+                    g[factor] = f.get(factor, 1) * rng.triangular(*rango)
+                ventas, costo = _ventas_costo_escenario(t, g)
+            margenes.append(ventas - costo)
+            costos.append(costo)
+        costo_p90 = PR.cuantil(costos, 0.90)
+        cola = [costo for costo in costos if costo > costo_p90]
+        prob_superar = None if presupuesto is None else round(sum(costo > presupuesto for costo in costos) / n, 4)
+        out.append(dict(nombre=nombre, supuestos=dict(f), margen=round(ventas_base - costo_base, 2),
+                        margen_p05=round(PR.cuantil(margenes, 0.05), 2), margen_p50=round(PR.cuantil(margenes, 0.50), 2),
+                        margen_p95=round(PR.cuantil(margenes, 0.95), 2), prob_perdida=round(sum(margen < 0 for margen in margenes) / n, 4),
+                        presupuesto=presupuesto, prob_superar_presupuesto=prob_superar, costo_p90=round(costo_p90, 2),
+                        costo_medio_cola_p90=round(sum(cola) / len(cola), 2) if cola else None,
+                        fuente_incertidumbre="MEDIDO" if medido else "SUPUESTO", errores_fuera_muestra=len(errores),
+                        semilla=semilla, simulaciones=n, aviso=AVISO_ESCENARIOS))
     return out
 
 
