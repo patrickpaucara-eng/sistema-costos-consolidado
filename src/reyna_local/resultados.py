@@ -196,7 +196,7 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     r_oper = round(vt - cventas - t["GAD"] - t["GVT"] - tp - tr - to - ta, 2)
     hall = A.diagnostico(series, periodo)
     rel = A.relevancia({e: t[e] for e in inc})
-    esc = A.escenarios(dict(ventas=vt, **t))
+    esc = A.escenarios(dict(ventas=vt, **t), historia=[(x["periodo"], x["ventas"], x["costo_total"]) for x in serie if x["tipo"] in ("HISTORICO", "ACTUAL")])
     prop = A.propuestas(series, periodo, hall, rel)
     prev = previos(libro); val = prev["VALUACION_PROMEDIO"]; par = dict(PER=periodo, EMP=emp)
     nom = _nombres(libro)
