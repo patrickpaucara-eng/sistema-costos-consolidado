@@ -22,8 +22,12 @@ class S6(unittest.TestCase):
         if abs(total - C.BASE_TOTAL) <= 0.05:
             return                                           # no falta dinero: nada que detectar
         k = C.control(res, prefijo)
-        self.assertFalse(k["ok"], f"{que}: faltan S/ {round(C.BASE_TOTAL - total, 2)} (se esperaban {falta}) y el control "
-                                  f"«{k['control'][:60]}…» dice OK ({k['esperado']} = {k['obtenido']}).")
+        # C38-5 (aserción final ajustada, declarada en el PR): basta que el control de conservación O el control nuevo
+        # «Registrado en el libro = entrado al reparto» lo marque; antes solo se miraba el primero.
+        malos = [x["control"] for x in res["resultado"]["control"]
+                 if not x["ok"] and (x["control"].startswith(prefijo) or x["control"].startswith("Registrado en el libro"))]
+        self.assertTrue(malos, f"{que}: faltan S/ {round(C.BASE_TOTAL - total, 2)} (se esperaban {falta}) y el control "
+                               f"«{k['control'][:60]}…» dice OK ({k['esperado']} = {k['obtenido']}).")
 
     def test_control_libro_sano(self):
         res = C.calcular(C.libro())

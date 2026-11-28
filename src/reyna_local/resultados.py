@@ -223,7 +223,7 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
         if sintesis != "ESTIMADO" else []
     r["kardex"] = _kardex(libro, val, periodo, nom)
     r["modelo"] = _modelo(libro)
-    r["control"] = _control(aristas, r, nom)
+    r["control"] = _control(aristas, r, nom, _registrado(libro, periodo, emp))
     r["datos_libro"] = _datos_libro(libro, periodo, nom)
     from reyna_local import normal as N
     cn = N.costeo_normal(por_per, periodo, libro, P)
@@ -344,13 +344,62 @@ def _modelo(libro):
                      inductor=r["RRE_CRIT"], fuente=r.get("RRE_FUENTE")) for r in t.get("REGLA_REPARTO", [])])
 
 
-def _control(aristas, r, nom):
+def _registrado(libro, periodo, emp):
+    """C38-5: lo REGISTRADO en el libro por elemento, calculado sin pasar por el reparto. MD = salidas a órdenes valorizadas
+    con un kardex cuyas entradas se valúan desde LINEA (valor_linea), no desde la hoja KARDEX; PD, SD, IND y cualquier otro
+    elemento (incluso uno que el motor no reconozca) = Σ valor_linea de las líneas del periodo. No cuentan CAP (va al
+    inventario por el kardex) ni PT (productos de salida)."""
+    from metodos import valuacion as V
+    from reyna_local.flujo import valor_linea, LineaSinValor
+    t = P.leer(libro, ["TIPO_RECURSO", "RECURSO", "EVENTO", "LINEA"])
+    tre = {x["TRE_COD"]: str(x.get("TRE_ELE") or "").strip().upper() for x in t.get("TIPO_RECURSO", [])}
+    ele = {x["REC_COD"]: tre.get(x.get("REC_TRE"), "") for x in t.get("RECURSO", [])}
+    lin = {(R._clave(l["LIN_EVE"], 0).split("-")[0], R._clave(l["LIN_NUM"], 0).split("-")[0]): l for l in t.get("LINEA", [])}
+    h = P.leer_conceptos(libro, V.CONSUME)
+    for k in h.get("(sin MCD) KARDEX", []):              # kardex valuado desde LINEA
+        l = lin.get((R._clave(k.get("KDX_EVE"), 0).split("-")[0], R._clave(k.get("KDX_LIN"), 0).split("-")[0]))
+        try: q = float(k.get("KDX_CAN") or 0)
+        except (TypeError, ValueError): q = 0.0
+        if l is not None and q > 0:
+            try: k["KDX_VAL"] = float(valor_linea(l))
+            except LineaSinValor: pass                   # sin valor en LINEA: lo rechaza validar(); aquí queda el del kardex
+    val = {}
+    for tipo, clave, conc, v in V.calcular(h, {}, {})[0]:
+        if tipo == "SALIDA" and conc == "MONTO": val["-".join(str(clave).split("-")[:2])] = val.get("-".join(str(clave).split("-")[:2]), 0.0) + float(v)
+    ev = {R._clave(e["EVE_NUM"], 0).split("-")[0]: e for e in t.get("EVENTO", [])
+          if str(e.get("EVE_PER")) == periodo and e.get("EVE_EMP") in (None, "", emp)}
+    out = {}
+    for l in t.get("LINEA", []):
+        e = ev.get(R._clave(l["LIN_EVE"], 0).split("-")[0])
+        if not e or l.get("LIN_REC") not in ele: continue
+        crudo = ele[l["LIN_REC"]]; base = R.ELEM.get(crudo, crudo or "SIN ELEMENTO")
+        if base in ("CAP", "PT"): continue
+        if base == "MD":
+            if not e.get("EVE_OBJ"): continue            # entradas al almacén: llegan a las órdenes por sus salidas
+            m = val.get(R._clave(l["LIN_EVE"], l["LIN_NUM"]), 0.0)
+        else:
+            m = float(valor_linea(l))
+        out[base] = out.get(base, 0.0) + m
+    return out
+
+
+def _control(aristas, r, nom, registrado=None):
     """Panel de calidad: verificaciones calculadas sobre el propio resultado (no declaraciones)."""
     from reyna_local.contrato import validar
     chk = []
     def add(nombre, esperado, obtenido, tol=0.05, detalle=""):
         dif = round(obtenido - esperado, 2); chk.append(dict(control=nombre, esperado=round(esperado, 2), obtenido=round(obtenido, 2),
                                                                diferencia=dif, ok=abs(dif) <= tol, detalle=detalle))
+    # 0. C38-5: registrado en el libro (independiente del reparto) = entrado al reparto, por elemento
+    if registrado is not None:
+        entrado = {}
+        for a in aristas:
+            if a["org_tipo"] == "REC":
+                b = R.separar(a.get("org_ele") or a["elemento"])[0]; entrado[b] = entrado.get(b, 0.0) + float(a["monto"])
+        for b in sorted(set(registrado) | set(entrado)):
+            add(f"Registrado en el libro = entrado al reparto ({dict(ELEMENTO_NOMBRE, IND='Recursos indirectos').get(b, b)})", registrado.get(b, 0.0), entrado.get(b, 0.0),
+                detalle="Compara los hechos del libro (LINEA y kardex valuado desde LINEA) con lo que entró a repartirse: "
+                        "detecta lo que se pierde a la entrada (elemento no reconocido, línea sin valor, compra a 0).")
     # 1. Conservación: lo que entra como recurso termina íntegro en las órdenes (P1..P7)
     entra = sum(float(a["monto"]) for a in aristas if a["org_tipo"] == "REC")
     llega = sum(float(a["monto"]) for a in aristas if a["nivel"] == "OBJ")
