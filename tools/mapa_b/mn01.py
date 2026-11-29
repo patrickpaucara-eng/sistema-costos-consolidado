@@ -2,15 +2,15 @@ import json
 # datos cortos (≤4 palabras) por módulo: entradas [texto, fuente], salidas, decisión, semáforo, hallazgos cortos
 D=[('Pedido','#3b7dd8',[
  ('cotizador','Cotizar pedido',[('Actividades y cantidades','decision'),('Tasas del mes','calc'),('Último costo del material','calc'),('Precio (opcional)','decision'),('Capacidad libre','repite')],['Costo del pedido','Objetivo y brecha','Orden nueva'],'A cuánto vender',['warn','warn','ok','ok','warn'],['Un solo escenario (C44)','Pasos sobrantes (E52)','Sin evidencia R² (C43)']),
- ('costos','Órdenes',[('Resultado','calc')],['Costo por orden','Margen'],'Qué orden pierde',['ok','ok','ok','warn','warn'],[]),
+ ('costos','Órdenes',[('Resultado','calc')],['Costo por orden','Margen'],'Qué orden pierde',['ok','ok','warn','warn','warn'],['No muestra el estándar','Sin ficha de fundamento']),
  ('ruta','Ruta de la orden',[('Orden','decision'),('Trazas','calc')],['Hoja de costos','Ruta del sol'],'Qué la encarece',['ok','warn','ok','na','bad'],['Cifra no reproducible'])]),
 ('Operación','#7a5bd1',[
- ('operar','Registrar movimiento',[('Transacción','decision'),('Cabecera JSON','tecnico'),('Líneas JSON','tecnico')],['Hecho nuevo'],'—',['warn','ok','bad','na','bad'],['Escribir JSON','Duplicado']),
+ ('operar','Registrar movimiento',[('Transacción','decision'),('Cabecera JSON','tecnico'),('Líneas JSON','tecnico')],['Hecho nuevo'],'—',['warn','ok','bad','na','bad'],['Escribir JSON','Duplicado','22 transacciones sin formulario']),
  ('importar','Importar libro',[('Ruta del archivo','tecnico')],['Espacio nuevo'],'—',['ok','na','warn','na','warn'],['Duplicado']),
  ('cierre','Cierre y aprobación',[('Usuario','decision')],['Sello del mes'],'Aprobar el mes',['ok','ok','ok','ok','warn'],[])]),
 ('Costos','#2f9e6a',[
  ('portada','Inicio',[],['Accesos'],'—',['na','na','warn','na','warn'],['Sobra']),
- ('dashboard','Planta del costo',[('Resultado','calc')],['Indicadores','Mapa del costo'],'¿Va bien el mes?',['ok','ok','ok','warn','ok'],[]),
+ ('dashboard','Planta del costo',[('Resultado','calc')],['Indicadores','Mapa del costo'],'¿Va bien el mes?',['ok','ok','warn','warn','warn'],['Gráficos no siguen la selección (E53)']),
  ('periodos','Periodos',[('Rango','decision'),('Síntesis','repite')],['Serie'],'Tendencia',['warn','na','ok','warn','warn'],['Repite síntesis']),
  ('reportes','Reportes',[('Resultado','calc')],['Excel','HTML','Word'],'—',['ok','na','ok','na','warn'],[]),
  ('inventarios','Inventarios y pérdidas',[('Resultado','calc')],['Inventario','Pérdida','Ocio'],'Cuánto es ineficiencia',['ok','ok','ok','warn','warn'],[]),
