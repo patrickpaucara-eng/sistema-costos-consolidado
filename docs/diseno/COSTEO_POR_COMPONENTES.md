@@ -64,3 +64,28 @@ Revisé el libro DBD vigente: **los campos ya existen y ningún código los usa*
 - Las pantallas de OT-C43 se reordenan: primero R3 (Cotizador, ya con componentes, K4/K7) y E52; luego R2 y R5 (E53).
 - Los datos de prueba con variación para SERVITEC se reemplazan por el caso K6, que ya trae variación.
 - C42-2 a C42-4 siguen después de la MN 01.
+
+## 4. Ampliación validada (29-nov): costeo por procesos integrado en las OT
+**Propuesta del dueño:** el **proceso** es otro objeto de costo del mismo mecanismo. A la orden solo le importa el resultado del proceso, no cómo se calculó; el usuario sí puede ver el detalle.
+- **Proceso** = objeto de costo del período en un centro productivo continuo. Recibe recursos y actividades por el mismo reparto P1–P7.
+- Al cierre se calcula su costo unitario con **producción equivalente** (promedio ponderado) y con merma normal o anormal.
+- Su salida entra a existencias como **componente**:
+  - si es una sola salida, al costo unitario;
+  - si son productos conjuntos, el costo se reparte por **VNR** (o por unidades físicas, como parámetro). Ya existen AJUSTE_VNR y T23.3.
+- La OT (o la venta) la consume como cualquier componente: es el **mismo cálculo por niveles de K1**. Un proceso es un nivel más.
+- **Oráculo:** Oria SEM 05 (costeo por procesos continuos, con su solución) y SEM 06 (producción equivalente).
+- **Sin entidades nuevas:** `OBJETO.OBJ_TIPO = PROCESO` · `INV_PROCESO` (ya existe) · `PRODUCTO_PT` / T23.3 / T23.5 · `AJUSTE_VNR`.
+- **Esfuerzo:** pieza P1, 1.5–2 días, en paralelo con K3–K6. Comparte K1 (niveles).
+
+**Alcance resultante (corrige la tabla de industrias del 29-nov):** con componentes + procesos + productos conjuntos, el mismo mecanismo cubre:
+- manufactura discreta y ensambladoras;
+- procesos continuos (bebidas, química, cemento);
+- productos conjuntos (minería y petróleo, con VNR; el agotamiento entra como depreciación por unidades producidas);
+- comercio: el objeto de costo es el producto, la categoría, la tienda o el cliente; la mercadería es material por kardex; inductores como reposiciones, m³ y unidades movidas;
+- servicios financieros: costeo de operaciones con ABC (abrir cuenta, evaluar, cobrar); costo de fondos con tasa de transferencia (FTP) como recurso financiero en P7; pérdida esperada como recurso.
+
+**Límites que quedan** (de ingeniería, no de método):
+- volumen muy alto: se resuelve con inductores agregados por período (TDABC), no por transacción;
+- varios usuarios a la vez y consolidación de grupos;
+- NIC 41 (activos biológicos);
+- reportes regulatorios (fuera del alcance: el sistema es de gestión).

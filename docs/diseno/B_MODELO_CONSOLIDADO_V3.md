@@ -44,6 +44,17 @@ Cada valor es un dato con vigencia; los valores de arranque solo sirven para que
 - La línea, el ticket, la versión del plan, la apertura y «disponible» son los de `B_PLAN_V2_RESPUESTA_CRITICA.md`, Parte 2.
 - La partición de evento a líneas es la tabla de DeepSeek (crítica 2, sección 4) **más** las dos líneas de conciliación M-1 y M-2. Ambas son solo de conciliación: **B no las registra como hechos**.
 
+## 1c. Tiempo real (dueño, 29-nov; corrige el V3 por contaminación de Marbell)
+La misión (definida con el dueño) exige **replanificar en el momento en que llega un dato** que afecta una restricción (se cae el camión de materia prima, clausuran la planta, falla una máquina). El operario recibe qué hacer sin tener que preguntar.
+
+**Dos horizontes en la misma calculadora:**
+- **Cercano (horas o turno, 0–48 h):** programación fina por recurso y secuencia (formulación indexada en el tiempo). Se vuelve a resolver **en segundos** con cada evento.
+- **Lejano (días, semanas y meses):** el plan agregado. Se vuelve a resolver cada noche o ante eventos grandes.
+
+**Estabilidad:** se **penaliza cambiar** lo ya comunicado o iniciado. No se congelan semanas enteras: lo único fijo es la operación en curso. La penalización es un parámetro.
+
+**Autonomía (K4):** al inicio, cada ajuste lo confirma el gerente, porque con pocos datos el margen de error es grande. Cuando la precisión medida lo justifica, la instrucción va directo al operario, por tipo de evento y con habilitación escrita del dueño.
+
 ## 1b. Corrección por contaminación de los ejercicios (29-nov, pedido del dueño)
 Los casos de Marbell y Superiora son pruebas, no el diseño. En operación:
 - **Prioridades lexicográficas del objetivo:**
