@@ -1,0 +1,20 @@
+<h2>Frontera A → B (contrato)</h2>
+<table><tr><th>Lo que B necesita de A</th><th>Estado</th></tr>
+<tr><td>Tasa por actividad, su base y el ocio (ficha de fundamento)</td><td><span class="tag t-ok">hecho · R1</span></td></tr>
+<tr><td>Horas por actividad de un producto nuevo (por atributos)</td><td><span class="tag t-ok">hecho · ATR</span></td></tr>
+<tr><td>Costo tradicional o ABC según la configuración del caso</td><td><span class="tag t-ok">hecho · R4</span></td></tr>
+<tr><td>Capacidad práctica de todas las actividades</td><td><span class="tag t-par">parcial · C39</span></td></tr>
+<tr><td>Stock inicial valorizado · OT abiertas · tasas proyectadas · fijo/variable</td><td><span class="tag t-no">C39</span></td></tr>
+<tr><td>Versión del resultado leído (sello)</td><td><span class="tag t-no">C39</span></td></tr>
+<tr><td>La fecha de entrega vive en el ticket de B, no en A</td><td><span class="tag t-ok">decidido</span></td></tr>
+</table>
+<h2>Contaminación: qué vino de los ejercicios y cómo queda en el diseño</h2>
+<table><tr><th>Lo que traía el ejercicio</th><th>Riesgo si se copia</th><th>Cómo queda en B</th></tr>
+<tr><td>Marbell decide todo por mes y con políticas fijas (inventario final = 50 % de las ventas del mes siguiente)</td><td>B sería un presupuesto maestro anual y no la programación de lo comprometido</td><td>Período configurable: <b>días o semanas cerca, meses lejos</b>. Las políticas fijas solo sirven en el modo réplica (prueba); en operación son restricciones</td></tr>
+<tr><td>Objetivo «utilidad del año» (Marbell, Superiora)</td><td>Sacrificar entregas comprometidas por ganar más</td><td>Prioridades: 1° compromisos y caja mínima, 2° atraso y multa, 3° utilidad</td></tr>
+<tr><td>Préstamos en múltiplos de 1,000, tasa nominal mensual, dividendo de 20 % en mayo</td><td>Volver regla un dato del caso</td><td>Parámetros de un <b>perfil de préstamo</b> y de la política de dividendos</td></tr>
+<tr><td>Sin IGV, costo de material constante, 2 productos</td><td>Un plan que no sirve a una PYME peruana</td><td>IGV como parámetro (18 % por defecto, 0 en las pruebas); costo promedio que varía; productos y actividades desde A</td></tr>
+<tr><td>CIF con tasa única por hora-hombre (Marbell)</td><td>Dos motores de costeo</td><td>Un solo motor: A configurado en tradicional solo para la prueba; en operación, ABC</td></tr>
+<tr><td>Anomalías del PDF (CIF sobreaplicado, incobrable como activo)</td><td>Repetir errores</td><td>Solo en la conciliación de la prueba; B registra lo correcto</td></tr>
+<tr><td>Casos determinísticos y sin reprogramación</td><td>Un plan que se rompe con el primer imprevisto</td><td>El ciclo hecho → desviación → versión nueva, la zona congelada y la simulación son el centro, no un extra</td></tr>
+</table>

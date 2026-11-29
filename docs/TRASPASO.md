@@ -1,5 +1,7 @@
 # TRASPASO — empieza aquí (para cualquier agente que retome el coordinador)
 
+> **Mapa único del sistema (A + B):** `docs/diagramas/mapa-sistema.html`, generado con `python tools/mapa_b/integrado.py` desde sus fuentes (`sistema-actual-reyna.html`, `tools/mapa_b/mn01.py`, `tools/mapa_b/gen.py` + `spec.py`, `tools/mapa_b/tablas_ab.html`). Se actualizan las fuentes y se regenera; no se crean mapas sueltos.
+
 > **Decisiones de método (para validar con Oria):** `docs/metodologia/DECISIONES_METODOLOGICAS.md`. Toda decisión de método nueva se agrega allí en la misma sesión.
 *28-nov-2026. Escrito por Claude (coordinador). Léelo completo antes de tocar nada; luego `AGENTS.md`, `ordenes/COLA_CODEX.md` y las últimas 30 líneas de `docs/planificacion/DECISIONES_DUENO.md`.*
 

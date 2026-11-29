@@ -106,7 +106,7 @@ function mat(x,tit,filas,res){el(RP,'text',{x,y:138,'font-size':13,'font-weight'
 mat(20,'① Configuración: cuánto le toca',[['Alquiler','10','20','70','100']],'criterio DIST_ALQ');
 mat(620,'② Cálculo: 498 × medida ÷ 100',[['Alquiler','49.8','99.6','348.6','498 ✔']],'lo repartido = lo gastado');
 el(RP,'text',{x:540,y:190,'font-size':26,fill:'#8d95a3'},'⇒');
-el(RP,'text',{x:1180,y:245,'text-anchor':'end','font-size':12,fill:'#d6453d','font-weight':600},'✘ la pantalla no muestra estas dos matrices');
+el(RP,'text',{x:1180,y:245,'text-anchor':'end','font-size':12,fill:'#2f9e6a','font-weight':600},'✔ la pantalla las muestra en Ruta de la orden (C37-2)');
 // código
 const CD=document.getElementById('cod');const G=[['Corre',51,'#2f9e6a'],['Analítica antigua',21,'#d6453d'],['Cáscaras sin cálculo',4,'#e39b12'],['Métodos sueltos',7,'#e39b12'],['Herramientas de prueba',5,'#c3c8cf'],['Tramos (sin conectar)',1,'#7a5bd1']];
 const tot=G.reduce((a,g)=>a+g[1],0);let x=10;G.forEach(([t,n,c],i)=>{const w=1180*n/tot;el(CD,'rect',{x,y:20,width:w-2,height:46,rx:6,fill:c});if(w>40)el(CD,'text',{x:x+w/2,y:49,'text-anchor':'middle',fill:'#fff','font-size':15,'font-weight':800},n);const ly=i%2?120:94;el(CD,'path',{d:`M${x+w/2} 68V${ly-14}`,stroke:c,'stroke-width':1.5});el(CD,'text',{x:x+w/2,y:ly,'text-anchor':i==0?'middle':'middle','font-size':12.5,'font-weight':600,fill:'#1d2433'},w>40?t:`${t} (${n})`);x+=w;});
