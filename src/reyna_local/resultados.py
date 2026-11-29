@@ -30,7 +30,12 @@ def previos(libro, base_conjuntos="VNR", metodo_proceso=None):
     from reyna_local import niveles as NIV                # K1/K8: componentes por niveles y causas registradas (sin ellos, igual que antes)
     if metodo_proceso is None:
         parametros = P.leer(libro, ["PARAMETRO"])["PARAMETRO"]
-        metodo_proceso = next((str(x["PAR_VAL"]) for x in parametros if x.get("PAR_COD") == "METODO_PROCESO"), "PROMEDIO")
+        declarados = {str(x["PAR_VAL"]).strip().upper() for x in parametros if x.get("PAR_COD") == "METODO_PROCESO"}
+        if declarados - {"PROMEDIO"}:
+            raise R.Rechazo("METODO_PROCESO: solo PROMEDIO está autorizado en operación; PEPS queda archivado. Corrija PARAMETRO.")
+        metodo_proceso = "PROMEDIO"
+    # El argumento explícito conserva únicamente el ensayo histórico de PEPS;
+    # ninguna ruta de operación ni de publicación lo proporciona.
     return NIV.aplicar(libro, {"VALUACION_PROMEDIO": valuacion_alg01(libro), "EXCESO": exc}, base_conjuntos=base_conjuntos, metodo_proceso=metodo_proceso)
 
 

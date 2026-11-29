@@ -63,26 +63,50 @@ def escenario(resultado, horas, piso, completo, recurrente=False, *, limite_vert
     if any(not isfinite(float(v)) or float(v)<0 for v in [completo,*horas.values()] + ([] if piso is None else [piso])):
         raise ValueError('Costo o carga inválidos')
     p = resultado.get('planeamiento') or {}
-    libres = {a['actividad']:a['libre_h'] for a in p.get('capacidad', []) if a['recurso'] is None and a['periodo']==p.get('periodo_base')}
+    filas = [a for a in p.get('capacidad', []) if a['recurso'] is None and a['periodo']==p.get('periodo_base')]
+    libres, invalidas = {}, []
+    def valido(v): return isinstance(v,(int,float)) and not isinstance(v,bool) and isfinite(v) and v>=0
+    for a in filas:
+        cod = a['actividad']
+        if cod in libres: invalidas.append(f'{cod}: capacidad duplicada')
+        if not valido(a.get('libre_h')):
+            invalidas.append(f'{cod}: capacidad libre inválida'); continue
+        libres[cod] = a['libre_h']
+        if 'practica_h' in a or 'comprometida_h' in a:
+            practica, comprometida = a.get('practica_h'), a.get('comprometida_h')
+            if not valido(practica) or not valido(comprometida):
+                invalidas.append(f'{cod}: capacidad práctica/comprometida inválida')
+            elif comprometida > practica:
+                invalidas.append(f'{cod}: línea base sobrecomprometida; reprogramar antes de cotizar incrementalmente')
+            elif abs(a['libre_h']-(practica-comprometida))>.01000001:
+                invalidas.append(f'{cod}: horas libres inconsistentes')
     faltan = sorted(a for a,q in horas.items() if q>0 and a not in libres)
     deficit = {a:max(0,float(q)-libres[a]) for a,q in horas.items() if a in libres}
     out = dict(escenario='NO_DISPONIBLE', piso=piso, costo_completo_abc=round(completo,2), margen_sacrificado=None,
                precio_minimo=None, horas_libres=libres, deficit_h=deficit, desplazamientos=[], faltantes=[])
     if recurrente:
-        out.update(escenario='RECURRENTE',precio_minimo=round(completo,2)); return out
+        out.update(escenario='RECURRENTE',precio_minimo=round(completo,2),faltantes=invalidas); return out
     faltan += [f for f in p.get('faltantes',[]) if 'horas pendientes' in f or 'orden no publicada' in f]
+    if invalidas:
+        out['faltantes']=invalidas; return out
     if piso is None or faltan:
         out['faltantes'] = (['clasificación variable o fija específica incompleta'] if piso is None else []) + [f'{a}: falta CAP' for a in faltan]
         return out
     if not any(deficit.values()):
         out.update(escenario='CAPACIDAD_LIBRE',margen_sacrificado=0.,precio_minimo=round(piso,2)); return out
     costos = resultado.get('costos_relevantes',{}).get('costo_ot',{})
-    pendientes = {o['ot']:o['pendiente_h'] for o in p.get('ordenes_abiertas',[])}
+    pendientes = {}
+    for o in p.get('ordenes_abiertas',[]):
+        ot, h = o['ot'], o.get('pendiente_h')
+        if ot in pendientes or not isinstance(h,dict) or any(not valido(q) for q in h.values()):
+            out['faltantes'].append(f'{ot}: carga pendiente inválida o duplicada'); continue
+        pendientes[ot]=h
+    if out['faltantes']: return out
     margenes = {}
     for ot,h in pendientes.items():
         if not any(h.get(a,0)>0 and q>0 for a,q in deficit.items()): continue
         c=costos.get(ot,{})
-        if c.get('ingreso') is None or c.get('variable') is None or c['ingreso']<=0:
+        if not valido(c.get('ingreso')) or not valido(c.get('variable')) or c['ingreso']<=0:
             out['faltantes'].append(f'{ot}: margen de contribución no disponible'); continue
         margenes[ot]=max(0,c['ingreso']-c['variable'])
     if out['faltantes']: return out

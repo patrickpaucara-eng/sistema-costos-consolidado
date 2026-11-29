@@ -466,7 +466,7 @@ def _costear_proceso(saldo, config):
                 if config["flujo"][tipo]: supuestos.append(f"SUPUESTO: avance {tipo} {e}={v}")
             avances[e]["avance_"+tipo] = float(v)
     resultado = procesos.costear_objeto_proceso(config["objeto"], config["periodo"], montos, inicial,
-                  config["flujo"], avances, metodo=config["metodo"], recurso=config["conjuntos"][0]["codigo"],
+                  config["flujo"], avances, metodo=config["metodo"], recurso=config["conjuntos"][0]["codigo"] if config["conjuntos"] else config["objeto"].get("OBJ_PRO"),
                   conjuntos=config["conjuntos"] if len(config["conjuntos"]) > 1 else None, base=config["base"])
     for f in resultado["inv_proceso"]:
         f.update(IPR_CAN=config["flujo"]["final"], IPR_AVA=avances[f["IPR_ELE"]]["avance_final"])
@@ -490,8 +490,8 @@ def _liquidar_componentes(saldo, aristas, productores, procesos=None, detalle=No
     antes = sum(sum(v.values()) for v in saldo.values()); inv = defaultdict(lambda: defaultdict(D))
     for o in sorted(productores):
         n = ("OBJ", str(o)); sal = [(str(rc), _d(w)) for rc,w in productores[o] if _d(w)>0]
-        if not sal: continue
         config = procesos.get(o); res = detalle.get(o)
+        if not sal and not res: continue
         pesos = dict(sal)
         if config and len(sal)>1:
             from reyna_local.procesos import repartir_conjuntos

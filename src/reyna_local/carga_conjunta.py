@@ -41,6 +41,14 @@ def explotar(recetas, conjuntos, demanda):
     de una misma salida se suman antes de determinar las coladas necesarias.
     Devuelve horas, faltantes y unidades de proceso; no modifica el contrato.
     """
+    def cantidad_valida(v, nombre):
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v) or v < 0:
+            raise ValueError(f'{nombre}: cantidad finita no negativa requerida')
+        return v
+    for codigo, (p, ratio) in conjuntos.items():
+        if not cantidad_valida(ratio, f'ratio {codigo}'):
+            raise ValueError(f'ratio {codigo}: debe ser positivo')
+    for codigo, q in demanda.items(): cantidad_valida(q, f'demanda {codigo}')
     def producto(codigo):
         return conjuntos[codigo][0] if codigo in conjuntos else codigo
 
@@ -56,6 +64,8 @@ def explotar(recetas, conjuntos, demanda):
             avisos.add(f'{codigo}: falta receta de fabricación interna')
         activos.add(p)
         for fila in recetas.get(p, []):
+            cantidad_valida(fila['cantidad'], f'receta {p}/{fila["insumo"]}')
+            cantidad_valida(fila['merma'], f'merma {p}/{fila["insumo"]}')
             if fila['tipo'] == 'COMPONENTE':
                 visitar(fila['insumo'])
         activos.remove(p)

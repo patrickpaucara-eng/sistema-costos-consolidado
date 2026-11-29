@@ -19,7 +19,7 @@ Sin componentes (REC_COMP vacío) y sin estándar estimado con paradas, previos 
 no cambian."""
 import os
 from collections import OrderedDict, defaultdict
-from decimal import Decimal as D
+from decimal import Decimal as D, InvalidOperation
 
 import puerto_lectura as P
 from metodos import reparto_etapas as R
@@ -106,6 +106,16 @@ def _niveles(libro, base, rc, cz, base_conjuntos, metodo_proceso):
                              provisional=float(r.get("KDX_VAL") or 0), linea=R._clave(r["KDX_EVE"], r["KDX_LIN"]))
     productores = defaultdict(lambda: defaultdict(lambda: defaultdict(D)))
     for x in entradas.values(): productores[x["periodo"]][x["orden"]][x["recurso"]] += x["cantidad"]
+    # Un cierre de proceso sin T18 también tiene flujo y costo. El IPR
+    # identifica de forma explícita la orden/período; no se infiere del código.
+    pers = sorted({str(p["CODIGO"]) for p in h.get("PERIODO", []) if p.get("EMPRESA") == emp})
+    for fila in t["INV_PROCESO"]:
+        orden, per = str(fila.get("IPR_OBJ")), str(fila.get("IPR_PER"))
+        if tipo.get(orden) != "PROCESO" or fila.get("IPR_EMP") not in (None, "", emp): continue
+        if fila.get("IPR_CAN") in (None, "") and fila.get("IPR_VAL") in (None, "", 0): continue
+        if per not in pers:
+            raise R.Rechazo(f"P1 {per}/{orden}: saldo IPR fuera de PERIODO; no se puede acreditar un origen inicial sin período registrado")
+        productores[per].setdefault(orden, {})
     # 2 · estructura y niveles (grafo de productos; un ciclo es error)
     hace = defaultdict(set)                               # recurso componente → productos que lo producen
     for x in entradas.values(): hace[x["recurso"]].add(pro[x["orden"]])
@@ -158,7 +168,6 @@ def _niveles(libro, base, rc, cz, base_conjuntos, metodo_proceso):
     procesos = _configurar_procesos(t, productores, base_conjuntos, emp, metodo_proceso)
     # 3 · por periodo y por altura: fijar el valor de cada entrada con el costo del mismo periodo
     vals, comp_ent = {}, {}
-    pers = sorted({str(p["CODIGO"]) for p in h.get("PERIODO", []) if p.get("EMPRESA") == emp})
     for p in pers:
         prods_p = productores.get(p)
         if not prods_p: continue
@@ -194,6 +203,11 @@ def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
     from reyna_local import procesos
     if base not in ("VNR", "UNIDADES") or metodo not in procesos.METODOS:
         raise R.Rechazo("P1: método/base de procesos desconocido")
+    def numero(v, nombre):
+        try: x = D(str(v))
+        except (InvalidOperation, TypeError, ValueError): raise R.Rechazo(f"P1: {nombre} no es número") from None
+        if not x.is_finite(): raise R.Rechazo(f"P1: {nombre} debe ser finito")
+        return x
     objetos = {str(o["OBJ_NUM"]): o for o in tablas["OBJETO"]
                if str(o.get("OBJ_TIPO") or "").upper() == "PROCESO"}
     filas = defaultdict(list); sin_cantidad = set()
@@ -204,17 +218,25 @@ def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
                 raise R.Rechazo("P1: INV_PROCESO no declara cantidades y avances por elemento")
             sin_cantidad.add((str(i.get("IPR_PER")), str(i["IPR_OBJ"])))
             continue
-        q = D(str(i["IPR_CAN"]))
+        q = numero(i["IPR_CAN"], "IPR_CAN")
         if not q.is_finite() or q < 0: raise R.Rechazo("P1: IPR_CAN inválido")
         a = i.get("IPR_AVA")
-        if a not in (None, "") and not D(0) <= D(str(a)) <= D(1): raise R.Rechazo("P1: IPR_AVA inválido")
+        if a not in (None, "") and not D(0) <= numero(a, "IPR_AVA") <= D(1): raise R.Rechazo("P1: IPR_AVA inválido")
         filas[(str(i.get("IPR_PER")), str(i["IPR_OBJ"]))].append(i)
     for llave, fs in filas.items():
         if llave in sin_cantidad: raise R.Rechazo(f"P1 {llave}: falta IPR_CAN en una fila de elemento")
         if len({str(f["IPR_ELE"]) for f in fs}) != len(fs):
             raise R.Rechazo(f"P1 {llave}: elemento IPR repetido")
         if len({D(str(f["IPR_CAN"])) for f in fs}) != 1: raise R.Rechazo(f"P1 {llave}: IPR_CAN no coincide")
-    ppt = {(str(r.get("PPT_PRO")), str(r.get("PPT_REC"))): D(str(r.get("PPT_UPT") or 1)) for r in tablas.get("PRODUCTO_PT", [])}
+    ppt = {}
+    for r in tablas.get("PRODUCTO_PT", []):
+        if r.get("PPT_EMP") not in (None, "", emp): continue
+        clave = (str(r.get("PPT_PRO")), str(r.get("PPT_REC")))
+        v = r.get("PPT_UPT")
+        ratio = numero(v, "PPT_UPT") if v not in (None, "") else D(1)
+        if not ratio.is_finite() or ratio <= 0: raise R.Rechazo(f"P1 {clave}: PPT_UPT debe ser positivo")
+        if clave in ppt and ppt[clave] != ratio: raise R.Rechazo(f"P1 {clave}: ratios de salida ambiguos")
+        ppt[clave] = ratio
     configuracion, anterior = {}, {}
     # WIP requires a unique chain per product. Parallel closed processes are
     # independent, but an unidentified opening balance cannot be assigned.
@@ -231,18 +253,20 @@ def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
         for orden, salidas in ordenes.items():
             if orden not in objetos: continue
             obj = objetos[orden]; producto = str(obj.get("OBJ_PRO") or orden)
-            iniciadas = D(str(obj.get("OBJ_CAN") or 0))
-            if iniciadas <= 0: raise R.Rechazo(f"P1 {orden}: OBJ_CAN debe ser positivo")
+            iniciadas = numero(obj.get("OBJ_CAN") or 0, "OBJ_CAN")
+            if not iniciadas.is_finite() or iniciadas < 0: raise R.Rechazo(f"P1 {orden}: OBJ_CAN inválido")
             terminadas = {q / ppt.get((producto, rec), D(1)) for rec,q in salidas.items()}
-            if len(terminadas) != 1: raise R.Rechazo(f"P1 {orden}: T18 no coincide en unidades de proceso")
-            term = terminadas.pop(); fs = filas.get((per, orden), [])
+            if len(terminadas) > 1: raise R.Rechazo(f"P1 {orden}: T18 no coincide en unidades de proceso")
+            term = terminadas.pop() if terminadas else D(0); fs = filas.get((per, orden), [])
             final = D(str(fs[0]["IPR_CAN"])) if fs else D(0)
             ant = anterior.get(producto)
             if ant and ant[0] == per: ant = None
             inicial = ant[2] if ant else D(0)
+            if not inicial and not iniciadas: raise R.Rechazo(f"P1 {orden}: no hay unidades iniciales ni iniciadas")
             perdidas = inicial + iniciadas - term - final
             if perdidas < 0: raise R.Rechazo(f"P1 {orden}: flujo físico negativo")
-            tasas = {D(str(r.get("CMP_MERMA") or 0))/100 for r in tablas.get("COMPONENTE", []) if str(r.get("CMP_PRO")) == producto}
+            tasas = {numero(r.get("CMP_MERMA") or 0, "CMP_MERMA")/100 for r in tablas.get("COMPONENTE", []) if str(r.get("CMP_PRO")) == producto}
+            if any(not t.is_finite() or not D(0) <= t <= D(1) for t in tasas): raise R.Rechazo(f"P1 {orden}: CMP_MERMA inválida")
             if perdidas and len(tasas) > 1: raise R.Rechazo(f"P1 {orden}: merma normal ambigua")
             normal = min(perdidas, iniciadas * next(iter(tasas), D(0)))
             conjuntos = []

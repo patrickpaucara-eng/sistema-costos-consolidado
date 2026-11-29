@@ -480,7 +480,7 @@ class ReynaHandler(BaseHTTPRequestHandler):
                             modelos_atr = leer_modelos_atr(wb)
                             if familia in modelos_atr:
                                 modelo_atr = modelos_atr[familia]
-                                historia_atr = leer_historia(wb, modelo_atr)
+                                historia_atr = leer_historia(wb, modelo_atr, per)
                     finally:
                         wb.close()
                     if modelo_atr is None and familia not in modelos:
@@ -737,13 +737,22 @@ class ReynaHandler(BaseHTTPRequestHandler):
                 empresa, periodo, caso = body.get("empresa"), body.get("periodo"), body.get("caso")
                 if not (isinstance(empresa, str) and re.fullmatch(r"[a-z0-9_]{1,60}", empresa) and isinstance(periodo, str)
                         and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", periodo)
-                        and caso in ("tercerizar", "eliminar", "pedido", "recurso_escaso", "vender_procesar")):
+                        and caso in ("tercerizar", "eliminar", "pedido", "recurso_escaso", "vender_procesar", "mezcla_componente")):
                     raise ValueError("Parámetros inválidos.")
                 nombre = f"{empresa}_{periodo}_REAL.json"
                 archivo = next((x for x in (self.server.store.root / "resultados" / nombre, Path(__file__).resolve().parents[2] / "datos" / "resultados" / nombre) if x.is_file()), None)
                 if archivo is None: raise ValueError("No hay resultado REAL calculado para ese periodo.")
                 resultado = json.loads(archivo.read_text(encoding="utf-8"))
-                if caso == "recurso_escaso":
+                if caso == "mezcla_componente":
+                    out = DEC.optimizar_mezcla_componente(resultado, body.get("producto"),
+                        body.get("unidades"), body.get("precio_compra"),
+                        max_fabricar=body.get("max_fabricar"), max_comprar=body.get("max_comprar"),
+                        fraccion_fijo_evitable=body.get("fraccion_fijo_evitable", 0),
+                        costo_mantener=body.get("costo_mantener", 0),
+                        costo_transicion=body.get("costo_transicion", 0),
+                        oportunidad_unitaria=body.get("oportunidad_unitaria", 0),
+                        horas_disponibles=body.get("horas_disponibles"))
+                elif caso == "recurso_escaso":
                     criterio, destino = body.get("criterio"), body.get("destino")
                     if not (isinstance(criterio, str) and criterio and len(criterio) <= 100
                             and isinstance(destino, str) and destino and len(destino) <= 100):

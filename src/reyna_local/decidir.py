@@ -266,3 +266,68 @@ def consultar_componente(resultado, componente, unidades, precio_compra, umbral=
                 horas_liberadas={a:round(h*unidades,4) for a,h in datos.get('horas_unitarias',{}).get(codigo,{}).items()},
                 estado='PRELIMINAR' if datos.get('faltantes') else 'CALCULADA',
                 faltantes=datos.get('faltantes',[]))
+
+
+def optimizar_mezcla_componente(resultado, componente, unidades, precio_compra, *, max_fabricar=None,
+                                max_comprar=None, fraccion_fijo_evitable=0., costo_mantener=0.,
+                                costo_transicion=0., oportunidad_unitaria=0., horas_disponibles=None):
+    """K4: mezcla de un componente, unidades enteras, costos relevantes lineales.
+
+    El fijo evitable solo desaparece si se deja de fabricar por completo;
+    transición se incurre una vez si se compra algo. Sin confirmación de
+    evitabilidad se conserva todo el fijo. La oportunidad es marginal por unidad
+    fabricada y debe ser declarada por el gerente, no inferida del costo ABC.
+    Las horas son capacidades residuales declaradas (no capacidad total).
+    No optimiza una cartera de componentes que comparten recursos.
+    """
+    from decimal import Decimal, ROUND_FLOOR
+    def no_negativo(x, nombre):
+        if isinstance(x, bool) or not isinstance(x, (int, float)) or not isfinite(x) or x < 0:
+            raise ValueError(f'K5: {nombre} debe ser finito y no negativo')
+        return Decimal(str(x))
+    def entero(x, nombre):
+        n = no_negativo(x, nombre)
+        if n != n.to_integral_value(): raise ValueError(f'K5: {nombre} debe ser entero')
+        return int(n)
+    n = entero(unidades, 'unidades')
+    if not n: raise ValueError('K5: unidades positivas requeridas')
+    precio = no_negativo(precio_compra, 'precio_compra') + no_negativo(costo_mantener, 'costo_mantener')
+    trans = no_negativo(costo_transicion, 'costo_transicion')
+    op = no_negativo(oportunidad_unitaria, 'oportunidad_unitaria')
+    fr = no_negativo(fraccion_fijo_evitable, 'fraccion_fijo_evitable')
+    if fr > 1: raise ValueError('K5: fracción fija evitable entre 0 y 1')
+    datos = resultado.get('costos_relevantes') or {}
+    codigo = datos.get('aliases', {}).get(componente, componente)
+    filas = (resultado.get('planeamiento') or {}).get('costos_unitarios', datos.get('costos_unitarios', []))
+    f = next((x for x in filas if x['producto'] == codigo), None)
+    if f is None: raise ValueError(f'K5: sin costo de {componente}')
+    cv = no_negativo(f.get('variable'), 'costo variable')
+    fijo = no_negativo(datos.get('totales', {}).get(codigo, {}).get('fijo_especifico'), 'fijo específico')
+    horas = {a:no_negativo(h, f'horas unitarias {a}') for a,h in datos.get('horas_unitarias', {}).get(codigo, {}).items()}
+    hi = min(n, entero(max_fabricar, 'max_fabricar') if max_fabricar is not None else n)
+    lo = max(0, n - (entero(max_comprar, 'max_comprar') if max_comprar is not None else n))
+    faltantes = list(datos.get('faltantes') or [])
+    if horas_disponibles is not None:
+        if not isinstance(horas_disponibles, dict): raise ValueError('K5: horas_disponibles debe ser un mapa')
+        disp = {a:no_negativo(h, f'horas disponibles {a}') for a,h in horas_disponibles.items()}
+        if not horas: faltantes.append('No hay ruta de horas unitarias publicada')
+        for a,h in horas.items():
+            if h and a not in disp: faltantes.append(f'{a}: falta capacidad residual')
+            elif h: hi = min(hi, int((disp[a]/h).to_integral_value(rounding=ROUND_FLOOR)))
+    else:
+        faltantes.append('Capacidad residual no confirmada; escenario sin restricciones de horas')
+    if lo > hi:
+        return dict(componente=codigo, estado='INFACTIBLE', fabricar=None, comprar=None, faltantes=faltantes)
+    # En cada tramo (todo compra, mezcla, todo fabricación) el objetivo es
+    # afín; solo los extremos enteros y sus vecinos pueden ser óptimos.
+    candidatos = sorted({x for x in (lo, hi, 1, n-1, 0, n) if lo <= x <= hi})
+    def costo(x):
+        return (cv+op)*x + precio*(n-x) + (fijo*fr if x else 0) + (trans if x<n else 0)
+    mejor = min(candidatos, key=lambda x:(costo(x), -x))
+    return dict(componente=codigo, estado='PRELIMINAR' if faltantes else 'CALCULADA',
+                fabricar=mejor, comprar=n-mejor, costo_relevante=float(round(costo(mejor),2)),
+                fijo_inevitable=float(round(fijo*(1-fr),2)),
+                horas_fabricacion={a:float(h*mejor) for a,h in horas.items()},
+                horas_liberadas={a:float(h*(n-mejor)) for a,h in horas.items()},
+                alternativas=[dict(fabricar=x, comprar=n-x,costo=float(round(costo(x),2))) for x in candidatos],
+                faltantes=faltantes)

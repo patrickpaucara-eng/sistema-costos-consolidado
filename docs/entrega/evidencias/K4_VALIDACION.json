@@ -1,0 +1,148 @@
+{
+  "metodo_operativo": "PROMEDIO",
+  "sha256_wip": "1c077c0f799d530b2d248183f4ac647f4b55c89ca828f8ea5f6795c8aef2235a",
+  "wip": [
+    {
+      "periodo": "2025-03",
+      "orden": "PRC-ENS-FUNDICION-2025-03",
+      "metodo": "PROMEDIO",
+      "unidades": {
+        "inicial": 0.0,
+        "iniciadas": 5.0,
+        "recibidas": 0.0,
+        "anadidas": 0.0,
+        "terminadas": 3.0,
+        "final": 1.0,
+        "perdida_normal": 0.15,
+        "perdida_anormal": 0.85,
+        "a_distribuir": 5.0,
+        "distribuidas": 5.0
+      },
+      "costo_a_distribuir": 20834.71,
+      "costo_terminadas": 13532.8,
+      "costo_final": 3467.61,
+      "perdida_anormal": 3834.29
+    },
+    {
+      "periodo": "2025-04",
+      "orden": "PRC-ENS-FUNDICION-2025-04",
+      "metodo": "PROMEDIO",
+      "unidades": {
+        "inicial": 1.0,
+        "iniciadas": 5.0,
+        "recibidas": 0.0,
+        "anadidas": 0.0,
+        "terminadas": 3.0,
+        "final": 1.0,
+        "perdida_normal": 0.15,
+        "perdida_anormal": 1.85,
+        "a_distribuir": 6.0,
+        "distribuidas": 6.0
+      },
+      "costo_a_distribuir": 24785.46,
+      "costo_terminadas": 13222.83,
+      "costo_final": 3408.55,
+      "perdida_anormal": 8154.08
+    },
+    {
+      "periodo": "2025-05",
+      "orden": "PRC-ENS-FUNDICION-2025-05",
+      "metodo": "PROMEDIO",
+      "unidades": {
+        "inicial": 1.0,
+        "iniciadas": 2.0,
+        "recibidas": 0.0,
+        "anadidas": 0.0,
+        "terminadas": 3.0,
+        "final": 0.0,
+        "perdida_normal": 0.0,
+        "perdida_anormal": 0.0,
+        "a_distribuir": 3.0,
+        "distribuidas": 3.0
+      },
+      "costo_a_distribuir": 23409.17,
+      "costo_terminadas": 23409.17,
+      "costo_final": 0.0,
+      "perdida_anormal": 0.0
+    }
+  ],
+  "k5": {
+    "supuesto": "Precio tercero 9000; demanda 8, máximo fabricar 4, 25% fijo evitable, horas residuales declaradas en caso sintético",
+    "horas_disponibles": {
+      "ARMAR_MOT": 17.0976,
+      "MECANIZAR": 23.0068,
+      "PROBAR_MOT": 6.6908
+    },
+    "resultado": {
+      "componente": "CMP_MOTOR_D1",
+      "estado": "CALCULADA",
+      "fabricar": 4,
+      "comprar": 4,
+      "costo_relevante": 68387.86,
+      "fijo_inevitable": 0.0,
+      "horas_fabricacion": {
+        "ARMAR_MOT": 15.19789472,
+        "MECANIZAR": 20.45052632,
+        "PROBAR_MOT": 5.94736844
+      },
+      "horas_liberadas": {
+        "ARMAR_MOT": 15.19789472,
+        "MECANIZAR": 20.45052632,
+        "PROBAR_MOT": 5.94736844
+      },
+      "alternativas": [
+        {
+          "fabricar": 0,
+          "comprar": 8,
+          "costo": 72000.0
+        },
+        {
+          "fabricar": 1,
+          "comprar": 7,
+          "costo": 71096.97
+        },
+        {
+          "fabricar": 4,
+          "comprar": 4,
+          "costo": 68387.86
+        }
+      ],
+      "faltantes": []
+    }
+  },
+  "c39": {
+    "fixture_identico": true,
+    "anexo_propuesto": {
+      "version": "PROPUESTA-CONJUNTOS-1",
+      "periodo_base": "2025-03",
+      "huella_c39": "71c4538e46843209ee84054cdbd0c27930b2dd7fd02cd6a28a34ce672b535170",
+      "sha256_libro": "16f4f6eced508dafee5a2fb74fd36ea3cd057aef13c0d7483822dba76bacb7f1",
+      "salidas": [
+        {
+          "producto": "FUNDICION",
+          "recurso": "CMP_BLOQUE_ALU",
+          "unidades_por_colada": 10.0
+        },
+        {
+          "producto": "FUNDICION",
+          "recurso": "CMP_CULATA_ALU",
+          "unidades_por_colada": 10.0
+        }
+      ],
+      "alcance": "EVIDENCIA / anexo propuesto; no modifica C39-1, no habilita B ni descuenta stock"
+    },
+    "caso": {
+      "demanda": {
+        "CMP_BLOQUE_ALU": 20,
+        "CMP_CULATA_ALU": 20
+      },
+      "horas": {
+        "FUNDIR": 27.96
+      },
+      "coladas": {
+        "FUNDICION": 2.0
+      },
+      "avisos": []
+    }
+  }
+}
