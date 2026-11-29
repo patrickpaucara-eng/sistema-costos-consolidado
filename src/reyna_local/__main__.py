@@ -43,6 +43,29 @@ def _tipo_campo(etiqueta, referencia):
     return "texto"
 
 
+def _familias_atributos(wb):
+    """ATR: familias con reglas por atributos (hojas opcionales); un error de esas hojas no oculta FAMILIA_PARAM."""
+    from .atributos import leer_modelos, leer_historia
+    try:
+        modelos = leer_modelos(wb)
+        salida = []
+        for codigo, modelo in sorted(modelos.items()):
+            historia = leer_historia(wb, modelo)
+            salida.append({
+                "codigo": codigo,
+                "atributos": [dict(p) for p in modelo["parametros"].values()],
+                "items": sorted({f for p in modelo["parametros"].values() if p.get("suma") and p["suma"] != "1"
+                                 for f in p["suma"].split("*")}),
+                "inductores": [{"codigo": ind, "ingenieria": regla["ingenieria"] is not None,
+                                "terminos": regla["terminos"]} for ind, regla in sorted(modelo["reglas"].items())],
+                "n_historia": len(historia),
+                "historia_supuesta": any(o["origen"] == "SUPUESTO" for o in historia),
+            })
+        return salida, ""
+    except ValueError as exc:
+        return [], f"Las reglas por atributos no se pudieron leer: {exc}"
+
+
 class ReynaServer(ThreadingHTTPServer):
     daemon_threads = False
 
@@ -386,6 +409,7 @@ class ReynaHandler(BaseHTTPRequestHandler):
                 wb = load_workbook(libro, read_only=True, data_only=True)
                 try:
                     modelos = leer_familias_de_libro(wb)
+                    familias_atr, aviso_atr = _familias_atributos(wb)
                 finally:
                     wb.close()
                 familias = [{"codigo": codigo,
@@ -396,8 +420,11 @@ class ReynaHandler(BaseHTTPRequestHandler):
                             for codigo, modelo in sorted(modelos.items())]
             except (OSError, ValueError, KeyError):
                 familias = []
+                familias_atr, aviso_atr = [], ""
+            # ATR: las familias por atributos van en su propia clave para no cambiar la pantalla actual.
             self._json(HTTPStatus.OK, {"familias": familias,
-                                      "aviso": "Configura una hoja FAMILIA_PARAM para habilitar recetas." if not familias else ""})
+                                      "aviso": "Configura una hoja FAMILIA_PARAM para habilitar recetas." if not familias else "",
+                                      "familias_atributos": familias_atr, "aviso_atributos": aviso_atr})
             return
         if target.path in {"/api/cotizar", "/api/pedido/cotizar"} and method == "POST":
             from .calculo_local import ruta_libro
@@ -436,17 +463,43 @@ class ReynaHandler(BaseHTTPRequestHandler):
                     from openpyxl import load_workbook
                     from .recetas_pedido import leer_familias_de_libro, resolver_parametros
                     from .pedido import cotizar_pedido
+                    from .libro_dbd import empresa as leer_empresa
                     wb = load_workbook(libro, read_only=True, data_only=True)
                     try:
                         modelos = leer_familias_de_libro(wb)
+                        familia = str(body.get('familia') or '')
+                        # ATR: costeo por atributos si la familia tiene reglas en FAMILIA_REGLA y no es una
+                        # receta FAMILIA_PARAM (o si el pedido trae atributos/ítems explícitos).
+                        modelo_atr = historia_atr = None
+                        if familia not in modelos or body.get('items') is not None or body.get('atributos') is not None:
+                            from .atributos import leer_modelos as leer_modelos_atr, leer_historia
+                            modelos_atr = leer_modelos_atr(wb)
+                            if familia in modelos_atr:
+                                modelo_atr = modelos_atr[familia]
+                                historia_atr = leer_historia(wb, modelo_atr)
                     finally:
                         wb.close()
-                    familia = str(body.get('familia') or '')
-                    if familia not in modelos:
+                    if modelo_atr is None and familia not in modelos:
                         raise ValueError('Elige una familia parametrizada en el libro.')
-                    modelo = modelos[familia]
-                    resueltos = resolver_parametros(modelo, body.get('parametros') or {},
-                                                    body.get('parametros_tecnicos') or {})
+                    if modelo_atr is not None:
+                        from .atributos import resolver_atributos, estimar, K_CREDIBILIDAD
+                        modelo = modelo_atr
+                        items = body.get('items')
+                        if items is not None and (not isinstance(items, list) or not items or len(items) > 500):
+                            raise ValueError('Los ítems del pedido deben ser una lista de 1 a 500 elementos.')
+                        valores_atr, origen_atr = resolver_atributos(modelo, body.get('atributos') or {}, items or [])
+                        estimacion = estimar(modelo, historia_atr, valores_atr,
+                                             body.get('credibilidad_k', K_CREDIBILIDAD))
+                        cuerpo = dict(body)
+                        if cuerpo.get('cantidad') in (None, '') and items:
+                            cuerpo['cantidad'] = len(items)
+                        quote = cotizar_pedido(libro, leer_empresa(libro)[0], result, data['MEDIDA'], modelo,
+                                               {**cuerpo, 'parametros': valores_atr}, estimacion=estimacion)
+                        resueltos = {'parametros': valores_atr, 'origen': origen_atr, 'faltantes': []}
+                    else:
+                        modelo = modelos[familia]
+                        resueltos = resolver_parametros(modelo, body.get('parametros') or {},
+                                                        body.get('parametros_tecnicos') or {})
                     if resueltos['faltantes']:
                         quote = {
                             'estado': 'PRELIMINAR', 'cotizacion_firme': False,
@@ -466,9 +519,9 @@ class ReynaHandler(BaseHTTPRequestHandler):
                         }
                         self._json(HTTPStatus.OK, quote)
                         return
-                    from .libro_dbd import empresa as leer_empresa
-                    quote = cotizar_pedido(libro, leer_empresa(libro)[0], result, data['MEDIDA'],
-                                           modelo, {**body, 'parametros': resueltos['parametros']})
+                    if modelo_atr is None:
+                        quote = cotizar_pedido(libro, leer_empresa(libro)[0], result, data['MEDIDA'],
+                                               modelo, {**body, 'parametros': resueltos['parametros']})
                     quote['parametros_resueltos'] = resueltos['parametros']
                     quote['origen_parametros'] = resueltos['origen']
                     limites = body.get('umbral_firme', {})

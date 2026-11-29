@@ -6,8 +6,75 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / 'src') not in sys.path: sys.path.insert(0, str(ROOT / 'src'))   # ATR: nombres de hojas de reyna_local.atributos
 EMP = 'SRV'
 FACTORES = (0.8, 0.9, 0.9, 1.0, 1.0, 1.1, 1.0, 1.1)
+
+
+# ATR (costeo por atributos). TODO lo de abajo es SUPUESTO: motores, kW, polos, fases y horas de uso
+# inventados para demostrar el mecanismo; no cambian ninguna hora, consumo ni costo ya existente
+# (oráculo de julio REB 22,975 / MPR 5,165 intacto). Cada OT mensual agrupa n = round(10·factor) motores.
+SUPUESTO = 'SUPUESTO'
+CAT_REB = [(7.5, 4, 1), (11, 4, 1), (5.5, 2, 1), (15, 4, 1), (3.7, 4, 0), (22, 2, 1),
+           (11, 6, 1), (7.5, 2, 0), (18.5, 4, 1), (4, 4, 0), (15, 2, 1)]          # (kW, polos, trifásico)
+CAT_MPR = [(7.5, 4.0), (11, 6.5), (5.5, 3.0), (15, 5.0), (22, 8.0), (3.7, 2.5),
+           (18.5, 7.0), (11, 4.5), (30, 6.0)]                                    # (kW, miles de horas de uso)
+ATRIBUTOS = {   # familia: [(código, nombre, unidad, mín, máx, suma por ítem)]
+    'REB': [('MOTORES', 'Motores', 'motor', 1, 30, '1'), ('SUM_KW', 'Potencia total', 'kW', 0.5, 600, 'kw'),
+            ('SUM_POLOS', 'Polos sumados', 'polo', 2, 240, 'polos'),
+            ('SUM_KW_POLOS', 'Potencia × polos', 'kW·polo', 1, 2400, 'kw*polos'),
+            ('TRIFASICOS', 'Motores trifásicos', 'motor', 0, 30, 'trifasico')],
+    'MPR': [('MOTORES', 'Motores', 'motor', 1, 30, '1'), ('SUM_KW', 'Potencia total', 'kW', 0.5, 600, 'kw'),
+            ('SUM_HORAS', 'Horas de uso', 'miles de h', 0, 300, 'horas_uso'),
+            ('SUM_KW_HORAS', 'Potencia × horas de uso', 'kW·miles de h', 0, 9000, 'kw*horas_uso')],
+}
+REGLAS = {      # familia: {inductor: [(término, coeficiente)]} — reglas de ingeniería SUPUESTAS
+    'REB': {'DES': [('MOTORES', 12), ('SUM_KW', 0.6)],
+            'BOB': [('MOTORES', 20), ('SUM_KW_POLOS', 0.75)],
+            'PRU': [('MOTORES', 5), ('SUM_KW', 0.3), ('TRIFASICOS', 1.5)],
+            'MAT_COBRE': [('MOTORES', 1.2), ('SUM_KW', 1.1)]},
+    'MPR': {'DES': [('MOTORES', 6), ('SUM_HORAS', 0.8)],
+            'PRU': [('MOTORES', 4), ('SUM_KW', 0.15)],
+            'MAT_COBRE': [('MOTORES', 0.5), ('SUM_KW', 0.12)]},
+}
+
+
+def motores_ot(prod, m, n):
+    if prod == 'REB':
+        return [dict(kw=kw, polos=p, trifasico=t) for kw, p, t in (CAT_REB[(3 * m + i) % len(CAT_REB)] for i in range(n))]
+    return [dict(kw=kw, horas_uso=h) for kw, h in (CAT_MPR[(2 * m + i) % len(CAT_MPR)] for i in range(n))]
+
+
+def atributos(w):
+    """Hojas opcionales FAMILIA_ATRIBUTO, FAMILIA_REGLA y OBJETO_ATRIBUTO (ATR), todas marcadas SUPUESTO."""
+    from reyna_local.atributos import (COLUMNAS_ATRIBUTO, COLUMNAS_OBJETO_ATRIBUTO, COLUMNAS_REGLA,
+                                       HOJA_ATRIBUTO, HOJA_OBJETO_ATRIBUTO, HOJA_REGLA)
+    hojas = {}
+    for nombre, cols in ((HOJA_ATRIBUTO, COLUMNAS_ATRIBUTO), (HOJA_REGLA, COLUMNAS_REGLA),
+                         (HOJA_OBJETO_ATRIBUTO, COLUMNAS_OBJETO_ATRIBUTO)):
+        if nombre in w.sheetnames: del w[nombre]
+        hojas[nombre] = w.create_sheet(nombre); hojas[nombre].append(cols)
+    for fam, defs in ATRIBUTOS.items():
+        for cod, nom, uni, mn, mx, suma in defs:
+            hojas[HOJA_ATRIBUTO].append((fam, cod, nom, uni, mn, mx, suma, SUPUESTO))
+    for fam, reglas in REGLAS.items():
+        for ind, terminos in reglas.items():
+            for termino, coef in terminos:
+                hojas[HOJA_REGLA].append((fam, ind, termino, coef, 'INGENIERIA',
+                                          'SUPUESTO: regla de ingeniería inventada para demostrar ATR'))
+    for m, factor in enumerate(FACTORES, 1):
+        n = round(10 * factor)
+        for fam in ('REB', 'MPR'):
+            items = motores_ot(fam, m, n)
+            for cod, _, _, _, _, suma in ATRIBUTOS[fam]:
+                if suma == '1': valor = len(items)
+                else:
+                    valor = 0.0
+                    for item in items:
+                        prod = 1.0
+                        for f in suma.split('*'): prod *= item[f]
+                        valor += prod
+                hojas[HOJA_OBJETO_ATRIBUTO].append((f'OT-SRV-{fam}-2025-{m:02d}', fam, cod, round(valor, 4), SUPUESTO))
 
 
 def generar(plantilla, salida):
@@ -78,6 +145,7 @@ def generar(plantilla, salida):
         measure(per,'PRU_OT','CAP','PRU',200)
     for user in w['USUARIO'].iter_rows(min_row=2):
         if user[0].value: user[3].value = EMP
+    atributos(w)
     w.save(salida); w.close()
     return salida
 
