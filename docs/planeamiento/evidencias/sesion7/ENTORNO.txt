@@ -1,0 +1,3 @@
+Python: 3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]
+PuLP: no instalado (ModuleNotFoundError). No se sustituyó CBC; se mantuvo la suite completa. Ver intento de instalación S6 en evidencias/sesion6/pip.txt.
+Repositorio local reconstruido desde los paquetes S4/S5/S6; no incluye sistema A completo. Sin acceso a GitHub en S7, sin publicación.

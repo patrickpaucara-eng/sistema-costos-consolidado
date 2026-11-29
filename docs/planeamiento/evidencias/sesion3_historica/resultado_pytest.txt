@@ -1,0 +1,18 @@
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/planeamiento/legado/test_calculadora.py ________
+ImportError while importing test module '/mnt/data/planeamiento_entrega/tests/planeamiento/legado/test_calculadora.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/planeamiento/legado/test_calculadora.py:13: in <module>
+    from calculadora import (cambiar_parametro, desviacion, estados_proyectados, evaluar_inversion, plan,
+planeamiento/legado/calculadora.py:33: in <module>
+    import pulp
+E   ModuleNotFoundError: No module named 'pulp'
+=========================== short test summary info ============================
+ERROR tests/planeamiento/legado/test_calculadora.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 skipped, 1 error in 0.24s

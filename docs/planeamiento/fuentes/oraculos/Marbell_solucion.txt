@@ -1,0 +1,429 @@
+Marco Bellavista
+
+CUADRO Nº1                           CUADRO Nº 2
+BALANCE AL 31/12/94
+US$                                  UNIDADES DE VENTAS Y
+ACTIVO
+EFECTIVO DEPOSITO           24.820                           VENTAS
+CUENTAS X COBRAR            69.600   MES               PLASTICO       METAL
+INV.MATER.PRIMAS            27.000
+INV. PROD.TERMI            162.500   ENERO                  20.000    15.000
+EQUIPO E INSTALACIONES   1.635.500   FEBRERO                22.000    18.000
+SEG.PAG.ADELANT            200.000   MARZO                  25.000    20.000
+TOTAL ACTIVO             2.119.420   ABRIL                  28.000    22.000
+                                     MAYO                   30.000    24.000
+PASIVO Y CAPITAL                     JUNIO                  32.000    27.000
+EFECT.PAGAR(8%)            129.000   JULIO                  34.000    26.000
+CUENTAS X PAGAR            152.300   AGOSTO                 41.000    23.000
+NOMIN.ACUMUL.               50.000   SETIEMBRE              38.000    21.000
+INT.IMP.ACUMUL.             53.300   OCTUBRE                35.000    20.000
+PROVISI.DEPRECIA.          600.000   NOVIEMBRE              25.000    18.000
+CAPITAL ACCIONES         1.065.000   DICIEMBRE              20.000    16.000
+SUPERAVIT                   69.820
+TOTAL PASIVO Y CAPITAL   2.119.420   TOTAL              350.000       250.000
+CUADRO Nº3                                            CUADRO Nº4
+DATOS GENERALES                                       RELACIONES TECNICAS Y
+                                                      DATOS DE PRODUCCION
+INVENTARIO MATERIA PRIMA UNIDADES                                                COSTO US$/ MARCOS DE MARCOS DE
+A                             15.000                                             ACTIVIDAD   PLASTICO   METAL
+B                             25.000                                                         UNID./P.T UNID./P.T
+INVENTARIO FINAL MENSUAL usos del mes siguiente
+INVENT. AL FINAL DEL AÑO     100.000 Para A y B         MATERIA PRIMA (UNID)
+
+COMPRA MAQUINARIA              150.000 US$-JULIO                  A                 0,8             2             3
+                                                                  B                 0,6             3             2
+COBRANZA DE VENTAS
+ CONTADO                          20% VTAS/MES           MANO DE OBRA (HH)          0,5             10           15
+  DESCUENTO                        4%
+ CREDITO                                              INVENTARIOS UNIDADES
+  SEG/MES                         50% VTAS/MES
+ TERC/MES                         28% VTAS/MES        INVENTARIO INICIAL                             10.000         5.000
+ INCOBRABLE                        2% VTAS/MES        INVENT. AL FINAL DEL AÑO                       40.000        20.000
+                                  1,04                INVENTARIO INICIAL (US$)                      100.000        62.500
+CREDITO:
+MULTIPLO DE                      1.000 US$            INVENTARIO FINAL                    50% de Ventas de mes siguiente
+                                                      MENSUAL
+INTERES                            8% ANUAL           VENTAS
+IMPUESTOS                      30,00% Utilidad Neta
+DIVIDENDO (MAYO)                  20% CAPITAL         VENTAS ANUALES                                350.000       250.000
+                                                      UNIDADES
+CAJA MINIMA                     18.000 US$            PRECIO DE VENTA                                    15            20
+                                                      (US$/UNID)
+
+                                                      GASTOS ADMITR. & VENTAS      1.200.000 US$/AÑO
+CUADRO Nº 5
+COSTOS INDIRECTOS                                   CUADRO Nº 6
+DE FABRICACION
+
+                               US$                  CALCULO DE CUOTA                  Nr.HH              7.250.000
+                                                                                      HOMBRE
+CONCEPTOS                     MILES                 DE ABSORCION
+                                                                                         MONTOS         CUOTA
+1.MANO DE OBRA (40% FIJO)     200,00                                                      US$          UNITARIA
+2.ENERGIA (70% VARIABLE)      351,00
+3.DEPRECI.EQU.INSTAL          252,00                COSTOS INDIRECTOS FIJOS                1.084.300      0,15
+4.AGUA                        190,00                COSTOS INDIRECTOS                        365.700      0,05
+                                                    VARIABLES
+5.SEGUROS                     60,00
+6.SUPERVISION                 152,00                TOTAL                                  1.450.000      0,20
+7.MANTEN Y REPARA.            135,00
+8.SUPERINTENDENTE             110,00
+                                                            El cuadro Nº 6 responde a la definición de la cuota de
+TOTAL                        1.450,00                       absorción que depende del número de horas hombre,
+                                                            calculado con las ventas para acada tipo de marco y el
+CUADRO Nº 7                                                 tiempo dedicado por cada producto. En cuanto a los
+ESTRUCTURA DE COSTOS                                        montos del Costo Indirecto, se han separado en Fijos
+                                                            y Variables de acuerdo al criterio presentado y se ha
+                            MARCOS DE   MARCOS DE           calculado cuota unitaria (US$/HH)
+CONCEPTOS                    PLASTICO     METAL
+
+1. MATERIA PRIMA
+                                                            El cuadro Nº 7 se presenta para cada tipo de producto
+            A                  1,60        2,40             la estructura de costos, a partir de los cuadros Nº 4 y
+            B                  1,80        1,20             6, determinándose el costo unitario total y el
+                                                            variable, el primero para valorar la producción y el
+2.MANO DE OBRA                 5,00        7,50             segundo para calcular el margen de contribución que
+3.COSTOS INDIRECTOS
+                                                            permitirá el cálculo del punto de equilibrio.
+ DE FABRICACION
+
+          FIJO                 1,50       2,24
+        VARIABLE               0,50       0,76
+COSTO UNITARIO TOTAL          10,40       14,10
+COSTO UNITARIO VARIABLE        8,90       11,86
+CUADRO Nº 8                               PLASTICO                                               METAL
+CALCULO DE UNIDADES                                                                                                                  El cuadro Nº 8 calcula la producción
+PRODUCIDAS          INV. INICIAL   PRODUCCN     VENTAS        INV.FINAL       INV. INICIAL PRODUCCN    VENTAS        INV.FINAL       para cada producto durante cada mes, a
+                                                                                                                                     partir del Cuadro Nº 2 y el criterio de
+ENERO                   10.000      21.000       20.000        11.000           5.000      19.000        15.000        9.000
+                                                                                                                                     que el Inventario final de productos
+FEBRERO                 11.000      23.500       22.000        12.500           9.000      19.000        18.000       10.000
+                                                                                                                                     terminados es el 50% de las ventas del
+MARZO                   12.500      26.500       25.000        14.000           10.000     21.000        20.000       11.000         mes siguiente.
+ABRIL                   14.000      29.000       28.000        15.000           11.000     23.000        22.000       12.000
+MAYO                    15.000      31.000       30.000        16.000           12.000     25.500        24.000       13.500
+JUNIO                   16.000      33.000       32.000        17.000           13.500     26.500        27.000       13.000         El cuadro Nº 9 de necesidades y
+JULIO                   17.000      37.500       34.000        20.500           13.000     24.500        26.000       11.500         compras de materias primas es preparado a
+AGOSTO                  20.500      39.500       41.000        19.000           11.500     22.000        23.000       10.500         partir del cuadro Nº 8 de la cantidad de
+SETIEMBRE               19.000      36.500       38.000        17.500           10.500     20.500        21.000       10.000         producción para los productos, las
+OCTUBRE                 17.500      30.000       35.000        12.500           10.000     19.000        20.000        9.000
+                                                                                                                                     relaciones técnicas (unid.de M.Prima
+NOVIEMBRE               12.500      22.500       25.000        10.000           9.000      17.000        18.000        8.000
+DICIEMBRE               10.000      50.000       20.000        40.000           8.000      28.000        16.000       20.000
+                                                                                                                                     /P.Terminado) y el criterio de que el
+                                    380.000                                                265.000                                   Inventario final de M.Primas era igual a
+                                                                                                                                     los usos del mes siguiente.
+CUADRO Nº9
+MATERIA PRIMA                                                             A                                                      B
+                         NECESIDADES DE
+                          MATERIA PRIMA
+                          A           B        INV. INICIAL    USOS           COMPRAS     INV.FINAL   INV. INICIAL    USOS           COMPRAS          INV.FINAL
+
+ENERO                   99.000      101.000       15.000        99.000         188.000     104.000       25.000       101.000         184.500           108.500
+FEBRERO                104.000      108.500      104.000       104.000         116.000     116.000      108.500       108.500         121.500           121.500
+MARZO                  116.000      121.500      116.000       116.000         127.000     127.000      121.500       121.500         133.000           133.000
+ABRIL                  127.000      133.000      127.000       127.000         138.500     138.500      133.000       133.000         144.000           144.000
+MAYO                   138.500      144.000      138.500       138.500         145.500     145.500      144.000       144.000         152.000           152.000
+JUNIO                  145.500      152.000      145.500       145.500         148.500     148.500      152.000       152.000         161.500           161.500
+JULIO                  148.500      161.500      148.500       148.500         145.000     145.000      161.500       161.500         162.500           162.500
+AGOSTO                 145.000      162.500      145.000       145.000         134.500     134.500      162.500       162.500         150.500           150.500
+SETIEMBRE              134.500      150.500      134.500       134.500         117.000     117.000      150.500       150.500         128.000           128.000
+OCTUBRE                117.000      128.000      117.000       117.000          96.000     96.000       128.000       128.000         101.500           101.500
+NOVIEMBRE               96.000      101.500       96.000        96.000         184.000     184.000      101.500       101.500         206.000           206.000
+DICIEMBRE              184.000      206.000      184.000       184.000         100.000     100.000      206.000       206.000         100.000           100.000
+CUADRO Nº 10
+COMPRAS DE MATERIA
+PRIMA
+EN US$                     A              B                 TOTAL
+                                                                                   El Cuadro Nº 10 presenta las compras
+                                                                                   por cada materia prima, obtenida del
+                                                                                   Cuadro Nº 9 de necesidades o usos y
+ENERO                  150.400          110.700            261.100
+                                                                                   compras de materias primas
+FEBRERO                  92.800         72.900             165.700
+MARZO                  101.600          79.800             181.400
+ABRIL                  110.800          86.400             197.200
+MAYO                   116.400          91.200             207.600
+JUNIO                  118.800          96.900             215.700
+JULIO                  116.000          97.500             213.500
+                                                                                   Los Cuadros Nº 11 y 12 presentan para cada producto
+AGOSTO                 107.600          90.300             197.900
+                                                                                   terminado el Costo de producción desagregado por
+SETIEMBRE               93.600          76.800             170.400
+                                                                                   cada factor de producción en cada período basado en
+OCTUBRE                  76.800         60.900             137.700                 los Cuadros Nº 7 y 8.
+NOVIEMBRE              147.200          123.600            270.800
+DICIEMBRE                80.000         60.000             140.000
+TOTAL                                                      2.359.000
+
+
+CUADRO Nº11
+COSTO DE PRODUCCION DE
+MARCOS DE PLASTICO
+MES                               ENERO       FEBRERO         MARZO     ABRIL     MAYO      JUNIO     JULIO     AGOSTO    SETIEBRE       OCTUBRE   NOVIEBRE   DICIEMBRE TOTAL
+UNIDADES
+PRODUCIDAS                           21.000       23.500       26.500   29.000    31.000    33.000    37.500    39.500      36.500        30.000    22.500     50.000     380.000
+
+CONCEPTOS             (US$/UNIDAD)
+
+MATERIA PRIMA            3,40     71.400          79.900      90.100     98.600   105.400   112.200   127.500   134.300     124.100      102.000     76.500    170.000   1.292.000
+MANO DE OBRA             5,00     105.000        117.500      132.500   145.000   155.000   165.000   187.500   197.500     182.500      150.000    112.500    250.000   1.900.000
+COST.INDIR.FABRICAC      2,00     42.000          47.000      53.000     58.000    62.000    66.000    75.000    79.000      73.000       60.000     45.000    100.000    760.000
+
+TOTAL                    10,40    218.400        244.400      275.600   301.600   322.400   343.200   390.000   410.800     379.600      312.000    234.000    520.000   3.952.000
+CUADRO Nº12
+COSTO DE PRODUCCION DE
+MARCOS DE METAL
+MES                               ENERO        FEBRERO   MARZO     ABRIL     MAYO      JUNIO     JULIO     AGOSTO    SETIEBRE   OCTUBRE   NOVIEBRE   DICIEMBRE TOTAL
+UNIDADES
+PRODUCIDAS                            19.000    19.000   21.000    23.000    25.500    26.500    24.500    22.000     20.500     19.000    17.000     28.000     265.000
+
+CONCEPTOS              (US$/UNIDAD)
+
+MATERIA PRIMA            3,60     68.400        68.400   75.600     82.800    91.800    95.400    88.200    79.200     73.800    68.400     61.200    100.800    954.000
+MANO DE OBRA             7,50     142.500      142.500   157.500   172.500   191.250   198.750   183.750   165.000    153.750   142.500    127.500    210.000   1.987.500
+COST.INDIR.FABRICACI     3,00     57.000        57.000   63.000     69.000    76.500    79.500    73.500    66.000     61.500    57.000     51.000     84.000    795.000
+ON
+
+TOTAL                    14,10    267.900      267.900   296.100   324.300   359.550   373.650   345.450   310.200    289.050   267.900    239.700    394.800   3.736.500
+CUADRO Nº13
+COBRANZAS
+                        PENDIENTE
+MES                      AL 31/12     ENERO    FEBRERO     MARZO      ABRIL     MAYO      JUNIO     JULIO     AGOSTO      SETIEBRE   OCTUBRE   NOVIEBRE   DICIEMBRE    TOTAL
+VENTAS:
+UNIDADES
+PLASTICO                             20.000      22.000    25.000      28.000    30.000   32.000    34.000      41.000      38.000    35.000     25.000     20.000      350000
+METAL                                15.000      18.000    20.000      22.000    24.000   27.000    26.000      23.000      21.000    20.000     18.000     16.000      250.000
+MONTO                     69.600     600.000    690.000    775.000    860.000   930.000 1.020.000 1.030.000   1.075.000    990.000   925.000    735.000    620.000    10.250.000
+PLASTICO                             300.000    330.000    375.000    420.000   450.000 480.000    510.000     615.000     570.000   525.000    375.000    300.000     5.250.000
+METAL                                300.000    360.000    400.000    440.000   480.000 540.000    520.000     460.000     420.000   400.000    360.000    320.000     5.000.000
+
+COBROS:
+MES
+
+ENERO                     43.500     115.200                                                                                                                           158.700
+FEBRERO                   24.360     300.000    132.480                                                                                                                456.840
+MARZO                                168.000    345.000    148.800                                                                                                     661.800
+ABRIL                                           193.200    387.500    165.120                                                                                          745.820
+MAYO                                                       217.000    430.000   178.560                                                                                825.560
+JUNIO                                                                 240.800   465.000   195.840                                                                      901.640
+JULIO                                                                           260.400   510.000   197.760                                                            968.160
+AGOSTO                                                                                    285.600   515.000   206.400                                                 1.007.000
+SETIEMBRE                                                                                           288.400   537.500      190.080                                    1.015.980
+OCTUBRE                                                                                                       301.000      495.000   177.600                           973.600
+NOVIEMBRE                                                                                                                  277.200   462.500    141.120                880.820
+DICIEMBRE                                                                                                                            259.000    367.500    119.040     745.540
+DESCUENTO                              4.800     5.520      6.200     6.880     7.440     8.160      8.240      8.600      7.920      7.400      5.880      4.960       82.000
+INCOBRABLE                 1.740      12.000     13.800    15.500     17.200    18.600    20.400    20.600     21.500      19.800     18.500     14.700    12.400      206.740
+TOTAL DE COBROS                                                                                                                                                       9.341.460
+
+
+           El Cuadro Nº 13 presenta los cobros para acada mes, basados en los Cuadros: Nº 2,
+           Ventas físicas para producto en los meses, Nº 3 datos donde presentan la política
+           de cobranza, los descuentos e incobrables, Nº 4 que presenta los percios de venta de
+           cada producto. Se de be mencionar que para la cuenta por cobra al inicio del
+           período se ha considerado, para fines prácticos que todas las venta se efectuaron en
+           el mes de Diciembre del año anterior, por tanto sólo falta por cobrar el 80% en los
+           dos meses siguientes.
+CUADRO Nº14
+CALCULO DEL
+INVENTARIO FINAL Y
+COSTO DE VENTAS                        MARCOS DE                                         MARCOS DE               TOTAL
+                                        PLASTICO                                           METAL
+
+                           COSTO         MONTO            UNIDADES          COSTO         MONTO       UNIDADES
+CONCEPTOS                   UNIT.         US$                                UNIT.         US$
+
+                            10,00                            10.000          12,50                      5.000
+INVENTARIO INICIAL                        100.000                                          62.500
+
+                            10,40                           380.000          14,10                     265.000
+PRODUCCION                               3.952.000                                        3.736.500               7.688.500
+
+                            10,39                            40.000          14,07                     20.000
+INVENTARIO FINAL                          415.590                                         281.407                  696.997
+
+                            10,39                           350.000          14,07                     250.000
+COSTO DE VENTAS                          3.636.410                                        3.517.593               7.154.003
+
+
+                     El Cuadro Nº 14 es definido a partir de los Cuadros Nº 4 datos sobre
+                     los inventarios físicos y monetarios de los productos terminados , Nº
+                     11 y 12 donde están los costos de producción unitarios y totales para
+                     cada producto y donde se aplica el método de fijación de precios
+                     promedio para el cálculo de costo promedio a ser usado tanto para las
+                     unidades vendidas como para el inventario final.
+                     El costo unitario se calculaba de la siguiente manera:
+
+
+
+                                                         INVENTARIO
+                                      COSTO              INICIAL   +     PRODUCCION         US$
+                                      UNIT.          =
+                                                         Und Inv Ini   + Unid.Producid    unidades
+
+
+
+                     En este ejercicio no se está realizando el cálculo del costo
+                     promedio cada vez que ingresan los productos al inventario de
+                     productos terminados sino al final del año.
+   CUADRO Nº15
+  FLUJO DE CAJA
+                    ENERO       FEBRERO     MARZO      ABRIL     MAYO       JUNIO     JULIO     AGOSTO      SETIEMBRE     OCTUBRE       NOVIEMBRE     DICIEMBRE       TOTAL
+    INGRESOS
+
+   CAJA INICIAL       24.820      18.967     20.433     23.787    18.000     21.413    18.000      18.000        18.000      186.140        444.590       704.210      24.820
+   COBRANZAS         158.700     456.840     661.80    745.820   825.560    901.640   968.160   1.007.000     1.015.980      973.600        880.820       745.540   9.341.460
+
+  DISPONIBILIDAD     183.520     475.807    682.233    769.607   843.560    923.053   986.160   1.025.000     1.033.980    1.159.740      1.325.410     1.449.750   9.366.280
+
+     EGRESOS
+
+ PAGO DE NOMINA       50.000     247.500    260.000    290.000   317.500    346.250   363.750     371.250       362.500      336.250        292.500       240.000   3.477.500
+ PAGO MAT.PRIMA                  261.100    165.700    181.400   197.200    207.600   215.700     213.500       197.900      170.400        137.700       270.800   2.219.000
+GAST.VAR.FABRICAC.                73.000     78.000     90.000   101.000    112.500   119.500     122.500       119.000      108.500         91.000        70.000   1.085.000
+  GASTOS ADMITR. & VENTAS        100.000    100.000    100.000   100.000    100.000   100.000     100.000       100.000      100.000        100.000       100.000   1.100.000
+ PAGOS C X PAGAR     152.300                                                                                                                                          152.300
+      COMPRA                                                                          150.000                                                                         150.000
+   MAQUINARIA
+     DIVIDENDO                                                   213.000                                                                                             213.000
+    IMPUESTOS                                                                52.440                                                                                   52.440
+      INTERES                                 3.440                                                                                                                    3.440
+    PRESTAMO                                129.000                                                                                                                  129.000
+
+      TOTAL          202.300     681.600    736.140    661.400   928.700    818.790   948.950     807.250       779.400      715.150        621.200       680.800   8.581.680
+
+ ENTRADA (SALIDA)     -18.780    -205.793    -53.907   108.207    -85.140   104.263    37.210     217.750       254.580      444.590        704.210       768.950    784.600
+   CAJA MINIMA         18.000      18.000     18.000    18.000     18.000    18.000    18.000      18.000        18.000       18.000         18.000        18.000     18.000
+
+   NECESIDADES        -36.780    -223.793    -71.907    90.207   -103.140    86.263    19.210     199.750       236.580      426.590        686.210       750.950    766.600
+
+ FINANCIAMIENTO
+    PRESTAMO          38.000     228.000     80.000              109.000                                                                                             455.000
+      GASTOS             253       1.773      2.307      2.307     2.447      2.447     1.889       1.773          453              0            0             0      15.650
+   FINANCIEROS
+  AMORTIZACION                                          87.900               83.815    17.321     197.977        67.986                                              455.000
+      EFECTO          37.747     226.227     77.693    -90.207   106.553    -86.263   -19.210    -199.750       -68.440             0            0             0     -15.650
+ FINANCIAMIENTO
+    CAJA FINAL        18.967      20.433     23.787     18.000    21.413     18.000    18.000      18.000       186.140      444.590        704.210       768.950    768.950
+En el Cuadro Nº 15 se tienen los siguientes explicaciones y supuestos:
+
+       CAJA INICIAL, el valor inicial en el mes de Enero es el que se toma del Balance inicial, Cuadro Nº 1, al 31/12 del año anterior, luego se calculará para cada mes en
+        particular a partir de las necesidades determinadas y la obtención de financiamiento.
+       COBRANZAS, los valores que aparecen, fueron calculados en el Cuadro Nº 13 para cada uno de los meses que se muestran.
+       DISPONIBILIDAD, es la suma de la Caja inicial y las cobranzas para cada mes, que posteriormente se deducirá del total de los Egresos.
+       PAGO DE NOMINA,el valor inicial en el mes de Enero es el que se toma del Balance inicial, Cuadro Nº 1, al 31/12 del año anterior, luego se toman los valores
+        calculados para la mano de obra en los dos productos marco de plástico y marco de metal que se presentan en los Cuadros Nº 11 y 12, considerando que los sueldos
+        devengados de un mes se pagan al mes siguiente.
+       PAGO MATERIA PRIMA, se toman los valores resumidos en el Cuadro Nº 10 donde se presentan las compras de cada uno de las Materias Primas A y B y se estima
+        que el proveedor da un crédito de 30días.
+       GASTOS VARIOS DE FABRICACION, se toman los valores calculados para los costos indirectos de fabricación en los dos productos marco de plástico y marco
+        de metal que se presentan en los Cuadros Nº 11 y 12, a estos valores se les ha deducido en cada mes los conceptos de gastos de depreciación y gastos por seguros,
+        puesto que no son desembolsos que se muestran en el Cuadro Nº5
+       GASTOS ADMITRATIVOS & VENTAS, el valor tomado proporcionalmente en cada mes a partir del datos del Cuadro Nº 4,
+       también se ha considerado que se tiene un crédito de 30 días para cancelar las deudas.
+       PAGOS CUENTAS X PAGAR, es el pago del valor inicial que aparece en el mes de Enero del Balance inicial, Cuadro Nº 1, al 31/12 del año anterior. Este importe
+        considera las siguientes cuentas: Materia Prima, Gastos Variosd e Fabricación, Gastos Administrativos & Ventas.
+       COMPRA MAQUINARIA, está programada en la redacción del caso a ser cancelada en el mes de Julio
+       DIVIDENDO, corresponde a la aplicación del porcentaje del 20% al capital de la empresa al inicio del año de 1'065,000 US$ aser cancelado en Mayo
+       IMPUESTOS, está programada en la redacción del caso a ser cancelada en el mes de Junio, lo adeudado al mes de Enero en el Balance inicial, Cuadro Nº 1, al 31/12
+        del año anterior. Conidera este monto tanto los impuestos como los Intereses, se debe ajustar este valor por los gastos financieros por el mes de Diciembre, que se
+        generaron por el préstamo contraido en el mes de Diciembre por 159,000 US$ al 8% anual.
+       INTERES, gastos financieros que se generaron por el préstamo contraido en el mes de Diciembre por 159,000 US$ al 8% anual por 4 meses pagaderos en marzo.
+       PRESTAMO, préstamo contraido en el mes de Diciembre por 159,000 US$ por 4 meses pagaderos en marzo.
+       ENTRADA (SALIDA), Diferencia entre la Disponibilidad y el total de egresos para cada mes
+       CAJA MINIMA, valor tomado para poder atender cualquier requerimiento no contemplado.
+       NECESIDADES, considera los requerimientos de la entrada y la caja mínima.
+       FINANCIAMIENTO, Recuadro que presenta los cálculos donde se determina los préstamos, gastos financieros involucrados para cubrir las necesidades y la
+        amortización de acuerdo a las disponibilidades
+       PRESTAMO, monto calculado de acuerdo a las condiciones crediticias del Cuadro Nº 3 de considerar montos múltiplos de 1,000. y de ser requerido de acuerdo a las
+        necesidades de cada mes
+       GASTOS FINANCIEROS, gastos financieros que se cobra por adelantado del préstamo otorgado a la tasa de 8% anual
+       AMORTIZACION, en función a las disponibilidades de cada mes se irá disminuyendo los préstsmos contraidos
+       EFECTO FINANCIAMIENTO, es la diferencia entre el préstamo otorgado y los gastos financieros deducidos o pagados por adelantado.
+       CAJA FINAL, es el resultado de sumar el efecto del financiamiento y la entrada (salida), este valor será el valor de caja inicial para el siguiente mes.
+                                                                                       CUADRO Nº 17SISTEMA DE PUNTO DE EQUILIBRIO
+
+CUADRO Nº16                                                                                                             MARCOS DE         MARCOS DE        TOTAL
+ESTADO DE PERDIDAS                                                                    CONCEPTOS                         PLASTICO          METAL
+Y GANANCIAS (US$)
+                                                                                      COSTOS & GASTOS FIJOS
+PROPORCION DE VENTAS                51%              49%
+
+                               MARCOS DE        MARCOS DE       TOTAL                 GASTOS ADMITR. & VENTAS                  614.634           585.366           1.200.000
+CONCEPTOS                      PLASTICO         METAL                                 GASTOS FINANCIEROS                         8.016             7.634              15.650
+                                                                                      COSTOS INDIRECTOS FIJOS                  568.323           594.496           1.162.818
+
+VENTAS                              5.250.000       5.000.000     10.250.000          TOTAL                                  1.190.973         1.187.495           2.378.468
+ (-) COSTO DE VENTAS                3.636.410       3.517.593      7.154.003
+ (-) DESCUENTO                         42.000          40.000         82.000          PRECIO DE VENTA (US$/UNID)                     15               20
+UTILIDAD BRUTA                      1.571.590       1.442.407      3.013.997
+ (-) GTS ADMITR.&VENTAS               614.634         585.366      1.200.000          COSTO UNITARIO VARIABLE                      8,90            11,86
+ (-)GASTOS FINANCIEROS                  8.016           7.634         15.650
+UTILIDAD OPERACION                    948.940         849.408      1.798.348          MARGEN DE CONTRIBUCION                       6,10             8,14
+IMPUESTOS                             284.682         254.822        539.504
+UTILIDAD NETA                         664.258         594.585      1.258.843          PROPORCION DE VENTAS                        51%               49%
+                                                                                      CANTIDAD EQUILIBRIO(UNID)                195.383           145.823
+                                                                                      VENTAS EQUILIBRIO(US$)                 2.930.742         2.916.468           5.847.335
+                                                                                      % CANT.EQUI.VRS.VENTAS                      56%               58%
+ En el Cuadro Nº 16 se tienen los siguientes alcances:
+                                                                               Cuadro Nº 17 permite calcular el Punto de equilibrio para los dos productos, se han agrupado
+ VENTAS, tomadas del Cuadro Nº 13 de cobranzas                                 los siguientes conceptos:
+  COSTO DE VENTAS, determinadas en el Cuadro Nº 14
+  DESCUENTO, calculados en el Cuadro Nº 13                                     GASTOS ADMITR. & VENTAS, obtenido del Cuadro Nº 16
+ GASTOS ADMITR.&VENTAS, Valor de 1.200.000 distribuidos de acuerdo a           GASTOS FINANCIEROS, calculado en el cuadro Nº 15 y distribuido a cada producto de acuerdo
+ la proporción de ventas                                                       al volumen de ventas
+ IMPUESTOS, 30 % de la utilidad de operación calculada                         COSTOS INDIRECTOS FIJOS, calculado a partir de la producción para cada producto, Cuadro
+                                                                               Nº 8, y los costos unitarios para los costos indirectos del Cuadro Nº 7
+                                                                               PRECIO DE VENTA (US$/UNID), valores tomados del Cuadto Nº 4
+                                                                               COSTO UNITARIO VARIABLE, calculados en el Cuadro Nº 7
+                                                                               MARGEN DE CONTRIBUCION, diferencia entre el precio de venta y el costos variable
+                                                                               PROPORCION DE VENTAS, determinado en el Cuadro Nº 16
+                                                                               CANTIDAD EQUILIBRIO(UNID), calculado dividiendo el total de los Costos y Gastos Fijos entre
+                                                                               el margen de contribución
+                                                                               VENTAS EQUILIBRIO(US$), definido a partir de la cantidad de equilibrio por el precio de venta
+                                                                               % CANT.EQUI.VRS.VENTAS, relación entre la cantidad de equilibrio y las ventas totales para
+                                                                               cada producto
+CUADRO Nº 18
+                                       BALANCE AL 31/12/95
+
+ACTIVO                           US$       PASIVO Y CAPITAL               US$
+
+EFECTIVO DEPOSITO                 768.950 EFECT.PAGAR(8%)                                  0
+CUENTAS X COBRAR                  689.400 CUENTAS X PAGAR                            398.000
+INCOBRABLES                       206.740 NOMIN.ACUMUL.                              460.000
+INV.MATER.PRIMAS                  140.000 INT.IMP.ACUMUL.                            536.924
+INV. PROD.TERMI                   696.997 PROVISI.DEPRECIA.                          852.000
+EQUIPO E INSTALACIONES          1.785.500 CAPITAL ACCIONES                         1.065.000
+SEG.PAG.ADELANT                   140.000 SUPERAVIT                                1.115.663
+TOTAL ACTIVO                    4.427.588 TOTAL PASIVO Y CAPITAL                   4.427.588
+
+
+  En el Cuadro Nº 18, utiliza la expresión:
+  Sf = Si + Entradas - Salidas y que presenta además los siguientes criterios para el cálculo de los conceptos:
+
+  EFECTIVO DEPOSITO, calculado del Cuadro Nº 15 el importe final al 31 de diciembre
+  CUENTAS X COBRAR, valor determinado por el monto de la Cuenta por Cobrar inicial, Cuadro Nº 1, más las ventas totales del Cuadro Nº 13, menos Descuentos,
+  Incobrables y total de cobros, del Cuadro Nº 13
+  INCOBRABLES, valor calculado en el Cuadro Nº 13
+  INV.MATER.PRIMAS, valor determinado por el monto del Inv. Materia Prima inicial, Cuadro Nº 1, más las compras de materias primas del Cuadro Nº 10, menos los
+  usos de la Materia prima de los Cuadros Nº 11 y 12
+  INV. PROD.TERMINADOS, valor determinado por el monto del Inv. Productos Terminados inicial, Cuadro Nº 1, más las producción y menos el costo de ventas
+  calculado en el Cuadro Nº 14
+  EQUIPO E INSTALACIONES, valor determinado por el monto del Equipo e instalaciones inicial, Cuadro Nº 1, más las compras de maquinaria, Cuadro Nº 15.
+  SEG.PAG.ADELANT, valor determinado por el monto del Seguro pagado por adelanrtado inicial, Cuadro Nº 1, menos el gasto por seguro, Cuadro Nº 5.
+  EFECT.PAGAR(8%), valor determinado por el monto del Efecto a Pagar inicial, Cuadro Nº 1, más los préstamos otorgados, Cuadro Nº 15, menos las cancelaciones
+  de los préstamos, nuevos y antiguos, del Cuadro Nº 15
+  CUENTAS X PAGAR, valor determinado por el monto de las Cuentas por Pagar, Cuadro Nº 1, más: las compras de Materia Prima, Cuadro Nº 10, los gastos
+  administrativos y Ventas, Cuadro Nº 16, los costos indirectos de fabricación, Cuadros Nº 11 y 12; menos pagos de: Materia Prima, gastos administrativos, costos
+  indirectos de fabricación y las Cuentas por Pagar iniciales, Cuadro Nº 15, menos el ajuste a los Costos Indirectos de fabricación por gastos de depreciación y por
+  seguros por no ser desembolsos, del Cuadro Nº 5
+  NOMIN.ACUMUL., valor determinado por el monto de la Nómina Acumulada inicial, Cuadro Nº 1, más la Mano de Obra usada en producción, Cuadros Nº11 y 12,
+  menos los pagos de Mano de Obra, Cuadro Nº 15.
+  INT.IMP.ACUMUL., valor determinado por el monto del Interés e Impuestos Acumulados inicial, Cuadro Nº 1, más : los interes - gastos financieros - generados,
+  Cuadro Nº 15, Impuestos del período Cuadro Nº 16, menos: los impuestos pagados, Cuadro Nº 15 e intereses pagados por préstamos antiguos y nuevos, Cuadro Nº
+  15.
+  PROVISI.DEPRECIA., valor determinado por el monto de la Provisión de Depreciación inicial, Cuadro Nº 1, más la depreciación de maquinaria del período, Cuadro
+  Nº 5.
+  SUPERAVIT, valor determinado por el monto del Superavit inicial, Cuadro Nº 1, más la utilidad del período, Cuadro Nº16, menos el pago del dividendo, Cuadro Nº 15
+

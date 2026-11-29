@@ -1,0 +1,11 @@
+OK  Toda entrada de cada módulo viene de afuera (costos/hechos/gerente) o de otro módulo (40 entradas revisadas)
+OK  Toda salida la usa otro módulo o es una salida final declarada
+OK  Cada dato lo produce un solo módulo
+OK  No hay dependencias circulares; los 2 lazos con el tiempo están declarados (usan la corrida anterior): B3 lee X.plan de la corrida anterior, B4 lee F.caja_real de la corrida anterior
+OK  Los datos de las 11 restricciones llegan a la calculadora
+OK  Los 6 eventos tocan una entidad que ya existe en el MCD de PRES o son cambio de parámetro
+OK  Cada parámetro tiene valor inicial marcado SUPUESTO (o vigencia legal), responsable y regla de cierre (10 parámetros)
+OK  Toda síntesis usa clases existentes y cada línea de ticket trae devengo, caja, clase y estado (cualquier presupuesto se arma sin programar)
+OK  Caso de inversión a mano: 120,000 a 12 meses al 2 % vale hoy 94,619 > 80,000 (comprar); a 24 meses vale 74,607 < 80,000 (no comprar)
+OK  Caso de programación (enumerando las 9 combinaciones): 100 h por periodo, A usa 60 h y gana 5,000, B usa 50 h y gana 4,000; mejor = A en el periodo 1 y B en el 2 con multa 800, utilidad 8,200
+OK  Caso de caja: caja 10,000, mínima 5,000, compra 12,000 antes de cobrar 8,000 → financiamiento 7,000 por 15 días al 1.5 % mensual = 52.50 de interés; al cobrar se paga

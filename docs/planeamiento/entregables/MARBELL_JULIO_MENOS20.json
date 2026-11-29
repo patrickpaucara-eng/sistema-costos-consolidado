@@ -1,0 +1,160 @@
+{
+  "periodos": [
+    "agosto",
+    "setiembre",
+    "octubre",
+    "noviembre",
+    "diciembre"
+  ],
+  "apertura_pt": {
+    "plastico": 27300.0,
+    "metal": 16700.0
+  },
+  "apertura_mp": {
+    "A": 145000.0,
+    "B": 162500.0
+  },
+  "produccion": {
+    "plastico": [
+      {
+        "inicial": 27300.0,
+        "produccion": 32700.0,
+        "ventas": 41000,
+        "final": 19000.0
+      },
+      {
+        "inicial": 19000.0,
+        "produccion": 36500.0,
+        "ventas": 38000,
+        "final": 17500.0
+      },
+      {
+        "inicial": 17500.0,
+        "produccion": 30000.0,
+        "ventas": 35000,
+        "final": 12500.0
+      },
+      {
+        "inicial": 12500.0,
+        "produccion": 22500.0,
+        "ventas": 25000,
+        "final": 10000.0
+      },
+      {
+        "inicial": 10000.0,
+        "produccion": 50000.0,
+        "ventas": 20000,
+        "final": 40000
+      }
+    ],
+    "metal": [
+      {
+        "inicial": 16700.0,
+        "produccion": 16800.0,
+        "ventas": 23000,
+        "final": 10500.0
+      },
+      {
+        "inicial": 10500.0,
+        "produccion": 20500.0,
+        "ventas": 21000,
+        "final": 10000.0
+      },
+      {
+        "inicial": 10000.0,
+        "produccion": 19000.0,
+        "ventas": 20000,
+        "final": 9000.0
+      },
+      {
+        "inicial": 9000.0,
+        "produccion": 17000.0,
+        "ventas": 18000,
+        "final": 8000.0
+      },
+      {
+        "inicial": 8000.0,
+        "produccion": 28000.0,
+        "ventas": 16000,
+        "final": 20000
+      }
+    ]
+  },
+  "materiales": {
+    "A": [
+      {
+        "inicial": 145000.0,
+        "uso": 115800.0,
+        "compra": 105300.0,
+        "final": 134500.0,
+        "importe": 84240.0
+      },
+      {
+        "inicial": 134500.0,
+        "uso": 134500.0,
+        "compra": 117000.0,
+        "final": 117000.0,
+        "importe": 93600.0
+      },
+      {
+        "inicial": 117000.0,
+        "uso": 117000.0,
+        "compra": 96000.0,
+        "final": 96000.0,
+        "importe": 76800.0
+      },
+      {
+        "inicial": 96000.0,
+        "uso": 96000.0,
+        "compra": 184000.0,
+        "final": 184000.0,
+        "importe": 147200.0
+      },
+      {
+        "inicial": 184000.0,
+        "uso": 184000.0,
+        "compra": 100000.0,
+        "final": 100000,
+        "importe": 80000.0
+      }
+    ],
+    "B": [
+      {
+        "inicial": 162500.0,
+        "uso": 131700.0,
+        "compra": 119700.0,
+        "final": 150500.0,
+        "importe": 71820.0
+      },
+      {
+        "inicial": 150500.0,
+        "uso": 150500.0,
+        "compra": 128000.0,
+        "final": 128000.0,
+        "importe": 76800.0
+      },
+      {
+        "inicial": 128000.0,
+        "uso": 128000.0,
+        "compra": 101500.0,
+        "final": 101500.0,
+        "importe": 60900.0
+      },
+      {
+        "inicial": 101500.0,
+        "uso": 101500.0,
+        "compra": 206000.0,
+        "final": 206000.0,
+        "importe": 123600.0
+      },
+      {
+        "inicial": 206000.0,
+        "uso": 206000.0,
+        "compra": 100000.0,
+        "final": 100000,
+        "importe": 60000.0
+      }
+    ]
+  },
+  "nota": "[SUPUESTO] reducción real de ventas de ambos productos; reprogramación posterior al cierre julio; solo cantidades"
+}

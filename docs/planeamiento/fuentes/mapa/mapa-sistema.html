@@ -1,0 +1,509 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del sistema · costos (MN 01) y planeamiento (MN 02)</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ee;color:#1d2433;font:15px/1.35 "Segoe UI",system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:20;background:#1d2433;color:#fff;padding:10px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.top b{font-size:16px;margin-right:8px}.top button{font:inherit;font-size:13px;padding:5px 12px;border-radius:16px;border:1px solid #5b6474;background:#2b3448;color:#fff;cursor:pointer}
+.top button[aria-pressed=true]{background:#ffb627;color:#1d2433;border-color:#ffb627;font-weight:700}
+.lente{display:none;max-width:1320px;margin:0 auto;padding:10px 18px 30px}.lente.on{display:block}
+.preg{font-size:18px;font-weight:700;margin:10px 0 4px}.miga{color:#5b6474;font-size:13px;margin-bottom:8px}
+.vuelve{font:inherit;font-size:13px;border:1px solid #9aa3b2;background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}
+.nota{background:#fff;border-left:5px solid #7a4bd1;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border:1px solid #d5d9e0;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef1f5}
+.tag{font-size:11px;padding:1px 6px;border-radius:8px;color:#fff}.t-ok{background:#3a9a5b}.t-par{background:#d08a1e}.t-no{background:#8a8f98}.t-dec{background:#d6453d}
+#l-pan g.p{cursor:pointer}#l-pan g.p:hover>rect{stroke:#e0567a!important;stroke-width:3!important}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}.dos svg{background:#fff;border-radius:12px}
+:root{
+    --papel:#f6f4ee; --tinta:#1d2433; --suave:#5b6474; --linea:#9aa3b2;
+    --ec:#f2d43d; --ec-borde:#b89a00;      /* costo indirecto (amarillo, como Oria) */
+    --ca:#8fcf6a; --ca-borde:#4f8f2c;      /* centros de actividad y costo directo (verde) */
+    --ac:#dceafb; --ac-borde:#5b86c4;      /* actividades (celeste) */
+    --oc:#ffb627; --oc-borde:#c07a00;      /* objeto de costo (naranja) */
+    --dato:#2f3b52; --conf:#7a4bd1; --ana:#e0567a; --sal:#2a9d8f;
+  }
+:root{
+    --papel:#f6f4ee; --tinta:#1d2433; --suave:#5b6474; --linea:#9aa3b2;
+    --ec:#f2d43d; --ec-borde:#b89a00;      /* costo indirecto (amarillo, como Oria) */
+    --ca:#8fcf6a; --ca-borde:#4f8f2c;      /* centros de actividad y costo directo (verde) */
+    --ac:#dceafb; --ac-borde:#5b86c4;      /* actividades (celeste) */
+    --oc:#ffb627; --oc-borde:#c07a00;      /* objeto de costo (naranja) */
+    --dato:#2f3b52; --conf:#7a4bd1; --ana:#e0567a; --sal:#2a9d8f;
+  }
+#l-pan header{max-width:1320px;margin:0 auto;padding:22px 24px 4px}
+#l-pan h1{margin:0;font-size:26px;letter-spacing:-.3px}
+#l-pan header p{margin:4px 0 0;color:var(--suave)}
+#l-pan .lienzo{max-width:1320px;margin:0 auto;padding:6px 12px 18px;overflow-x:auto}
+#l-pan svg{display:block;width:100%;min-width:1000px;height:auto}
+#l-pan svg text{font-family:"Segoe UI",system-ui,sans-serif;fill:var(--tinta)}
+#l-pan .t{font-size:15px;font-weight:650}
+#l-pan .s{font-size:12px;fill:var(--suave)}
+#l-pan .zona{font-size:13px;font-weight:800;letter-spacing:1.6px}
+#l-pan .flecha{fill:none;stroke:var(--linea);stroke-width:2.6}
+#l-pan .gruesa{stroke-width:5}
+#l-pan g.p{cursor:default}
+#l-pan g.p:hover rect,#l-pan g.p:hover path.caja{filter:brightness(1.06);stroke-width:2.6}
+#l-pan .ley{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:13px;color:var(--suave);padding:0 12px 22px}
+#l-pan .ley span{display:inline-flex;align-items:center;gap:6px}
+#l-pan .ley i{width:14px;height:14px;border-radius:3px;display:inline-block;border:1.5px solid rgba(0,0,0,.25)}:root{--ok:#2f9e6a;--warn:#e39b12;--bad:#d6453d;--na:#c3c8cf;--libro:#3b7dd8;--calc:#2f9e6a;--decision:#7a5bd1;--repite:#d6453d;--supuesto:#e39b12;--tecnico:#8a8f98}
+:root{--ok:#2f9e6a;--warn:#e39b12;--bad:#d6453d;--na:#c3c8cf;--libro:#3b7dd8;--calc:#2f9e6a;--decision:#7a5bd1;--repite:#d6453d;--supuesto:#e39b12;--tecnico:#8a8f98}
+.ja .w{max-width:1200px;margin:0 auto;padding:14px}
+.ja h1{font-size:20px;margin:2px 0 10px}
+.ja h2{font-size:15px;margin:22px 0 6px;color:#5b6474;letter-spacing:.5px}
+.ja svg{width:100%;height:auto;display:block}
+.ja svg text{font-family:"Segoe UI",system-ui,sans-serif}
+.ja .nodo{cursor:pointer}
+.ja .nodo:hover rect.b,.ja .nodo.sel rect.b{stroke:#1d2433;stroke-width:2.5}
+.ja .ley{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#5b6474;margin:4px 0}
+.ja .ley i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.ja .t,.ja .ts,.ja .th{fill:#1d2433}
+.ja .ts{font-size:12px;fill:#5b6474}
+.ja .t,.ja .th{font-size:14px}
+.ja .th{font-weight:600}
+.ja .box{fill:#eef1f5;stroke:#8a8f98}
+.ja .arr{stroke:#5b6474;stroke-width:1.5;fill:none}
+.ja .c-teal>rect,.ja rect.c-teal{fill:#e1f5ee;stroke:#0f6e56}
+.ja .c-teal>.th{fill:#085041}
+.ja .c-teal>.ts{fill:#0f6e56}
+.ja .c-red>rect,.ja rect.c-red{fill:#fcebeb;stroke:#a32d2d}
+.ja .c-red>.th{fill:#791f1f}
+.ja .c-red>.ts{fill:#a32d2d}
+.ja .c-purple>rect{fill:#eeedfe;stroke:#534ab7}
+.ja .c-purple>.th{fill:#3c3489}
+.ja .c-purple>.ts{fill:#534ab7}
+.ja .c-gray>rect{fill:#f1efe8;stroke:#5f5e5a}
+.ja .c-gray>.th{fill:#444441}
+.ja .c-gray>.ts{fill:#5f5e5a}
+.ja .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ja .dos svg{background:#fff;border-radius:12px}
+#l-plan .w{max-width:1200px;margin:0 auto;padding:14px}
+#l-plan h1{font-size:20px;margin:2px 0 4px}
+#l-plan h2{font-size:15px;margin:22px 0 6px;color:#5b6474;letter-spacing:.5px}
+#l-plan .sello{background:#e0567a;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;vertical-align:middle}
+#l-plan svg{width:100%;height:auto;display:block;overflow:visible}
+#l-plan svg text{font-family:"Segoe UI",system-ui,sans-serif;fill:#1d2433}
+#l-plan .t{font-size:13px;font-weight:650}
+#l-plan .s{font-size:11.5px;fill:#5b6474}
+#l-plan .fl{fill:none;stroke:#8d95a3;stroke-width:2}
+#l-plan .mis{background:#fff;border-left:6px solid #7a5bd1;border-radius:8px;padding:8px 12px;font-size:15px;margin:6px 0}</style></head><body>
+<nav class="top"><b>Mapa del sistema</b><button data-ir="pan" aria-pressed="false">Panorama</button><button data-ir="costo" aria-pressed="false">Formar el costo</button><button data-ir="pant" aria-pressed="false">Pantallas de A</button><button data-ir="cot" aria-pressed="false">Cotizar</button><button data-ir="conf" aria-pressed="false">Confianza</button><button data-ir="plan" aria-pressed="false">Planeamiento (B)</button><button data-ir="front" aria-pressed="false">Frontera A ↔ B</button><button data-ir="pend" aria-pressed="false">Estado y pendientes</button></nav>
+<section class="lente" id="l-pan"><div class="miga">Mapa del sistema › Panorama</div><div class="preg">¿Qué hace el sistema completo y cómo se conectan sus partes?</div><div class="nota">Toca cualquier pieza del dibujo: se abre su lente con el detalle fino. Arriba están las mismas lentes por pregunta.</div><div class="lienzo"><svg viewBox="0 0 1300 930" role="img" aria-label="Mapa del sistema de costos: entradas, formación del costo según el Modelo 3 de Oria, producto, usuarios, analítica y confianza">
+  <defs>
+    <marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d8796"/></marker>
+    <marker id="pfa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b86c4"/></marker>
+    <marker id="pfr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ana)"/></marker>
+    <marker id="pfc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--conf)"/></marker>
+    <filter id="sombra" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-opacity=".18"/></filter>
+  </defs>
+
+  <!-- ============ PARA QUÉ (misión) ============ -->
+  <g class="p">
+    <title>Misión (Reyna: la razón de ser del sistema). Todo lo demás existe para esto.</title>
+    <rect x="330" y="4" width="640" height="44" rx="22" fill="var(--tinta)"/>
+    <text x="650" y="22" text-anchor="middle" style="fill:#ffd95a;font-size:11px;font-weight:800;letter-spacing:2px">PARA QUÉ</text>
+    <text x="650" y="40" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:600">Saber cuánto cuesta cada producto, para decidir y para informar</text>
+  </g>
+
+  <!-- ============ ZONAS ============ -->
+  <rect x="14" y="92" width="212" height="510" rx="16" fill="#e9edf5"/>
+  <rect x="240" y="92" width="690" height="510" rx="16" fill="#fffdf6" stroke="#e5dcc0"/>
+  <rect x="944" y="92" width="190" height="510" rx="16" fill="#fff4e0"/>
+  <rect x="1148" y="92" width="140" height="510" rx="16" fill="#e8f5f2"/>
+  <text class="zona" x="120" y="118" text-anchor="middle" style="fill:var(--dato)">1 · ENTRA</text>
+  <text class="zona" x="585" y="118" text-anchor="middle" style="fill:#8a6d00">2 · SE FORMA EL COSTO</text>
+  <text x="585" y="136" text-anchor="middle" class="s">Modelo 3 de Oria · método escalonado</text>
+  <text class="zona" x="1000" y="118" text-anchor="middle" style="fill:var(--oc-borde)">3 · SALE</text>
+  <text class="zona" x="1218" y="118" text-anchor="middle" style="fill:var(--sal)">4 · PARA</text>
+
+  <!-- ============ 1 · ENTRA ============ -->
+  <g class="p" filter="url(#sombra)">
+    <title>Compras, consumos, planillas, gastos y ventas tal como los tiene la empresa.</title>
+    <rect x="34" y="140" width="172" height="58" rx="10" fill="#fff" stroke="#c7cfdc" stroke-width="1.5"/>
+    <!-- servidor -->
+    <rect x="46" y="152" width="26" height="9" rx="2" fill="#8792a6"/><rect x="46" y="164" width="26" height="9" rx="2" fill="#8792a6"/><rect x="46" y="176" width="26" height="9" rx="2" fill="#8792a6"/>
+    <text class="t" x="82" y="166">ERP</text><text class="s" x="82" y="183">datos de la empresa</text>
+  </g>
+  <path class="flecha" d="M120,198 V222" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)">
+    <title>Un adaptador por empresa traduce su ERP al formato único. El sistema no cambia por empresa.</title>
+    <rect x="34" y="226" width="172" height="50" rx="10" fill="#fff" stroke="#c7cfdc" stroke-width="1.5"/>
+    <circle cx="58" cy="251" r="11" fill="none" stroke="#8792a6" stroke-width="4" stroke-dasharray="5 3"/>
+    <text class="t" x="80" y="248">Adaptador</text><text class="s" x="80" y="265">uno por empresa</text>
+  </g>
+  <path class="flecha" d="M120,276 V300" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)">
+    <title>Libro único con el formato del DBD: datos de la empresa + el modelo de costeo como dato (centros, actividades, inductores).</title>
+    <rect x="28" y="304" width="184" height="96" rx="12" fill="var(--dato)"/>
+    <path d="M48,322 h30 l10,10 v44 h-40 z" fill="#fff" opacity=".95"/><path d="M78,322 v10 h10" fill="#cfd6e3"/>
+    <rect x="54" y="340" width="26" height="3" fill="#8792a6"/><rect x="54" y="348" width="26" height="3" fill="#8792a6"/><rect x="54" y="356" width="20" height="3" fill="#8792a6"/>
+    <text x="100" y="344" style="fill:#fff;font-size:16px;font-weight:700">Libro DBD</text>
+    <text x="100" y="362" style="fill:#c9d3e6;font-size:12px">datos + modelo</text>
+    <text x="100" y="378" style="fill:#c9d3e6;font-size:12px">(formato único)</text>
+  </g>
+  <path class="flecha" d="M120,400 V424" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)">
+    <title>Si el libro no cumple el formato, se rechaza y se explica qué falta. Nunca se corrige a escondidas.</title>
+    <rect x="34" y="428" width="172" height="50" rx="10" fill="#fff" stroke="#c7cfdc" stroke-width="1.5"/>
+    <circle cx="58" cy="453" r="12" fill="#2a9d8f"/><path d="M52,453 l5,5 l9,-10" stroke="#fff" stroke-width="3" fill="none"/>
+    <text class="t" x="80" y="450">Validación</text><text class="s" x="80" y="467">acepta o rechaza</text>
+  </g>
+  <g class="p" filter="url(#sombra)">
+    <title>Los usuarios registran movimientos del día (compras, consumos, devoluciones). Quedan en el mismo libro: una sola verdad.</title>
+    <rect x="34" y="514" width="172" height="70" rx="10" fill="#fff" stroke="#c7cfdc" stroke-width="1.5"/>
+    <circle cx="56" cy="538" r="7" fill="#8792a6"/><path d="M44,560 a12,10 0 0 1 24,0 z" fill="#8792a6"/>
+    <text class="t" x="76" y="538">Operación diaria</text><text class="s" x="76" y="555">usuarios registran</text><text class="s" x="76" y="571">en el mismo libro</text>
+  </g>
+  <path class="flecha" d="M206,549 C230,549 230,382 216,382" marker-end="url(#pf)" stroke-dasharray="5 4"/>
+
+  <!-- libro → transformación -->
+  <path class="flecha gruesa" d="M206,453 H252" marker-end="url(#pf)"/>
+
+  <!-- ============ 2 · SE FORMA EL COSTO (Modelo 3) ============ -->
+  <!-- Elemento de costo indirecto -->
+  <g class="p" filter="url(#sombra)">
+    <title>Costos indirectos (luz, depreciación, sueldos de apoyo…): no se pueden cargar directo a un producto.</title>
+    <rect x="258" y="160" width="58" height="330" rx="10" fill="var(--ec)" stroke="var(--ec-borde)" stroke-width="1.5"/>
+    <text transform="translate(293,325) rotate(-90)" text-anchor="middle" style="font-size:15px;font-weight:750">Costo indirecto</text>
+  </g>
+  <!-- flechas EC→CA -->
+  <path class="flecha" d="M316,190 H352" marker-end="url(#pf)"/><path class="flecha" d="M316,300 H352" marker-end="url(#pf)"/><path class="flecha" d="M316,410 H352" marker-end="url(#pf)"/>
+  <text class="s" x="334" y="566" text-anchor="middle">① recurso → centro</text>
+
+  <!-- Centros de actividad -->
+  <g class="p" filter="url(#sombra)"><title>Centro de actividad estratégico (dirección, planeamiento). Opcional: puede no existir.</title>
+    <rect x="356" y="160" width="132" height="60" rx="10" fill="var(--ca)" stroke="var(--ca-borde)" stroke-width="1.5"/>
+    <text class="t" x="422" y="186" text-anchor="middle">Centro</text><text class="s" x="422" y="204" text-anchor="middle" style="fill:#24451a">Estratégico</text></g>
+  <g class="p" filter="url(#sombra)"><title>Centro de actividad de apoyo (en Frenosa: mantenimiento, calidad, ingeniería).</title>
+    <rect x="356" y="270" width="132" height="60" rx="10" fill="var(--ca)" stroke="var(--ca-borde)" stroke-width="1.5"/>
+    <text class="t" x="422" y="296" text-anchor="middle">Centro</text><text class="s" x="422" y="314" text-anchor="middle" style="fill:#24451a">de Apoyo</text></g>
+  <g class="p" filter="url(#sombra)"><title>Centro de actividad operativo: donde se fabrica.</title>
+    <rect x="356" y="380" width="132" height="60" rx="10" fill="var(--ca)" stroke="var(--ca-borde)" stroke-width="1.5"/>
+    <text class="t" x="422" y="406" text-anchor="middle">Centro</text><text class="s" x="422" y="424" text-anchor="middle" style="fill:#24451a">Operativo</text></g>
+
+  <!-- CA→AC -->
+  <path class="flecha" d="M488,190 H530" marker-end="url(#pf)"/><path class="flecha" d="M488,300 H530" marker-end="url(#pf)"/><path class="flecha" d="M488,410 H530" marker-end="url(#pf)"/>
+  <text class="s" x="509" y="566" text-anchor="middle">② centro → actividad</text>
+
+  <!-- Actividades -->
+  <g class="p" filter="url(#sombra)"><title>Actividad estratégica: reparte su costo hacia abajo (a apoyo y a operativas).</title>
+    <rect x="534" y="160" width="150" height="60" rx="10" fill="var(--ac)" stroke="var(--ac-borde)" stroke-width="1.5"/>
+    <text class="t" x="609" y="186" text-anchor="middle">Actividad</text><text class="s" x="609" y="204" text-anchor="middle">Estratégica</text></g>
+  <g class="p" filter="url(#sombra)"><title>Actividad de apoyo: recibe de la estratégica y reparte a las operativas.</title>
+    <rect x="534" y="270" width="150" height="60" rx="10" fill="var(--ac)" stroke="var(--ac-borde)" stroke-width="1.5"/>
+    <text class="t" x="609" y="296" text-anchor="middle">Actividad</text><text class="s" x="609" y="314" text-anchor="middle">de Apoyo</text></g>
+  <g class="p" filter="url(#sombra)"><title>Actividad operativa: junta todo (lo propio, lo que bajó en escalera y el costo directo) y lo pasa a cada producto.</title>
+    <rect x="534" y="380" width="150" height="60" rx="10" fill="var(--ac)" stroke="var(--ac-borde)" stroke-width="2.2"/>
+    <text class="t" x="609" y="406" text-anchor="middle">Actividad</text><text class="s" x="609" y="424" text-anchor="middle">Operativa</text></g>
+
+  <!-- Escalonado -->
+  <g>
+    <title>Escalonado: el costo solo baja (estratégica → apoyo → operativa). Nunca sube ni va entre iguales.</title>
+    <path d="M609,220 V266" stroke="#5b86c4" stroke-width="3" fill="none" marker-end="url(#pfa)"/>
+    <path d="M609,330 V376" stroke="#5b86c4" stroke-width="3" fill="none" marker-end="url(#pfa)"/>
+    <path d="M684,196 C730,220 730,370 688,398" stroke="#5b86c4" stroke-width="3" fill="none" marker-end="url(#pfa)"/>
+    <text x="618" y="249" style="font-size:13px;font-weight:700;fill:#3e6aa8">③ en escalera</text>
+  </g>
+
+  <!-- Costo directo -->
+  <g class="p" filter="url(#sombra)"><title>Costo directo: material (valorizado por kardex, promedio ponderado), mano de obra y servicios. Puede entrar a la actividad operativa o ir directo al producto.</title>
+    <rect x="506" y="474" width="206" height="62" rx="10" fill="var(--ca)" stroke="var(--ca-borde)" stroke-width="1.5"/>
+    <text class="t" x="609" y="499" text-anchor="middle">Costo directo</text>
+    <text class="s" x="609" y="517" text-anchor="middle" style="fill:#24451a">material · mano de obra · servicios</text></g>
+  <path d="M609,474 V444" stroke="var(--ca-borde)" stroke-width="3" fill="none" marker-end="url(#pf)"/>
+  <!-- kardex -->
+  <g class="p"><title>Kardex: cada salida de material se valoriza al promedio ponderado del momento.</title>
+    <rect x="396" y="486" width="76" height="40" rx="8" fill="#fff" stroke="var(--ca-borde)" stroke-width="1.5"/>
+    <rect x="406" y="495" width="10" height="22" fill="#8fcf6a"/><rect x="420" y="501" width="10" height="16" fill="#8fcf6a"/><rect x="434" y="491" width="10" height="26" fill="#8fcf6a"/>
+    <text x="449" y="511" style="font-size:11px;font-weight:700">kdx</text></g>
+  <path class="flecha" d="M472,506 H502" marker-end="url(#pf)"/>
+
+  <!-- AC operativa → Producto -->
+  <path class="flecha gruesa" d="M684,410 H778" marker-end="url(#pf)" style="stroke:var(--oc-borde)"/>
+  <text class="s" x="731" y="430" text-anchor="middle">④ al producto</text>
+  <path d="M712,520 C760,520 770,460 800,446" stroke="var(--ca-borde)" stroke-width="2.4" fill="none" stroke-dasharray="6 4" marker-end="url(#pf)"/>
+
+  <!-- Objeto de costo -->
+  <g class="p" filter="url(#sombra)"><title>Objeto de costo: cada orden o producto con su costo por elemento.</title>
+    <rect x="782" y="372" width="134" height="76" rx="12" fill="var(--oc)" stroke="var(--oc-borde)" stroke-width="1.8"/>
+    <text class="t" x="849" y="404" text-anchor="middle">Producto</text><text class="s" x="849" y="423" text-anchor="middle" style="fill:#5a3a00">orden de trabajo</text></g>
+
+  <!-- Pérdidas y ocio -->
+  <g class="p"><title>Lo que no es costo del producto: merma en exceso y capacidad no usada. Va a gasto del periodo (NIC 2).</title>
+    <rect x="782" y="200" width="134" height="56" rx="10" fill="#eceff3" stroke="#aab3c0" stroke-dasharray="5 4" stroke-width="1.5"/>
+    <text class="t" x="849" y="224" text-anchor="middle" style="font-size:14px">Pérdidas y ocio</text><text class="s" x="849" y="242" text-anchor="middle">→ gasto del mes</text></g>
+  <path d="M684,392 C762,392 760,262 778,240" stroke="#aab3c0" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#pf)"/>
+
+  <!-- ============ 3 · SALE ============ -->
+  <path class="flecha gruesa" d="M916,410 H950" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>El mismo costo, visto con tres reglas.</title>
+    <rect x="954" y="150" width="170" height="290" rx="14" fill="#fff" stroke="var(--oc-borde)" stroke-width="1.5"/>
+    <text class="t" x="1039" y="178" text-anchor="middle">Costo de cada</text><text class="t" x="1039" y="196" text-anchor="middle">producto</text></g>
+  <g class="p"><title>REAL: costo integral (incluye administración, ventas y financieros). Para fijar precios y decidir.</title>
+    <rect x="970" y="214" width="138" height="56" rx="10" fill="#ffe3b0"/>
+    <circle cx="992" cy="242" r="10" fill="none" stroke="var(--oc-borde)" stroke-width="3"/><circle cx="992" cy="242" r="3" fill="var(--oc-borde)"/>
+    <text class="t" x="1010" y="238">REAL</text><text class="s" x="1010" y="256">para decidir</text></g>
+  <g class="p"><title>CONTABLE: solo costo de producción (NIC 2); el resto es gasto del periodo. Para estados financieros (NIIF 18).</title>
+    <rect x="970" y="282" width="138" height="56" rx="10" fill="#ffe3b0"/>
+    <rect x="983" y="232" width="0" height="0"/>
+    <path d="M983,300 h18 v22 h-18 z M986,306 h12 M986,312 h12 M986,318 h8" stroke="var(--oc-borde)" stroke-width="2" fill="none"/>
+    <text class="t" x="1010" y="306">CONTABLE</text><text class="s" x="1010" y="324">para informar</text></g>
+  <g class="p"><title>ESTIMADO: el costo más probable según la historia, con su banda de error.</title>
+    <rect x="970" y="350" width="138" height="56" rx="10" fill="#ffe3b0"/>
+    <path d="M981,392 L989,378 L996,384 L1004,366" stroke="var(--oc-borde)" stroke-width="2.6" fill="none"/>
+    <text class="t" x="1010" y="374">ESTIMADO</text><text class="s" x="1010" y="392">lo esperado</text></g>
+  <g class="p"><title>Inventarios en proceso y terminados, costo de ventas y estado de resultados.</title>
+    <rect x="954" y="460" width="170" height="60" rx="12" fill="#fff" stroke="#d6c7a6" stroke-width="1.5"/>
+    <text class="t" x="1039" y="486" text-anchor="middle" style="font-size:14px">Inventarios y</text><text class="t" x="1039" y="504" text-anchor="middle" style="font-size:14px">estado de resultados</text></g>
+  <path class="flecha" d="M1039,440 V456" marker-end="url(#pf)"/>
+
+  <!-- ============ 4 · PARA ============ -->
+  <path class="flecha gruesa" d="M1124,280 H1158" marker-end="url(#pf)"/>
+  <path class="flecha gruesa" d="M1124,400 H1158" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>Gerencia: precios, mezcla de productos, dónde bajar el costo.</title>
+    <rect x="1162" y="236" width="114" height="92" rx="12" fill="#fff" stroke="var(--sal)" stroke-width="1.5"/>
+    <circle cx="1219" cy="262" r="10" fill="var(--sal)"/><path d="M1201,292 a18,14 0 0 1 36,0 z" fill="var(--sal)"/>
+    <text class="t" x="1219" y="314" text-anchor="middle">Gerencia</text></g>
+  <g class="p" filter="url(#sombra)"><title>Contabilidad: inventarios y resultados conforme a NIC 2 y NIIF 18.</title>
+    <rect x="1162" y="356" width="114" height="92" rx="12" fill="#fff" stroke="var(--sal)" stroke-width="1.5"/>
+    <circle cx="1219" cy="382" r="10" fill="var(--sal)"/><path d="M1201,412 a18,14 0 0 1 36,0 z" fill="var(--sal)"/>
+    <text class="t" x="1219" y="434" text-anchor="middle">Contabilidad</text></g>
+
+
+  <!-- ============ 29-nov: cotizar y planeamiento ============ -->
+  <path class="flecha" d="M1039,520 V538" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>Cotizar un pedido: el cliente da atributos (kW, polos, fases); horas por actividad = regla de ingeniería mezclada con la historia (n/(n+k)); costo = horas × tasa ABC; precio según escenario de capacidad (piso, costo completo, margen sacrificado). Sale preliminar si extrapola.</title>
+    <rect x="954" y="542" width="170" height="60" rx="12" fill="#fff3dc" stroke="#c07a00" stroke-width="1.5"/>
+    <text class="t" x="1039" y="566" text-anchor="middle" style="font-size:14px">Cotizar pedido</text><text class="s" x="1039" y="584" text-anchor="middle">atributos · escenarios</text></g>
+  <path class="flecha gruesa" d="M1124,572 H1158" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>Planeamiento (MN 02): lee por el contrato la ficha, las recetas, la capacidad y el costo proyectado; el pedido aceptado llega como compromiso. No recalcula costos.</title>
+    <rect x="1162" y="470" width="114" height="132" rx="12" fill="#fff" stroke="#7a5bd1" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text class="t" x="1219" y="520" text-anchor="middle">Planea-</text><text class="t" x="1219" y="538" text-anchor="middle">miento (B)</text><text class="s" x="1219" y="560" text-anchor="middle">por contrato</text></g>
+  <!-- ============ ANALÍTICA (retroalimentación) ============ -->
+  <g class="p">
+    <title>Analítica: qué pasó, por qué, qué pasará (6 meses), qué pasaría si…, y qué hacer. Mide si las propuestas aprobadas funcionaron y aprende.</title>
+    <path d="M1100,148 C1100,80 980,70 900,70 L 470,70 C 430,70 422,96 422,154" fill="none" stroke="var(--ana)" stroke-width="4" marker-end="url(#pfr)"/>
+    <rect x="490" y="54" width="440" height="32" rx="16" fill="#fff" stroke="var(--ana)" stroke-width="2"/>
+    <text x="710" y="75" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ana)">Analítica: diagnostica · proyecta · simula · propone · aprende</text>
+  </g>
+
+  <!-- ============ CONFIANZA ============ -->
+  <rect x="14" y="620" width="1274" height="300" rx="16" fill="#f1ecfb"/>
+  <text class="zona" x="34" y="648" style="fill:var(--conf)">5 · CONFIANZA — cada número se puede probar</text>
+
+  <g class="p" filter="url(#sombra)"><title>Pruebas automáticas en cada cálculo: el costo se conserva, el kardex cuadra, los inductores suman 100 %.</title>
+    <rect x="34" y="668" width="180" height="110" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <circle cx="124" cy="704" r="20" fill="var(--conf)"/><path d="M113,704 l8,8 l14,-15" stroke="#fff" stroke-width="3.5" fill="none"/>
+    <text class="t" x="124" y="745" text-anchor="middle">Controles</text><text class="s" x="124" y="763" text-anchor="middle">en cada cálculo</text></g>
+  <g class="p" filter="url(#sombra)"><title>Ruta del costo: de cada sol del producto se ve de qué recurso, centro y actividad vino.</title>
+    <rect x="234" y="668" width="180" height="110" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <circle cx="282" cy="704" r="7" fill="var(--ec-borde)"/><circle cx="324" cy="704" r="7" fill="var(--ca-borde)"/><circle cx="366" cy="704" r="7" fill="var(--oc-borde)"/>
+    <path d="M289,704 H316 M331,704 H358" stroke="#888" stroke-width="2.5"/>
+    <text class="t" x="324" y="745" text-anchor="middle">Ruta del costo</text><text class="s" x="324" y="763" text-anchor="middle">de dónde sale cada sol</text></g>
+
+  <path class="flecha" d="M414,723 H440" marker-end="url(#pf)"/>
+  <!-- Cierre: emitir → revisar → aprobar -->
+  <g class="p"><title>Cierre del mes con separación de funciones: quien calcula no aprueba.</title>
+    <rect x="444" y="668" width="560" height="110" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text x="724" y="690" text-anchor="middle" style="font-size:13px;font-weight:800;fill:var(--conf);letter-spacing:1px">CIERRE DEL MES</text>
+    <rect x="464" y="704" width="140" height="56" rx="28" fill="#e7defa"/><text class="t" x="534" y="728" text-anchor="middle">Emitir</text><text class="s" x="534" y="746" text-anchor="middle">Costos</text>
+    <path d="M604,732 H640" stroke="var(--conf)" stroke-width="3" marker-end="url(#pfc)"/>
+    <rect x="644" y="704" width="140" height="56" rx="28" fill="#e7defa"/><text class="t" x="714" y="728" text-anchor="middle">Revisar</text><text class="s" x="714" y="746" text-anchor="middle">Contabilidad</text>
+    <path d="M784,732 H820" stroke="var(--conf)" stroke-width="3" marker-end="url(#pfc)"/>
+    <rect x="824" y="704" width="160" height="56" rx="28" fill="var(--conf)"/><text x="904" y="728" text-anchor="middle" style="fill:#fff;font-size:15px;font-weight:700">Aprobar</text><text x="904" y="746" text-anchor="middle" style="fill:#e5dcfa;font-size:12px">Gerencia</text>
+    <path d="M714,760 C714,790 560,790 540,764" stroke="#c4b3ea" stroke-width="2" fill="none" stroke-dasharray="4 3" marker-end="url(#pfc)"/>
+    <text x="628" y="796" text-anchor="middle" style="font-size:11px;fill:var(--suave)">observado → nueva versión</text>
+  </g>
+  <path class="flecha" d="M1004,723 H1030" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>Sello (huella SHA-256): si alguien cambia un dato o un número después, se nota.</title>
+    <rect x="1034" y="668" width="110" height="110" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <rect x="1075" y="698" width="28" height="22" rx="4" fill="var(--conf)"/><path d="M1080,698 v-7 a9,9 0 0 1 18,0 v7" stroke="var(--conf)" stroke-width="3.5" fill="none"/>
+    <text class="t" x="1089" y="745" text-anchor="middle">Sello</text><text class="s" x="1089" y="763" text-anchor="middle">nada se altera</text></g>
+  <path class="flecha" d="M1144,723 H1166" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>Reportes en Excel, Word y HTML; desde Decidir se puede exportar un modelo de mezcla a Solver usando datos REAL. Todo funciona sin internet (programa EXE o página HTML).</title>
+    <rect x="1170" y="668" width="106" height="110" rx="12" fill="#fff" stroke="var(--sal)" stroke-width="1.5"/>
+    <rect x="1197" y="690" width="22" height="28" rx="3" fill="#1f7a4d"/><rect x="1213" y="696" width="22" height="28" rx="3" fill="#2b5fb3"/>
+    <text class="t" x="1223" y="745" text-anchor="middle">Reportes</text><text class="s" x="1223" y="763" text-anchor="middle">sin internet</text></g>
+
+
+  <!-- segunda fila de confianza (29-nov) -->
+  <g class="p" filter="url(#sombra)"><title>Ficha de fundamento (R1): por actividad, tasa y su base (capacidad práctica o uso), ocio, relevancia y prueba de proporcionalidad del criterio por regresión mes a mes (Oria SEM 03). Reproduce el caso MINCUAD de Oria (R² 0.9655 / 0.3019).</title>
+    <rect x="34" y="812" width="290" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="179" y="846" text-anchor="middle">Ficha de fundamento</text><text class="s" x="179" y="866" text-anchor="middle">por qué confiar en cada tasa · MINCUAD</text></g>
+  <g class="p" filter="url(#sombra)"><title>ABC frente a tradicional (R4): mismo motor con otras reglas; muestra la subvención cruzada. Reproduce el caso P10 de Oria (TV19 135.51 frente a 89.72).</title>
+    <rect x="344" y="812" width="290" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="489" y="846" text-anchor="middle">ABC frente a tradicional</text><text class="s" x="489" y="866" text-anchor="middle">subvención cruzada · caso P10</text></g>
+  <g class="p" filter="url(#sombra)"><title>Oráculo SERVITEC: cálculo independiente en Excel con fórmulas visibles, etapa por etapa (P1–P7, recíproco); diferencia 0.00 con el motor.</title>
+    <rect x="654" y="812" width="290" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="799" y="846" text-anchor="middle">Oráculo independiente</text><text class="s" x="799" y="866" text-anchor="middle">SERVITEC julio · diferencia 0.00</text></g>
+  <g class="p" filter="url(#sombra)"><title>Precisión medida: error fuera de muestra (MAE, WAPE, sesgo) contra pronósticos ingenuos; se usa el método que mide mejor y se dice cuándo el sistema no gana.</title>
+    <rect x="964" y="812" width="312" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="1120" y="846" text-anchor="middle">Precisión medida</text><text class="s" x="1120" y="866" text-anchor="middle">contra lo ingenuo · sin maquillaje</text></g>
+  <!-- vínculo producto → confianza -->
+  <path d="M849,448 C849,560 700,600 640,664" stroke="var(--conf)" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#pfc)"/>
+</svg></div><div class="ley">
+  <span><i style="background:var(--ec)"></i>costo indirecto</span>
+  <span><i style="background:var(--ca)"></i>centros y costo directo</span>
+  <span><i style="background:var(--ac)"></i>actividades</span>
+  <span><i style="background:var(--oc)"></i>producto</span>
+  <span>colores del Modelo 3 de W. Oria</span>
+</div></section>
+<section class="lente" id="l-costo"><div class="miga"><button class="vuelve" data-ir="pan">← Panorama</button> Mapa del sistema › Formar el costo</div><div class="preg">¿Cómo pasa cada sol del recurso a la orden? (Modelo 3 de Oria, P1–P7)</div><div class="nota">Lo que en el panorama es «recurso → centro → actividad → producto» aquí se ve etapa por etapa, con la <b>matriz de configuración</b> (cuánto le toca a cada destino) y la <b>matriz de cálculo</b> (cuánto le llega), como enseña Oria. El recíproco (P4B/P4E) se resuelve como sistema lineal.</div><div class="ja"><h2>EL REPARTO (ORIA)</h2>
+<svg viewBox="0 0 1200 250" aria-label="Etapas del reparto"><g id="rep"></g></svg>
+</div></section>
+<section class="lente" id="l-pant"><div class="miga"><button class="vuelve" data-ir="pan">← Panorama</button> Mapa del sistema › Pantallas de A</div><div class="preg">¿Qué pantalla usa qué dato, qué decisión permite y qué falla?</div><div class="nota">Cada pantalla de A: qué datos usa (y de dónde vienen), qué entrega y qué decisión permite. Los cinco semáforos son: datos · Oria · práctico · rápido · formato. Toca una pantalla para ver su detalle.</div><div class="ja">
+
+<svg viewBox="0 0 1200 150" aria-label="Recorrido">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8d95a3"/></marker></defs>
+<g id="pipe"></g></svg>
+<div class="ley"><b>Toca un módulo ↓</b><span><i style="background:var(--ok)"></i>bien</span><span><i style="background:var(--warn)"></i>mejorable</span><span><i style="background:var(--bad)"></i>falla</span><span><i style="background:var(--na)"></i>no aplica</span><span>· 5 puntos = datos propios · Oria · práctico · decide rápido · formato</span></div>
+<svg id="mapa" viewBox="0 0 1200 470" aria-label="Destinos y módulos"></svg>
+<svg id="det" viewBox="0 0 1200 350" aria-label="Detalle del módulo"></svg>
+<div class="ley"><b>Origen del dato:</b><span><i style="background:var(--libro)"></i>libro</span><span><i style="background:var(--calc)"></i>calculado</span><span><i style="background:var(--decision)"></i>lo decides tú</span><span><i style="background:var(--repite)"></i>lo pide pero ya lo tiene</span><span><i style="background:var(--supuesto)"></i>supuesto</span><span><i style="background:var(--tecnico)"></i>técnico</span></div>
+</div></section>
+<section class="lente" id="l-cot"><div class="miga"><button class="vuelve" data-ir="pan">← Panorama</button> Mapa del sistema › Cotizar</div><div class="preg">¿Cómo cotizo un pedido, incluso de un producto nuevo?</div><div class="ja"><h2>COTIZAR: ESCENARIOS DE CAPACIDAD (C44, PLANTEADO)</h2>
+<div style="background:#fff;border-radius:12px;max-width:760px"><svg viewBox="0 0 680 440" role="img"><title>Escenarios de cotización y estado del sistema</title><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="box" x="240" y="30" width="200" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="52" text-anchor="middle" dominant-baseline="central">Pedido del cliente</text>
+<line x1="340" y1="74" x2="340" y2="98" class="arr" marker-end="url(#arrow)"/>
+<rect class="box" x="210" y="100" width="260" height="44" rx="8" stroke-width="0.5"/><text class="th" x="340" y="122" text-anchor="middle" dominant-baseline="central">¿La actividad tiene ocio?</text>
+<path d="M300 144 L300 162 L189 162 L189 182" fill="none" stroke="#5F5E5A" stroke-width="0.5"/><path d="M380 144 L380 162 L487 162 L487 182" fill="none" stroke="#5F5E5A" stroke-width="0.5"/>
+<line x1="114" y1="182" x2="264" y2="182" stroke="#5F5E5A" stroke-width="0.5"/><line x1="409" y1="182" x2="564" y2="182" stroke="#5F5E5A" stroke-width="0.5"/>
+<line x1="114" y1="182" x2="114" y2="226" class="arr" marker-end="url(#arrow)"/><line x1="264" y1="182" x2="264" y2="226" class="arr" marker-end="url(#arrow)"/><line x1="409" y1="182" x2="409" y2="226" class="arr" marker-end="url(#arrow)"/><line x1="564" y1="182" x2="564" y2="226" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="189" y="204" text-anchor="middle">Sí: hay ocio</text><text class="ts" x="487" y="204" text-anchor="middle">No: planta llena</text>
+<g class="c-teal"><rect x="47" y="228" width="135" height="76" rx="8" stroke-width="0.5"/><text class="th" x="114" y="248" text-anchor="middle" dominant-baseline="central">Pedido único</text><text class="ts" x="114" y="268" text-anchor="middle" dominant-baseline="central">Piso: variable</text><text class="ts" x="114" y="288" text-anchor="middle" dominant-baseline="central">Existe en Decidir</text></g>
+<g class="c-teal"><rect x="197" y="228" width="135" height="76" rx="8" stroke-width="0.5"/><text class="th" x="264" y="248" text-anchor="middle" dominant-baseline="central">Recurrente</text><text class="ts" x="264" y="268" text-anchor="middle" dominant-baseline="central">Costo ABC total</text><text class="ts" x="264" y="288" text-anchor="middle" dominant-baseline="central">Es el Cotizador</text></g>
+<g class="c-teal"><rect x="342" y="228" width="135" height="76" rx="8" stroke-width="0.5"/><text class="th" x="409" y="248" text-anchor="middle" dominant-baseline="central">Desplazar</text><text class="ts" x="409" y="268" text-anchor="middle" dominant-baseline="central">+ margen perdido</text><text class="ts" x="409" y="288" text-anchor="middle" dominant-baseline="central">Existe en Decidir</text></g>
+<g class="c-red"><rect x="497" y="228" width="135" height="76" rx="8" stroke-width="0.5"/><text class="th" x="564" y="248" text-anchor="middle" dominant-baseline="central">Horas extra</text><text class="ts" x="564" y="268" text-anchor="middle" dominant-baseline="central">+ recargo legal</text><text class="ts" x="564" y="288" text-anchor="middle" dominant-baseline="central">Falta (R35)</text></g>
+<rect class="box" x="47" y="330" width="585" height="44" rx="8" stroke-width="0.5"/><text class="t" x="340" y="352" text-anchor="middle" dominant-baseline="central">Hoy Cotizador y Decidir no se hablan: el cotizador no elige escenario</text>
+<rect class="c-teal" x="47" y="398" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="68" y="409">Ya existe</text><rect class="c-red" x="150" y="398" width="14" height="14" rx="3" stroke-width="0.5"/><text class="ts" x="171" y="409">Falta</text></svg>
+</div>
+</div><div class="nota"><b>Producto sin historia (atributos):</b> el cliente da kW, polos y fases → horas por actividad = regla de ingeniería mezclada con la historia, peso n/(n+k) → costo = horas × tasa ABC. Ejemplo SERVITEC: motor de 15 kW, 4 polos, trifásico = <b>S/ 2,192.97</b> (ingeniería 38 % · historia 62 %, n = 8), PRELIMINAR porque extrapola. Pantalla pendiente (OT-C43).</div></section>
+<section class="lente" id="l-conf"><div class="miga"><button class="vuelve" data-ir="pan">← Panorama</button> Mapa del sistema › Confianza</div><div class="preg">¿Por qué creerle a cada número?</div><div class="ja"><div style="max-width:700px"><svg viewBox="0 0 680 430" role="img"><title>Escalera de evidencia del costo ABC</title><defs><marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<g class="c-gray"><rect x="60" y="210" width="180" height="80" rx="6" stroke-width="0.5"/><text class="th" x="150" y="232" text-anchor="middle" dominant-baseline="central">Mes 1</text><text class="ts" x="150" y="252" text-anchor="middle" dominant-baseline="central">Causa por juicio</text><text class="ts" x="150" y="270" text-anchor="middle" dominant-baseline="central">Costo cuadra (oráculo)</text></g>
+<g class="c-purple"><rect x="250" y="150" width="180" height="140" rx="6" stroke-width="0.5"/><text class="th" x="340" y="172" text-anchor="middle" dominant-baseline="central">6+ meses</text><text class="ts" x="340" y="192" text-anchor="middle" dominant-baseline="central">R² del inductor</text><text class="ts" x="340" y="210" text-anchor="middle" dominant-baseline="central">Pendiente con intervalo</text><text class="ts" x="340" y="228" text-anchor="middle" dominant-baseline="central">Error fuera de muestra</text></g>
+<g class="c-teal"><rect x="440" y="90" width="180" height="200" rx="6" stroke-width="0.5"/><text class="th" x="530" y="112" text-anchor="middle" dominant-baseline="central">12+ meses</text><text class="ts" x="530" y="132" text-anchor="middle" dominant-baseline="central">Compara inductores</text><text class="ts" x="530" y="150" text-anchor="middle" dominant-baseline="central">Elige el de menor error</text><text class="ts" x="530" y="168" text-anchor="middle" dominant-baseline="central">Curva: error baja</text></g>
+<line x1="60" y1="290" x2="620" y2="290" stroke="#5F5E5A" stroke-width="0.5"/><line x1="60" y1="312" x2="618" y2="312" class="arr" marker-end="url(#arrow2)"/>
+<text class="ts" x="340" y="330" text-anchor="middle">Más meses de historia = afirmación más fuerte</text>
+<g class="c-purple"><rect x="60" y="350" width="560" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="370" text-anchor="middle" dominant-baseline="central">Prueba central: ABC contra tasa única tradicional</text><text class="ts" x="340" y="390" text-anchor="middle" dominant-baseline="central">Mismas órdenes, mismo mes: ¿cuál se acerca más al costo real?</text></g></svg></div></div><div class="nota"><b>Ficha de fundamento (R1):</b> tasa, base, ocio, relevancia y proporcionalidad por regresión (Oria SEM 03); reproduce MINCUAD (R² 0.9655 / 0.3019). <b>ABC frente a tradicional (R4):</b> caso P10 de Oria, TV19 135.51 frente a 89.72 (sobrecosteado), TV20 54.21 frente a 83.64 (subcosteado). <b>Oráculo SERVITEC:</b> diferencia 0.00. <b>Precisión:</b> se mide contra lo ingenuo y se dice cuándo no se gana.</div></section>
+<section class="lente" id="l-plan"><div class="miga"><button class="vuelve" data-ir="pan">← Panorama</button> Mapa del sistema › Planeamiento (B)</div><div class="preg">¿Cómo se programa lo comprometido y salen los presupuestos?</div><div class="w">
+
+<div class="mis">🎯 Entregar la <b>programación de los recursos comprometidos</b> para cumplir los objetivos · ⚡ hechos en tiempo real · 🔭 día cerca, mes lejos · 🧱 todo es dato en entidades del MCD de PRES: no se crean entidades por conveniencia · Marbell y Superiora son pruebas, no diseño</div>
+<h2>① CÓMO FLUYEN LOS DATOS</h2><svg viewBox="0 0 1552 272" role="img" aria-label="Flujo de datos de B"><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#8d95a3"/></marker></defs><text x="20" y="26" class="s">PASO 1</text><text x="236" y="26" class="s">PASO 2</text><text x="452" y="26" class="s">PASO 3</text><text x="668" y="26" class="s">PASO 4</text><text x="884" y="26" class="s">PASO 5</text><text x="1100" y="26" class="s">PASO 6</text><text x="1316" y="26" class="s">PASO 7</text><path d="M412 78.0 C432.0 78.0 432.0 116.0 452 116.0" class="fl"  marker-end="url(#a)"/><path d="M756.0 106.0 C756.0 252 540.0 252 540.0 144.0" class="fl" stroke-dasharray="6 5" stroke="#e0567a" marker-end="url(#a)"/><path d="M628 116.0 C648.0 116.0 648.0 78.0 668 78.0" class="fl"  marker-end="url(#a)"/><path d="M972.0 144.0 C972.0 252 756.0 252 756.0 106.0" class="fl" stroke-dasharray="6 5" stroke="#e0567a" marker-end="url(#a)"/><path d="M412 154.0 C540.0 154.0 540.0 78.0 668 78.0" class="fl"  marker-end="url(#a)"/><path d="M844 78.0 C864.0 78.0 864.0 116.0 884 116.0" class="fl"  marker-end="url(#a)"/><path d="M412 78.0 C648.0 78.0 648.0 116.0 884 116.0" class="fl"  marker-end="url(#a)"/><path d="M628 116.0 C648.0 116.0 648.0 154.0 668 154.0" class="fl"  marker-end="url(#a)"/><path d="M412 78.0 C540.0 78.0 540.0 154.0 668 154.0" class="fl"  marker-end="url(#a)"/><path d="M844 78.0 C972.0 78.0 972.0 116.0 1100 116.0" class="fl"  marker-end="url(#a)"/><path d="M1060 116.0 C1080.0 116.0 1080.0 116.0 1100 116.0" class="fl"  marker-end="url(#a)"/><path d="M412 154.0 C756.0 154.0 756.0 116.0 1100 116.0" class="fl"  marker-end="url(#a)"/><path d="M844 78.0 C1080.0 78.0 1080.0 116.0 1316 116.0" class="fl"  marker-end="url(#a)"/><path d="M628 116.0 C972.0 116.0 972.0 116.0 1316 116.0" class="fl"  marker-end="url(#a)"/><path d="M844 154.0 C1080.0 154.0 1080.0 116.0 1316 116.0" class="fl"  marker-end="url(#a)"/><path d="M1276 116.0 C1296.0 116.0 1296.0 116.0 1316 116.0" class="fl"  marker-end="url(#a)"/><g><rect x="20" y="50.0" width="176" height="56" rx="9" fill="#dceafb" stroke="#7d8796" stroke-width="1.6"/><text x="28" y="69.0" class="t">B0 · Definir catálogos y</text><text x="28" y="85.0" class="t">políticas</text><text x="28" y="98.0" class="s">pantalla: Definir</text></g><g><rect x="236" y="50.0" width="176" height="56" rx="9" fill="#dceafb" stroke="#7d8796" stroke-width="1.6"/><text x="244" y="69.0" class="t">B1 · Receptor de hechos</text><text x="244" y="85.0" class="t"></text><text x="244" y="98.0" class="s">pantalla: Registrar</text></g><g><rect x="20" y="126.0" width="176" height="56" rx="9" fill="#fff" stroke="#7d8796" stroke-width="1.6"/><text x="28" y="145.0" class="t">B2 · Lectura de costos (A)</text><text x="28" y="161.0" class="t"></text><text x="28" y="174.0" class="s">pantalla: (interno)</text></g><g><rect x="452" y="88.0" width="176" height="56" rx="9" fill="#ffe9b8" stroke="#7d8796" stroke-width="1.6"/><text x="460" y="107.0" class="t">B3 · Estado del plan</text><text x="460" y="123.0" class="t">(cuentas)</text><text x="460" y="136.0" class="s">pantalla: Plan</text></g><g><rect x="668" y="50.0" width="176" height="56" rx="9" fill="#ffe9b8" stroke="#7d8796" stroke-width="1.6"/><text x="676" y="69.0" class="t">B4 · Calculadora (OPTIMIZA)</text><text x="676" y="85.0" class="t"></text><text x="676" y="98.0" class="s">pantalla: Plan</text></g><g><rect x="884" y="88.0" width="176" height="56" rx="9" fill="#ffe9b8" stroke="#7d8796" stroke-width="1.6"/><text x="892" y="107.0" class="t">B5 · Caja y financiamiento</text><text x="892" y="123.0" class="t"></text><text x="892" y="136.0" class="s">pantalla: Caja</text></g><g><rect x="236" y="126.0" width="176" height="56" rx="9" fill="#ffe9b8" stroke="#7d8796" stroke-width="1.6"/><text x="244" y="145.0" class="t">B6 · Inversiones</text><text x="244" y="161.0" class="t"></text><text x="244" y="174.0" class="s">pantalla: Inversión</text></g><g><rect x="668" y="126.0" width="176" height="56" rx="9" fill="#ffe9b8" stroke="#7d8796" stroke-width="1.6"/><text x="676" y="145.0" class="t">B7 · Desviación y</text><text x="676" y="161.0" class="t">reproyección</text><text x="676" y="174.0" class="s">pantalla: Plan</text></g><g><rect x="1100" y="88.0" width="176" height="56" rx="9" fill="#ffe9b8" stroke="#7d8796" stroke-width="1.6"/><text x="1108" y="107.0" class="t">B8 · Estados y síntesis</text><text x="1108" y="123.0" class="t"></text><text x="1108" y="136.0" class="s">pantalla: Reportes</text></g><g><rect x="1316" y="88.0" width="176" height="56" rx="9" fill="#efe9fb" stroke="#7d8796" stroke-width="1.6"/><text x="1324" y="107.0" class="t">B9 · Aprobar y aprender</text><text x="1324" y="123.0" class="t"></text><text x="1324" y="136.0" class="s">pantalla: Decidir</text></g></svg>
+<h2>② LO QUE PASA → LO QUE SE PLANEA</h2><svg viewBox="0 0 1200 350"><g id="ev"></g></svg>
+<h2>③ LA CALCULADORA</h2><svg viewBox="0 0 1200 400"><g id="calc"></g></svg>
+<h2>④ PARÁMETROS: VALOR DE ARRANQUE → ENTIDAD DONDE VIVE (se cambian sin programar)</h2><svg viewBox="0 0 1200 230"><g id="par"></g></svg>
+<h2>⑤ VALIDACIÓN</h2><svg viewBox="0 0 1200 200"><g id="val"></g></svg>
+</div></section>
+<section class="lente" id="l-front"><div class="miga"><button class="vuelve" data-ir="pan">← Panorama</button> Mapa del sistema › Frontera A ↔ B</div><div class="preg">¿Qué pasa de costos a planeamiento y qué no?</div><div class="ja"><div style="max-width:700px"><svg viewBox="0 0 680 440" role="img"><title>Cotizar frente a presupuestar</title><defs><marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect class="box" x="180" y="30" width="320" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="50" text-anchor="middle" dominant-baseline="central">Fuente común: costo real (A)</text><text class="ts" x="340" y="70" text-anchor="middle" dominant-baseline="central">Tasas, recetas, capacidad, precios</text>
+<path d="M260 86 L260 104 L185 104 L185 128" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow3)"/><path d="M420 86 L420 104 L495 104 L495 128" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow3)"/>
+<g class="c-purple"><rect x="50" y="130" width="270" height="180" rx="10" stroke-width="0.5"/><text class="th" x="185" y="152" text-anchor="middle" dominant-baseline="central">Cotizar (un pedido)</text><text class="ts" x="70" y="182" dominant-baseline="central">Usa tasas: costo ÷ capacidad</text><text class="ts" x="70" y="206" dominant-baseline="central">Ocio: no se cobra</text><text class="ts" x="70" y="230" dominant-baseline="central">Horizonte: días o semanas</text><text class="ts" x="70" y="254" dominant-baseline="central">Sin caja (solo condición de pago)</text><text class="ts" x="70" y="282" dominant-baseline="central">Pregunta: ¿a cuánto lo vendo?</text></g>
+<g class="c-teal"><rect x="360" y="130" width="270" height="180" rx="10" stroke-width="0.5"/><text class="th" x="495" y="152" text-anchor="middle" dominant-baseline="central">Presupuestar (todo el plan)</text><text class="ts" x="380" y="182" dominant-baseline="central">Usa montos totales del mes</text><text class="ts" x="380" y="206" dominant-baseline="central">Ocio: sí aparece, es costo</text><text class="ts" x="380" y="230" dominant-baseline="central">Horizonte: meses</text><text class="ts" x="380" y="254" dominant-baseline="central">Devengo y caja por ticket</text><text class="ts" x="380" y="282" dominant-baseline="central">Pregunta: ¿cumplo y me alcanza?</text></g>
+<path d="M185 310 L185 382 L218 382" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow3)"/>
+<rect class="box" x="220" y="356" width="240" height="52" rx="8" stroke-width="0.5"/><text class="th" x="340" y="374" text-anchor="middle" dominant-baseline="central">Pedido aceptado</text><text class="ts" x="340" y="393" text-anchor="middle" dominant-baseline="central">= ticket comprometido en B</text>
+<path d="M460 382 L495 382 L495 314" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow3)"/></svg></div></div><h3>Lo que B lee de A</h3><table><tr><th>Lo que B necesita de A</th><th>Estado</th></tr>
+<tr><td>Tasa por actividad, su base y el ocio (ficha de fundamento)</td><td><span class="tag t-ok">hecho · R1</span></td></tr>
+<tr><td>Horas por actividad de un producto nuevo (por atributos)</td><td><span class="tag t-ok">hecho · ATR</span></td></tr>
+<tr><td>Costo tradicional o ABC según la configuración del caso</td><td><span class="tag t-ok">hecho · R4</span></td></tr>
+<tr><td>Capacidad práctica de todas las actividades</td><td><span class="tag t-par">parcial · C39</span></td></tr>
+<tr><td>Stock inicial valorizado · OT abiertas · tasas proyectadas · fijo/variable</td><td><span class="tag t-no">C39</span></td></tr>
+<tr><td>Versión del resultado leído (sello)</td><td><span class="tag t-no">C39</span></td></tr>
+<tr><td>La fecha de entrega vive en el ticket de B, no en A</td><td><span class="tag t-ok">decidido</span></td></tr>
+</table></section>
+<section class="lente" id="l-pend"><div class="miga"><button class="vuelve" data-ir="pan">← Panorama</button> Mapa del sistema › Estado y pendientes</div><div class="preg">¿Qué corre, qué falta y qué está contaminado por los ejercicios?</div><div class="ja"><h2>CÓDIGO: LO QUE CORRE Y LO QUE NO</h2>
+<svg viewBox="0 0 1200 150" aria-label="Código activo e inactivo"><g id="cod"></g></svg>
+</div><h3>Contaminación por los ejercicios (Marbell, Superiora)</h3><table><tr><th>Lo que traía el ejercicio</th><th>Riesgo si se copia</th><th>Cómo queda en B</th></tr>
+<tr><td>Marbell decide todo por mes y con políticas fijas (inventario final = 50 % de las ventas del mes siguiente)</td><td>B sería un presupuesto maestro anual y no la programación de lo comprometido</td><td>Período configurable: <b>días o semanas cerca, meses lejos</b>. Las políticas fijas solo sirven en el modo réplica (prueba); en operación son restricciones</td></tr>
+<tr><td>Objetivo «utilidad del año» (Marbell, Superiora)</td><td>Sacrificar entregas comprometidas por ganar más</td><td>Prioridades: 1° compromisos y caja mínima, 2° atraso y multa, 3° utilidad</td></tr>
+<tr><td>Préstamos en múltiplos de 1,000, tasa nominal mensual, dividendo de 20 % en mayo</td><td>Volver regla un dato del caso</td><td>Parámetros de un <b>perfil de préstamo</b> y de la política de dividendos</td></tr>
+<tr><td>Sin IGV, costo de material constante, 2 productos</td><td>Un plan que no sirve a una PYME peruana</td><td>IGV como parámetro (18 % por defecto, 0 en las pruebas); costo promedio que varía; productos y actividades desde A</td></tr>
+<tr><td>CIF con tasa única por hora-hombre (Marbell)</td><td>Dos motores de costeo</td><td>Un solo motor: A configurado en tradicional solo para la prueba; en operación, ABC</td></tr>
+<tr><td>Anomalías del PDF (CIF sobreaplicado, incobrable como activo)</td><td>Repetir errores</td><td>Solo en la conciliación de la prueba; B registra lo correcto</td></tr>
+<tr><td>Casos determinísticos y sin reprogramación</td><td>Un plan que se rompe con el primer imprevisto</td><td>El ciclo hecho → desviación → versión nueva, la zona congelada y la simulación son el centro, no un extra</td></tr>
+</table></section>
+<script>
+const L=[...document.querySelectorAll('.lente')],B=[...document.querySelectorAll('[data-ir]')];
+function ir(i){L.forEach(x=>x.classList.toggle('on',x.id==='l-'+i));document.querySelectorAll('.top button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ir===i));
+ history.replaceState(null,'','#'+i);window.scrollTo({top:0});}
+B.forEach(b=>b.addEventListener('click',()=>ir(b.dataset.ir)));
+const E={'Lo': 'costo', 'Centro': 'costo', 'Actividad': 'costo', 'Costo': 'costo', 'Producto': 'costo', 'Material': 'costo', 'El': 'pant', 'REAL:': 'pant', 'CONTABLE:': 'pant', 'ESTIMADO:': 'pant', 'Inventarios': 'pant', 'Gerencia:': 'pant', 'Contabilidad:': 'pant', 'Analítica:': 'pant', 'ERP': 'pant', 'Libro': 'pant', 'Validación': 'pant', 'Operación': 'pant', 'Adaptador': 'pant', 'Cotizar': 'cot', 'Planeamiento': 'plan', 'Pruebas': 'conf', 'Ruta': 'conf', 'Cierre': 'conf', 'Sello': 'conf', 'Reportes': 'pant', 'Ficha': 'conf', 'ABC': 'conf', 'Oráculo': 'conf', 'Precisión': 'conf'};
+document.querySelectorAll('#l-pan g.p').forEach(g=>{const t=(g.querySelector('title')||{}).textContent||'';const w=t.split(/\s+/)[0];const d=E[w];
+ if(d){g.addEventListener('click',()=>ir(d));const tt=g.querySelector('title');if(tt)tt.textContent=t+'  → clic: ver detalle';}});
+ir((location.hash||'#pan').slice(1)||'pan');
+(function(){
+const D=[{"d": "Pedido", "c": "#3b7dd8", "m": [{"id": "cotizador", "n": "Cotizar pedido", "i": [["Actividades y cantidades", "decision"], ["Tasas del mes", "calc"], ["Último costo del material", "calc"], ["Precio (opcional)", "decision"], ["Capacidad libre", "repite"]], "o": ["Costo del pedido", "Objetivo y brecha", "Orden nueva"], "dec": "A cuánto vender", "s": ["warn", "warn", "ok", "ok", "warn"], "h": ["Un solo escenario (C44)", "Pasos sobrantes (E52)", "Sin evidencia R² (C43)"]}, {"id": "costos", "n": "Órdenes", "i": [["Resultado", "calc"]], "o": ["Costo por orden", "Margen"], "dec": "Qué orden pierde", "s": ["ok", "ok", "warn", "warn", "warn"], "h": ["No muestra el estándar", "Sin ficha de fundamento"]}, {"id": "ruta", "n": "Ruta de la orden", "i": [["Orden", "decision"], ["Trazas", "calc"]], "o": ["Hoja de costos", "Ruta del sol"], "dec": "Qué la encarece", "s": ["ok", "warn", "ok", "na", "bad"], "h": ["Cifra no reproducible"]}]}, {"d": "Operación", "c": "#7a5bd1", "m": [{"id": "operar", "n": "Registrar movimiento", "i": [["Transacción", "decision"], ["Cabecera JSON", "tecnico"], ["Líneas JSON", "tecnico"]], "o": ["Hecho nuevo"], "dec": "—", "s": ["warn", "ok", "bad", "na", "bad"], "h": ["Escribir JSON", "Duplicado", "22 transacciones sin formulario"]}, {"id": "importar", "n": "Importar libro", "i": [["Ruta del archivo", "tecnico"]], "o": ["Espacio nuevo"], "dec": "—", "s": ["ok", "na", "warn", "na", "warn"], "h": ["Duplicado"]}, {"id": "cierre", "n": "Cierre y aprobación", "i": [["Usuario", "decision"]], "o": ["Sello del mes"], "dec": "Aprobar el mes", "s": ["ok", "ok", "ok", "ok", "warn"], "h": []}]}, {"d": "Costos", "c": "#2f9e6a", "m": [{"id": "portada", "n": "Inicio", "i": [], "o": ["Accesos"], "dec": "—", "s": ["na", "na", "warn", "na", "warn"], "h": ["Sobra"]}, {"id": "dashboard", "n": "Planta del costo", "i": [["Resultado", "calc"]], "o": ["Indicadores", "Mapa del costo"], "dec": "¿Va bien el mes?", "s": ["ok", "ok", "warn", "warn", "warn"], "h": ["Gráficos no siguen la selección (E53)"]}, {"id": "periodos", "n": "Periodos", "i": [["Rango", "decision"], ["Síntesis", "repite"]], "o": ["Serie"], "dec": "Tendencia", "s": ["warn", "na", "ok", "warn", "warn"], "h": ["Repite síntesis"]}, {"id": "reportes", "n": "Reportes", "i": [["Resultado", "calc"]], "o": ["Excel", "HTML", "Word"], "dec": "—", "s": ["ok", "na", "ok", "na", "warn"], "h": []}, {"id": "inventarios", "n": "Inventarios y pérdidas", "i": [["Resultado", "calc"]], "o": ["Inventario", "Pérdida", "Ocio"], "dec": "Cuánto es ineficiencia", "s": ["ok", "ok", "ok", "warn", "warn"], "h": []}, {"id": "normal", "n": "Costeo normal", "i": [["Tarifas", "libro"], ["Real", "calc"]], "o": ["Sobre/subaplicación", "Variaciones"], "dec": "¿Tasa correcta?", "s": ["ok", "ok", "ok", "warn", "warn"], "h": ["Moneda y devoluciones sin pedido"]}]}, {"d": "Futuro", "c": "#e39b12", "m": [{"id": "proyeccion", "n": "Futuro", "i": [["Mes", "decision"], ["Historia", "libro"]], "o": ["Costo proyectado", "Precisión"], "dec": "Anticipar", "s": ["ok", "ok", "ok", "warn", "ok"], "h": []}, {"id": "laboratorio", "n": "Laboratorio", "i": [["Hechos de prueba", "decision"]], "o": ["Diferencias"], "dec": "Probar antes", "s": ["ok", "na", "warn", "warn", "warn"], "h": ["Preliminar"]}, {"id": "familias", "n": "Familias", "i": [["Familia", "decision"]], "o": ["Receta"], "dec": "Cotizar parecido", "s": ["ok", "warn", "warn", "warn", "warn"], "h": ["Dos mecanismos"]}, {"id": "comparar", "n": "Comparar síntesis", "i": [["Resultado", "calc"]], "o": ["Real vs contable"], "dec": "Explicar diferencia", "s": ["ok", "ok", "ok", "warn", "warn"], "h": []}, {"id": "decidir", "n": "Decidir", "i": [["Caso, precio", "decision"], ["¿Capacidad ociosa?", "repite"], ["Demanda", "decision"], ["Margen", "calc"]], "o": ["Mejor opción", "Mezcla óptima"], "dec": "Elegir opción", "s": ["warn", "ok", "warn", "ok", "warn"], "h": ["Pide lo que ya sabe (E35)", "No habla con el Cotizador"]}, {"id": "propuestas", "n": "Propuestas", "i": [["Variaciones", "calc"]], "o": ["Propuesta"], "dec": "Aprobar mejora", "s": ["ok", "ok", "ok", "ok", "warn"], "h": []}]}, {"d": "Aprendizaje", "c": "#d14f8a", "m": [{"id": "aprendido", "n": "Lo que aprendió", "i": [["Errores medidos", "calc"]], "o": ["Calibraciones"], "dec": "Cuánto confiar", "s": ["ok", "na", "ok", "warn", "warn"], "h": []}, {"id": "analisis", "n": "Relevancia", "i": [["Resultado", "calc"]], "o": ["Lo que pesa"], "dec": "Dónde mirar", "s": ["ok", "ok", "ok", "ok", "warn"], "h": []}]}, {"d": "Configuración", "c": "#8a8f98", "m": [{"id": "modelo", "n": "Modelo de costeo", "i": [["Reglas", "libro"]], "o": ["Etapas"], "dec": "—", "s": ["ok", "ok", "ok", "na", "warn"], "h": []}, {"id": "datos", "n": "Datos del libro", "i": [["Libro", "libro"]], "o": ["Suficiencia"], "dec": "—", "s": ["ok", "ok", "ok", "na", "warn"], "h": []}, {"id": "cargar", "n": "Cargar empresa", "i": [["Archivo", "decision"]], "o": ["Empresa"], "dec": "—", "s": ["ok", "ok", "ok", "na", "ok"], "h": []}, {"id": "espacios", "n": "Espacios", "i": [["Igual a registrar", "tecnico"]], "o": ["Hecho"], "dec": "—", "s": ["warn", "na", "bad", "na", "bad"], "h": ["Duplicado"]}, {"id": "consultar", "n": "Consultar tablas", "i": [["Tabla", "decision"]], "o": ["Filas"], "dec": "—", "s": ["ok", "na", "warn", "na", "warn"], "h": []}, {"id": "control", "n": "Calidad y cuadre", "i": [["Trazas", "calc"]], "o": ["OK / diferencia"], "dec": "¿Confiable?", "s": ["ok", "ok", "ok", "ok", "warn"], "h": []}, {"id": "simulacion", "n": "Simulación", "i": [["Resultado", "calc"]], "o": ["Escenarios"], "dec": "—", "s": ["na", "na", "bad", "na", "bad"], "h": ["Sin enlace"]}]}];
+const NS='http://www.w3.org/2000/svg';
+const el=(p,t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
+const S={ok:'#2f9e6a',warn:'#e39b12',bad:'#d6453d',na:'#c3c8cf'};
+const F={libro:'#3b7dd8',calc:'#2f9e6a',decision:'#7a5bd1',repite:'#d6453d',supuesto:'#e39b12',tecnico:'#8a8f98'};
+// recorrido
+const P=[['📗','Libro'],['✔','Revisa'],['⇅','Ordena'],['⚙','Reparte'],['📊','Resultado'],['🖥','Pantallas']];
+const pipe=document.getElementById('pipe');
+P.forEach(([ic,t],i)=>{const x=30+i*195;el(pipe,'circle',{cx:x+40,cy:50,r:36,fill:i==3?'#dff3e9':'#fff',stroke:'#7d8796','stroke-width':2});el(pipe,'text',{x:x+40,y:60,'text-anchor':'middle','font-size':28},ic);el(pipe,'text',{x:x+40,y:108,'text-anchor':'middle','font-size':14,'font-weight':700},t);if(i<5)el(pipe,'path',{d:`M${x+80} 50H${x+150}`,stroke:'#8d95a3','stroke-width':2.5,'marker-end':'url(#a)'});});
+el(pipe,'path',{d:'M1063 118Q620 175 88 118',fill:'none',stroke:'#8d95a3','stroke-width':1.6,'stroke-dasharray':'5 5','marker-end':'url(#a)'});
+// destinos
+const M=document.getElementById('mapa');const cw=196;let sel=null;
+D.forEach((g,ci)=>{const x=6+ci*cw;el(M,'rect',{x,y:4,width:cw-10,height:36,rx:10,fill:g.c});el(M,'text',{x:x+(cw-10)/2,y:28,'text-anchor':'middle',fill:'#fff','font-size':15,'font-weight':700},g.d);
+ g.m.forEach((m,ri)=>{const y=52+ri*60;const n=el(M,'g',{class:'nodo',tabindex:0});n.dataset.id=m.id;
+  el(n,'rect',{class:'b',x,y,width:cw-10,height:52,rx:9,fill:'#fff',stroke:g.c,'stroke-width':1.5});
+  el(n,'text',{x:x+10,y:y+21,'font-size':13,'font-weight':650},m.n);
+  m.s.forEach((s,k)=>el(n,'circle',{cx:x+16+k*16,cy:y+38,r:6,fill:S[s]}));
+  if(m.h.length){el(n,'circle',{cx:x+cw-26,cy:y+30,r:11,fill:'#d6453d'});el(n,'text',{x:x+cw-26,y:y+35,'text-anchor':'middle',fill:'#fff','font-size':13,'font-weight':700},m.h.length);}
+  n.addEventListener('click',()=>abrir(m,g,n));n.addEventListener('keydown',e=>{if(e.key==='Enter')abrir(m,g,n)});
+ });});
+function wrapTxt(p,x,y,t,o){el(p,'text',Object.assign({x,y,'font-size':13},o||{}),t)}
+function abrir(m,g,n){if(sel)sel.classList.remove('sel');sel=n;n.classList.add('sel');const R=document.getElementById('det');R.innerHTML='';
+ el(R,'rect',{x:2,y:2,width:1196,height:346,rx:14,fill:'#fff',stroke:g.c,'stroke-width':2});
+ el(R,'text',{x:20,y:30,'font-size':17,'font-weight':700,fill:g.c},`${g.d} › ${m.n}`);
+ const ins=m.i.length?m.i:[['—','tecnico']];const cy=180,bx=470;
+ ins.forEach(([t,f],k)=>{const y=cy-(ins.length-1)*22+k*44;el(R,'rect',{x:30,y:y-17,width:250,height:34,rx:17,fill:F[f],opacity:.15});el(R,'rect',{x:30,y:y-17,width:10,height:34,rx:5,fill:F[f]});wrapTxt(R,50,y+5,t);el(R,'path',{d:`M282 ${y}C380 ${y} 380 ${cy} ${bx-4} ${cy}`,fill:'none',stroke:F[f],'stroke-width':2.2,opacity:.8});});
+ el(R,'circle',{cx:bx+60,cy,r:58,fill:g.c,opacity:.12,stroke:g.c,'stroke-width':2});el(R,'text',{x:bx+60,y:cy+10,'text-anchor':'middle','font-size':30},'⚙');
+ m.o.forEach((t,k)=>{const y=cy-(m.o.length-1)*24+k*48;el(R,'path',{d:`M${bx+120} ${cy}C${bx+200} ${cy} ${bx+200} ${y} ${bx+250} ${y}`,fill:'none',stroke:'#2f9e6a','stroke-width':2.2});el(R,'rect',{x:bx+252,y:y-17,width:190,height:34,rx:8,fill:'#dff3e9',stroke:'#2f9e6a'});wrapTxt(R,bx+264,y+5,t);});
+ const dx=bx+470;el(R,'path',{d:`M${bx+442} ${cy}H${dx}`,stroke:'#7a5bd1','stroke-width':2.2,'marker-end':'url(#a)'});
+ el(R,'rect',{x:dx+4,y:cy-26,width:220,height:52,rx:26,fill:'#efe9fb',stroke:'#7a5bd1','stroke-width':2});el(R,'text',{x:dx+114,y:cy-4,'text-anchor':'middle','font-size':11,fill:'#5b6474'},'PERMITE');el(R,'text',{x:dx+114,y:cy+14,'text-anchor':'middle','font-size':14,'font-weight':700},m.dec);
+ const C=['Datos','Oria','Práctico','Rápido','Formato'];m.s.forEach((s,k)=>{const x=330+k*110;el(R,'circle',{cx:x,cy:42,r:11,fill:S[s]});el(R,'text',{x:x+16,y:47,'font-size':12,fill:'#5b6474'},C[k]);});
+ m.h.forEach((h,k)=>{const x=20+k*260;el(R,'rect',{x,y:310,width:245,height:28,rx:14,fill:'#fbe3e0'});el(R,'text',{x:x+14,y:329,'font-size':13,fill:'#a32117','font-weight':600},'✘ '+h);});
+}
+abrir(D[0].m[0],D[0],M.querySelector('.nodo'));
+// reparto
+const RP=document.getElementById('rep');
+const E=[['P1-P3','Directos','→ orden'],['P4A','Indirectos','→ centros'],['P4B','Apoyo','→ productivos','⟲'],['P4D','Centros','→ actividades'],['P4E','Escalonado','estrat.→apoyo→oper.','⟲'],['P4C','Inductor','→ orden'],['P5-P7','Adm, ventas, fin.','→ orden']];
+E.forEach(([c,a,b,r],i)=>{const x=10+i*170;el(RP,'rect',{x,y:10,width:150,height:76,rx:12,fill:'#fff',stroke:r?'#7a5bd1':'#2f9e6a','stroke-width':2});el(RP,'text',{x:x+75,y:34,'text-anchor':'middle','font-size':15,'font-weight':800},c);el(RP,'text',{x:x+75,y:54,'text-anchor':'middle','font-size':12.5},a);el(RP,'text',{x:x+75,y:72,'text-anchor':'middle','font-size':12,fill:'#5b6474'},b);if(r)el(RP,'text',{x:x+140,y:28,'text-anchor':'end','font-size':16,fill:'#7a5bd1'},r);if(i<6)el(RP,'path',{d:`M${x+150} 48H${x+168}`,stroke:'#8d95a3','stroke-width':2,'marker-end':'url(#a)'});});
+el(RP,'text',{x:10,y:110,'font-size':12,fill:'#7a5bd1'},'⟲ recíproco entre pares del mismo nivel');
+function mat(x,tit,filas,res){el(RP,'text',{x,y:138,'font-size':13,'font-weight':700},tit);const cols=['','CAL','MANT','TALLER','Σ'];cols.forEach((c,k)=>el(RP,'text',{x:x+40+k*90,y:160,'text-anchor':'middle','font-size':12,fill:'#5b6474'},c));filas.forEach((f,k)=>f.forEach((v,j)=>{el(RP,'rect',{x:x+j*90-5,y:168,width:86,height:30,fill:j==4?'#dff3e9':(j? '#fff':'#eef1f5'),stroke:'#c9ced6'});el(RP,'text',{x:x+40+j*90-5,y:188,'text-anchor':'middle','font-size':13},v);}));el(RP,'text',{x,y:222,'font-size':12,fill:'#5b6474'},res);}
+mat(20,'① Configuración: cuánto le toca',[['Alquiler','10','20','70','100']],'criterio DIST_ALQ');
+mat(620,'② Cálculo: 498 × medida ÷ 100',[['Alquiler','49.8','99.6','348.6','498 ✔']],'lo repartido = lo gastado');
+el(RP,'text',{x:540,y:190,'font-size':26,fill:'#8d95a3'},'⇒');
+el(RP,'text',{x:1180,y:245,'text-anchor':'end','font-size':12,fill:'#2f9e6a','font-weight':600},'✔ la pantalla las muestra en Ruta de la orden (C37-2)');
+// código
+const CD=document.getElementById('cod');const G=[['Corre',51,'#2f9e6a'],['Analítica antigua',21,'#d6453d'],['Cáscaras sin cálculo',4,'#e39b12'],['Métodos sueltos',7,'#e39b12'],['Herramientas de prueba',5,'#c3c8cf'],['Tramos (sin conectar)',1,'#7a5bd1']];
+const tot=G.reduce((a,g)=>a+g[1],0);let x=10;G.forEach(([t,n,c],i)=>{const w=1180*n/tot;el(CD,'rect',{x,y:20,width:w-2,height:46,rx:6,fill:c});if(w>40)el(CD,'text',{x:x+w/2,y:49,'text-anchor':'middle',fill:'#fff','font-size':15,'font-weight':800},n);const ly=i%2?120:94;el(CD,'path',{d:`M${x+w/2} 68V${ly-14}`,stroke:c,'stroke-width':1.5});el(CD,'text',{x:x+w/2,y:ly,'text-anchor':i==0?'middle':'middle','font-size':12.5,'font-weight':600,fill:'#1d2433'},w>40?t:`${t} (${n})`);x+=w;});
+})();
+(function(){
+const D={"EV": [["📦", "Pedido aceptado", "COM"], ["🚚", "Llega material", "COM"], ["🛑", "Planta parada", "COM"], ["💵", "Cobro / pago", "PAR"], ["⚠", "Producto malo", "COM"], ["✎", "Cambia un parámetro", "—"]], "TK": [["🏭", "Compromiso", "COM", ["propuesto", "comprometido", "en ejecución", "ejecutado"]], ["📒", "Partida", "PAR", ["abierta", "comprometida", "ejecutada", "cerrada"]], ["🏦", "Financiamiento", "FIN", ["propuesto", "desembolsado", "pagado"]], ["🏗", "Proyecto", "INV", ["propuesto", "aprobado", "en ejecución", "cerrado"]]], "RS": [["⏱", "Horas ≤ capacidad"], ["📦", "Material: balance"], ["✅", "Compromisos"], ["📅", "Atraso y multa"], ["🔀", "Secuencia"], ["🕘", "Ventanas"], ["💵", "Caja ≥ colchón"], ["🏦", "Línea de crédito"], ["🏗", "Capacidad futura"], ["🧾", "Impuesto anual"], ["🧮", "IGV"]], "PA": [["Horizonte y niveles", "día ≤ 2 sem · semana ≤ 3 m · mes después", "NIVEL-PROGRAMACIÓN + PARÁMETRO-CAJA"], ["Zona congelada", "7 días", "PARÁMETRO-CAJA (Ventana)"], ["Multa por atraso", "la del contrato; si no hay, 0", "COMPROMISO"], ["Colchón de caja", "1 mes de fijos", "PARÁMETRO-CAJA"], ["Línea de financiamiento", "según el banco", "LÍNEA-FINANCIAMIENTO"], ["Tasas de descuento", "calculadas (ke, kd, CPPC)", "TASA-DESCUENTO"], ["Umbral de desviación", "10 %", "PARÁMETRO-CAJA"], ["Cobranza y pago", "contado / 30 / 60 / 90", "POLÍTICA-COBRANZA / POLÍTICA-PAGO"], ["Régimen tributario", "29.5 % · sistema A · 18 % (legal)", "TITULAR (Régimen)"], ["Factores de riesgo", "mín / moda / máx", "FACTOR-RIESGO"]], "VC": [["Todo dato tiene origen", true], ["Todo dato se usa", true], ["Un dato, un dueño", true], ["Sin círculos", true], ["Restricciones con datos", true], ["Eventos en entidades PRES", true], ["Parámetros = dato con vigencia", true], ["Caso inversión", true], ["Caso programación", true], ["Caso caja", true]], "LIM": ["Supuestos inventados", "¿Rápido? sin medir", "Falta enunciado Oria", "¿Sistema o informe?"]},NS='http://www.w3.org/2000/svg';
+const el=(p,t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.appendChild(e);return e};
+const def=el(document.querySelector('#ev').ownerSVGElement,'defs',{});const mk=el(def,'marker',{id:'b',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:7,markerHeight:7,orient:'auto'});el(mk,'path',{d:'M0,0L10,5L0,10z',fill:'#8d95a3'});
+// eventos y tickets
+const E=document.getElementById('ev');const ty={};
+D.TK.forEach(([ic,n,k,st],i)=>{const y=20+i*78;ty[k]=y+26;el(E,'rect',{x:430,y,width:180,height:52,rx:12,fill:'#ffe9b8',stroke:'#c07a00','stroke-width':2});el(E,'text',{x:450,y:y+34,'font-size':22},ic);el(E,'text',{x:485,y:y+32,'font-size':15,'font-weight':700},n);
+ st.forEach((s,j)=>{const x=670+j*140;el(E,'circle',{cx:x,cy:y+26,r:9,fill:j==st.length-1?'#2f9e6a':'#fff',stroke:'#7d8796','stroke-width':2});el(E,'text',{x,y:y+50,'text-anchor':'middle','font-size':12,fill:'#5b6474'},s);if(j<st.length-1)el(E,'path',{d:`M${x+11} ${y+26}H${x+127}`,stroke:'#c9ced6','stroke-width':2,'marker-end':'url(#b)'});});
+ el(E,'path',{d:`M610 ${y+26}H656`,stroke:'#c9ced6','stroke-width':2});});
+D.EV.forEach(([ic,n,k],i)=>{const y=12+i*52;el(E,'rect',{x:10,y,width:220,height:40,rx:20,fill:'#dceafb',stroke:'#5b86c4','stroke-width':1.5});el(E,'text',{x:28,y:y+27,'font-size':18},ic);el(E,'text',{x:58,y:y+26,'font-size':14,'font-weight':600},n);
+ const ty2=k==='—'?332:ty[k];el(E,'path',{d:`M230 ${y+20}C330 ${y+20} 330 ${ty2} 428 ${ty2}`,fill:'none',stroke:k==='—'?'#e0567a':'#8d95a3','stroke-width':1.8,'stroke-dasharray':k==='—'?'5 4':'', 'marker-end':'url(#b)'});});
+el(E,'text',{x:436,y:337,'font-size':12.5,fill:'#e0567a'},'✎ cambia un dato → cierra el valor viejo, abre el nuevo');
+el(E,'text',{x:850,y:337,'font-size':12,fill:'#5b6474'},'azul = ya ocurrió (evento) · amarillo = futuro comprometido (ticket)');
+// calculadora
+const C=document.getElementById('calc');const cx=600,cy=200;
+D.RS.forEach(([ic,n],i)=>{const a=-Math.PI/2+i*2*Math.PI/D.RS.length,x=cx+430*Math.cos(a),y=cy+165*Math.sin(a);el(C,'path',{d:`M${cx} ${cy}L${x} ${y}`,stroke:'#c9ced6','stroke-width':2});el(C,'rect',{x:x-95,y:y-20,width:190,height:40,rx:20,fill:'#fff',stroke:'#7d8796'});el(C,'text',{x:x-80,y:y+7,'font-size':17},ic);el(C,'text',{x:x-52,y:y+6,'font-size':13.5,'font-weight':600},n);});
+el(C,'circle',{cx,cy,r:92,fill:'#ffe9b8',stroke:'#c07a00','stroke-width':3});
+[['PRIORIDADES',-34,13,'#c07a00'],['1° compromisos',-10,14],['y caja mínima',8,14],['2° atraso y multa',30,14],['3° mayor utilidad',52,14]].forEach(([t,dy,fs,c])=>el(C,'text',{x:cx,y:cy+dy,'text-anchor':'middle','font-size':fs,'font-weight':dy<0?800:500,fill:c||'#1d2433'},t));
+[['Decide',40,'#5b6474'],['🏭 cuánto y dónde',62],['🏦 cuánto prestar',84],['🏗 qué comprar',106]].forEach(([t,y,c])=>el(C,'text',{x:20,y,'font-size':13.5,fill:c||'#1d2433','font-weight':c?700:500},t));
+[['Lee de costos',40,'#5b6474'],['💲 tasa y ocio (ficha)',62],['⏱ capacidad',84],['📋 receta y atributos',106],['📉 costo proyectado',128]].forEach(([t,y,c])=>el(C,'text',{x:1180,y,'text-anchor':'end','font-size':13.5,fill:c||'#1d2433','font-weight':c?700:500},t));
+// parámetros
+const P=document.getElementById('par');D.PA.forEach(([n,v,e],i)=>{const x=10+(i%5)*238,y=10+Math.floor(i/5)*110;const ley=v.includes('legal');
+ el(P,'rect',{x,y,width:222,height:96,rx:12,fill:'#fff',stroke:ley?'#2f9e6a':'#e39b12','stroke-width':2,'stroke-dasharray':ley?'':'6 4'});el(P,'text',{x:x+12,y:y+22,'font-size':13.5,'font-weight':700},n);
+ el(P,'text',{x:x+12,y:y+42,'font-size':11,fill:'#5b6474'},'arranque:');el(P,'text',{x:x+12,y:y+57,'font-size':11.5},v.length>34?v.slice(0,33)+'…':v);
+ el(P,'rect',{x:x+10,y:y+64,width:202,height:24,rx:12,fill:ley?'#dff3e9':'#efe9fb'});el(P,'text',{x:x+111,y:y+80,'text-anchor':'middle','font-size':10.5,'font-weight':600},e.length>36?e.slice(0,35)+'…':e);});
+// validación
+const V=document.getElementById('val');D.VC.forEach(([t,o],i)=>{const x=10+(i%5)*238,y=8+Math.floor(i/5)*54;el(V,'circle',{cx:x+18,cy:y+20,r:15,fill:o?'#2f9e6a':'#d6453d'});el(V,'text',{x:x+18,y:y+26,'text-anchor':'middle',fill:'#fff','font-size':16,'font-weight':800},o?'✔':'✘');el(V,'text',{x:x+42,y:y+25,'font-size':13.5},t);});
+D.LIM.forEach((t,i)=>{const x=10+i*296,y=128;el(V,'rect',{x,y,width:282,height:40,rx:20,fill:'#fff',stroke:'#e0567a','stroke-dasharray':'6 4','stroke-width':2});el(V,'text',{x:x+20,y:y+26,'font-size':13.5,fill:'#a32117','font-weight':600},'? '+t);});
+el(V,'text',{x:10,y:190,'font-size':12,fill:'#5b6474'},'verde = probado sobre la especificación · rojo punteado = lo que la prueba no puede asegurar');
+})();
+</script></body></html>

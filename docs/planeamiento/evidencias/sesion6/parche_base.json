@@ -1,0 +1,7 @@
+{
+  "docs/planeamiento/PR_DESCRIPCION_S5.md": "853c2128d225f0e8dd0c711fe6cd0667b31c25398600b00ee13edb30ea48a38a",
+  "docs/planificacion/REGLAS_APRENDIDAS.md": "d154a158de50a23dc9b968fecfe4bda3718913955e774bf33958d7d2d77610f1",
+  "src/planeamiento/dominancia_marbell.py": "e93943f0705a15b0d9337dc064c6cfde8da12d18a2b2488f081ae7c502816abc",
+  "src/planeamiento/legado/lineas.py": "68f6756a7d0ec962492ba86d75d99d4eecb8d9c40f991a28c66c6d95b2490f8e",
+  "src/planeamiento/optimizador.py": "d2bb50a90b1e378eed42a832dc7f21e5d7376944010007a6877e3715de3cca6f"
+}

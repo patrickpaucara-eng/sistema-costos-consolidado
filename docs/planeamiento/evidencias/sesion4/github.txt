@@ -1,0 +1,7 @@
+Repositorio: patrickpaucara-eng/sistema-costos-reyna (privado)
+API de metadatos: permissions.push=true, pull=true, admin=true.
+Enumeración de ramas: 100 + 100 + 92 = 292, sin desarrollo/mono ni desarrollo/planeamiento-b.
+Consulta directa GET contents README.md ref=desarrollo/mono:
+NOT_FOUND: GitHub API error 404: {"message":"No commit found for the ref desarrollo/mono","status":"404"}
+Git directo desde contenedor: Could not resolve host: github.com.
+No se creó rama, commit ni PR. No merge ni modificación del repositorio.

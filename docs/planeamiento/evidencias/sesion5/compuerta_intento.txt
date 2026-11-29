@@ -1,0 +1,9 @@
+[FALLA] pruebas: 1 error in 0.06s
+Traceback (most recent call last):
+  File "/mnt/data/planeamiento_s5/tools/verificar.py", line 13, in <module>
+    spec = util.spec_from_file_location("contrato", RAIZ / "src" / "reyna_local" / "contrato.py"); c = util.module_from_spec(spec); spec.loader.exec_module(c)
+                                                                                                                                    ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "<frozen importlib._bootstrap_external>", line 1022, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1159, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1217, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/data/planeamiento_s5/src/reyna_local/contrato.py'

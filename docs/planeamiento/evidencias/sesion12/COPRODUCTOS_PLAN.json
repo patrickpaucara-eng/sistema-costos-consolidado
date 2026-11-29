@@ -1,0 +1,231 @@
+{
+  "fuente": "[SUPUESTO: ensayo S10]",
+  "slots": [
+    {
+      "desde": "2026-03-31T22:00:00",
+      "hasta": "2026-03-31T23:00:00"
+    },
+    {
+      "desde": "2026-03-31T23:00:00",
+      "hasta": "2026-04-01T00:00:00"
+    },
+    {
+      "desde": "2026-04-01T00:00:00",
+      "hasta": "2026-04-01T01:00:00"
+    },
+    {
+      "desde": "2026-04-01T01:00:00",
+      "hasta": "2026-04-01T02:00:00"
+    },
+    {
+      "desde": "2026-04-01T02:00:00",
+      "hasta": "2026-04-01T03:00:00"
+    }
+  ],
+  "periodos": [
+    {
+      "nivel": "DIA",
+      "desde": "2026-03-31T22:00:00",
+      "hasta": "2026-04-01T00:00:00"
+    },
+    {
+      "nivel": "SEMANA",
+      "desde": "2026-04-01T00:00:00",
+      "hasta": "2026-04-01T03:00:00"
+    }
+  ],
+  "capacidad": {
+    "R1": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "R2": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "R3": [
+      1,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "stock": {
+    "AL": 2,
+    "BLOQUE": 0,
+    "CULATA": 0,
+    "MOTOR": 0,
+    "CARRO": 0
+  },
+  "llegadas": {
+    "AL": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "BLOQUE": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "CULATA": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "MOTOR": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "CARRO": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "entregas": {
+    "AL": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "BLOQUE": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "CULATA": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "MOTOR": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "CARRO": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "caja_inicial": 20,
+  "caja_min": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cobros": [
+    0,
+    0,
+    15,
+    0,
+    0,
+    100
+  ],
+  "pagos": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "lotes": [
+    {
+      "id": "F",
+      "fuente": "[SUPUESTO: lote]",
+      "duracion": 2,
+      "recursos": [
+        "R1"
+      ],
+      "insumos": {
+        "AL": 2
+      },
+      "salidas": {
+        "BLOQUE": 1,
+        "CULATA": 1
+      },
+      "pago": 20,
+      "costo_incremental": 30,
+      "obligatorio": false
+    },
+    {
+      "id": "M",
+      "fuente": "[SUPUESTO: lote]",
+      "duracion": 1,
+      "recursos": [
+        "R2"
+      ],
+      "insumos": {
+        "BLOQUE": 1,
+        "CULATA": 1
+      },
+      "salidas": {
+        "MOTOR": 1
+      },
+      "pago": 10,
+      "costo_incremental": 15,
+      "obligatorio": false
+    },
+    {
+      "id": "C",
+      "fuente": "[SUPUESTO: lote]",
+      "duracion": 1,
+      "recursos": [
+        "R3"
+      ],
+      "insumos": {
+        "MOTOR": 1
+      },
+      "salidas": {
+        "CARRO": 1
+      },
+      "pago": 5,
+      "costo_incremental": 7,
+      "obligatorio": false
+    }
+  ]
+}

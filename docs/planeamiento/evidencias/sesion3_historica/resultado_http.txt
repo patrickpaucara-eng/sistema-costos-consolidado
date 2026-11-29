@@ -1,0 +1,3 @@
+GET /: 200 True
+POST calcular 200 768950
+POST desviacion 200 {'desviacion': 0.2, 'disparo': True, 'nota': '[SUPUESTO] si base cero y real distinto de cero, dispara'}

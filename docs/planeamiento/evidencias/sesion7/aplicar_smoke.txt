@@ -1,0 +1,4 @@
+BASE EXACTA: OK, payload y tiempos conservados
+REAPLICACIÓN ÁRBOL SUCIO: rechazada
+DESCENDIENTE S6 EXACTO: OK, sin duplicación de tiempos
+S6 CON DISCREPANCIA: rechazada sin escritura

@@ -1,0 +1,1 @@
+Aplicación probada en Git sintético con todas las preimágenes reconstruidas y una referencia de prueba 822cee6 (no es el commit remoto). Todos los hashes de destino coinciden; CSV anterior conservado; segunda aplicación sobre árbol sucio rechazada. No se escribió en GitHub.

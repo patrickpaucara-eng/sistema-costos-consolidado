@@ -1,0 +1,2 @@
+# Complemento opcional de requirements.txt oficial.
+scipy

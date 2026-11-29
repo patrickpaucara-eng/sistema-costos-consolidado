@@ -1,0 +1,39 @@
+{
+  "base": "S6 cierre",
+  "base_resultado": "157 passed, 41 failed, 2 errors",
+  "s7_resultado": "177 passed, 47 failed, 2 errors",
+  "nuevas_aprobadas": 20,
+  "nuevas_pendientes": [
+    "tests/planeamiento/test_s7_integracion.py::test_c39_desagregado_cbc_respeta_capacidad_mensual",
+    "tests/planeamiento/test_s7_integracion.py::test_comercio_cbc_oraculo_independiente",
+    "tests/planeamiento/test_s7_integracion.py::test_eventos_combinados_cbc_cas_k4",
+    "tests/planeamiento/test_s7_integracion.py::test_puente_cbc_c39_rectificar_y_exportar",
+    "tests/planeamiento/test_s7_integracion.py::test_reserva_cbc_no_anticipa_material_ni_caja",
+    "tests/planeamiento/test_s7_integracion.py::test_servicio_cbc_oraculo_independiente"
+  ],
+  "fallos_previos_desaparecidos": [],
+  "pruebas_anteriores_sin_cambios": 16,
+  "funciones": 388,
+  "funciones_mayores_40": [],
+  "puntos_y_coma": [],
+  "archivos_cambiados": [
+    "src/planeamiento/reserva_slots.py",
+    "src/planeamiento/confirmacion.py",
+    "src/planeamiento/plazos.py",
+    "src/planeamiento/proyeccion.py",
+    "src/planeamiento/sesion.py",
+    "src/planeamiento/optimizador.py",
+    "src/planeamiento/validacion_datos.py",
+    "src/planeamiento/contrato_a.py",
+    "src/planeamiento/plan_operativo.py",
+    "src/planeamiento/estado_optimo.py",
+    "src/planeamiento/calendario.py",
+    "src/planeamiento/vistas.py",
+    "src/planeamiento/politicas_vigencia.py",
+    "src/planeamiento/c39.py",
+    "src/planeamiento/coordinador.py",
+    "src/planeamiento/persistencia.py",
+    "src/planeamiento/puente.py",
+    "tests/planeamiento/test_s7_integracion.py"
+  ]
+}

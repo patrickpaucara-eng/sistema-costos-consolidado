@@ -1,0 +1,32 @@
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/planeamiento/legado/test_calculadora.py ________
+ImportError while importing test module '/mnt/data/planeamiento_s5/tests/planeamiento/legado/test_calculadora.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/planeamiento/legado/test_calculadora.py:13: in <module>
+    from planeamiento.legado.calculadora import (cambiar_parametro, desviacion, estados_proyectados, evaluar_inversion, plan,
+src/planeamiento/legado/calculadora.py:33: in <module>
+    import pulp
+E   ModuleNotFoundError: No module named 'pulp'
+__________ ERROR collecting tests/planeamiento/legado/test_lineas.py ___________
+ImportError while importing test module '/mnt/data/planeamiento_s5/tests/planeamiento/legado/test_lineas.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/planeamiento/legado/test_lineas.py:30: in <module>
+    from planeamiento.legado import calculadora as C  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/legado/calculadora.py:33: in <module>
+    import pulp
+E   ModuleNotFoundError: No module named 'pulp'
+=========================== short test summary info ============================
+ERROR tests/planeamiento/legado/test_calculadora.py
+ERROR tests/planeamiento/legado/test_lineas.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+2 errors in 0.29s

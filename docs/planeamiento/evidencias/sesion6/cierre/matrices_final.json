@@ -1,0 +1,744 @@
+[
+  {
+    "prueba": "tests/planeamiento/test_c39_consume.py::test_c39_cbc_respeta_libre_h_y_stock",
+    "backend": "pulp",
+    "variables": 18,
+    "restricciones": 17,
+    "sha256": "07b54ac7e58fbaae8ce15279eda32613eb79f9b9593a83fb2e4b0d4b9db7be25"
+  },
+  {
+    "prueba": "tests/planeamiento/test_c39_consume.py::test_c39_cbc_sin_stock_es_infactible",
+    "backend": "pulp",
+    "variables": 18,
+    "restricciones": 17,
+    "sha256": "5d5cfe909b2a84b1b61ab1d42aa42aac33e0cefa48017bfe89cd6f8833c56b4d"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n8_n9_n10_flujos_pers[pulp]",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "3e10b82f66606a8835ee150637b2a99fa9186736372a5fd7c5a5a967659cfcc7"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n8_n9_n10_flujos_pers[scipy]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "3e10b82f66606a8835ee150637b2a99fa9186736372a5fd7c5a5a967659cfcc7"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n8_n9_n10_flujos_pers[scipy]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 9,
+    "sha256": "5f1970d921537702f22b31e9edf50e832a93823c00cc5331a1764fa2cac43923"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n8_n9_n10_flujos_pers[scipy]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 10,
+    "sha256": "96bcb5d8125a720cf47db78c5d615288a4de11069072c1f6c0096e6a31c325b3"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n0_n9_replay_conciliacion_y_exportacion",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "57976fd6e964d4b8574e1ca78071750a3a5ae48335bae2683e30b0656d18fd22"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n10_api_interna_snapshot_extremo_a_extremo",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "57976fd6e964d4b8574e1ca78071750a3a5ae48335bae2683e30b0656d18fd22"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n10_plan_xlsx_vistas",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "ec5514692fc777695c7f2c226e7e53d98c2c33e7f9836d585cebd0238aa43520"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n10_excel_coordinador_ciclo_completo",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "ec5514692fc777695c7f2c226e7e53d98c2c33e7f9836d585cebd0238aa43520"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n0_rectificacion_replay_preserva_original_y_version",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "57976fd6e964d4b8574e1ca78071750a3a5ae48335bae2683e30b0656d18fd22"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n9_reconstruye_modelo_si_falla_adaptador",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "da6ee137f3fca90db307741b0f484109224b457c0584551146039fc452b90de3"
+  },
+  {
+    "prueba": "tests/planeamiento/test_cierre_s4.py::test_n5_balance_generico_conciliado_con_optimo",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "ec5514692fc777695c7f2c226e7e53d98c2c33e7f9836d585cebd0238aa43520"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_instancia_d_actividades",
+    "backend": "pulp",
+    "variables": 18,
+    "restricciones": 21,
+    "sha256": "37eb5a6fd68adafc9adf1c7e5a8b66657d37745a62c4c7304792baf8b09782ed"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_instancia_e_prestamo",
+    "backend": "pulp",
+    "variables": 10,
+    "restricciones": 8,
+    "sha256": "39a989306c0147fe5af020acc3a5821603ca612f45875d13a755b2789bbc19eb"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_instancia_g_contradiccion",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "72b52eba87f0c0c3365d0af5427828eb9d464c6f0088aafd14841c809967f51c"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_instancia_a_ir",
+    "backend": "pulp",
+    "variables": 15,
+    "restricciones": 15,
+    "sha256": "6cf61291c4836ea68c0791444915caf32159b7a52bf916f2f030cf4a4163da78"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_instancia_b_igv",
+    "backend": "pulp",
+    "variables": 20,
+    "restricciones": 17,
+    "sha256": "4a8252a9abfd0951c133a6494a0f621cab0e6e2027e89faca80082e4ecca91c1"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_dominancia_pequena",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 9,
+    "sha256": "fdfe2c9afe50392a9e5edc9ed71d5d1880995201df204409b44e3bf67851f667"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n9_programacion_cercana",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 10,
+    "sha256": "ac94b8c06def02ead9e7301831dbcb670a338cff0ca1ae2d91b45807e9863cdd"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_instancia_c_reconstruida",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "f8d048f1aa779bd5fb353a6505e1199faf941cbd1ef527834372d37e4416ee66"
+  },
+  {
+    "prueba": "tests/planeamiento/test_n1_n11.py::test_n8_instancia_f_reconstruida",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "6d2c25f34693871c62148cfef1cd4cf61397f0f7bd655f3d611e79afad76fa52"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_matriz_certifica[pulp]",
+    "backend": "pulp",
+    "variables": 1,
+    "restricciones": 1,
+    "sha256": "2fde8d774370be8d23746c7930a1c777afcf6903cbaefca29fa83c84da6dafbd"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_matriz_certifica[scipy]",
+    "backend": "scipy",
+    "variables": 1,
+    "restricciones": 1,
+    "sha256": "2fde8d774370be8d23746c7930a1c777afcf6903cbaefca29fa83c84da6dafbd"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_matriz_certifica[scipy]",
+    "backend": "scipy",
+    "variables": 1,
+    "restricciones": 2,
+    "sha256": "f5c3a8af4e92f57c2106d02f31ef687ce01f30da5a3b3c972b7396cceae5e047"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_marbell_politica_y_dominancia[pulp]",
+    "backend": "pulp",
+    "variables": 168,
+    "restricciones": 277,
+    "sha256": "67baefc53251f6882a3fb17a6e5b482915e64b35ecaf870a687eb066424304f4"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_marbell_politica_y_dominancia[scipy]",
+    "backend": "scipy",
+    "variables": 168,
+    "restricciones": 277,
+    "sha256": "67baefc53251f6882a3fb17a6e5b482915e64b35ecaf870a687eb066424304f4"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_marbell_politica_y_dominancia[scipy]",
+    "backend": "scipy",
+    "variables": 168,
+    "restricciones": 109,
+    "sha256": "4afd7ce095009983769bfaf34a4dda852da029d441dbe7eb4b421d3843a442a0"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_integrado_respeta_fino_y_caja[pulp]",
+    "backend": "pulp",
+    "variables": 22,
+    "restricciones": 32,
+    "sha256": "a39f9bfd1476bf60293c0dbf45febdede1fa9c33be3169be3885ceea5f149477"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_integrado_respeta_fino_y_caja[scipy]",
+    "backend": "scipy",
+    "variables": 22,
+    "restricciones": 32,
+    "sha256": "a39f9bfd1476bf60293c0dbf45febdede1fa9c33be3169be3885ceea5f149477"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_integrado_respeta_fino_y_caja[scipy]",
+    "backend": "scipy",
+    "variables": 22,
+    "restricciones": 33,
+    "sha256": "af237b3dcecd3b9716d02b8b784946de053d633701eef527846148a07545e7d9"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_integrado_respeta_fino_y_caja[scipy]",
+    "backend": "scipy",
+    "variables": 22,
+    "restricciones": 34,
+    "sha256": "bae8445f221412b1a0f6d3ffdfe2ea1ef4a1a7e5f33e42183c4c1428faeb73bf"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_integrado_respeta_fino_y_caja[scipy]",
+    "backend": "scipy",
+    "variables": 22,
+    "restricciones": 35,
+    "sha256": "aafe20647453f90fdf7728cfcd0a96a5ffab8c680c0eb065f7e19e57fc320baf"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_integrado_respeta_fino_y_caja[scipy]",
+    "backend": "scipy",
+    "variables": 22,
+    "restricciones": 32,
+    "sha256": "0c790794aad43ee872bee66f326faef892718c763d082cb21233ea6b23d30c46"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_cotas_derivadas_y_terminales[pulp]",
+    "backend": "pulp",
+    "variables": 19,
+    "restricciones": 17,
+    "sha256": "788d41f0356c4f792840db25fe98a760bd14ad20f21f2259e8f01320ee63f86f"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_cotas_derivadas_y_terminales[scipy]",
+    "backend": "scipy",
+    "variables": 19,
+    "restricciones": 17,
+    "sha256": "788d41f0356c4f792840db25fe98a760bd14ad20f21f2259e8f01320ee63f86f"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_cotas_derivadas_y_terminales[scipy]",
+    "backend": "scipy",
+    "variables": 19,
+    "restricciones": 18,
+    "sha256": "ed7df18c172c382f48aea9108129c39066d1c9ee671fe54bca0c68a34fa8c8bd"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_cotas_derivadas_y_terminales[scipy]",
+    "backend": "scipy",
+    "variables": 19,
+    "restricciones": 19,
+    "sha256": "2dbc1789ebbaeeda4c73b273f604835c9456f30a115b8618afde2374ba347d0a"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[pulp]",
+    "backend": "pulp",
+    "variables": 25,
+    "restricciones": 23,
+    "sha256": "b2062269cd019376e10f34c35abb5088aee514a06a5374363c192a1c90a0b7ea"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 23,
+    "sha256": "b2062269cd019376e10f34c35abb5088aee514a06a5374363c192a1c90a0b7ea"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 24,
+    "sha256": "afaa227c2fc8dd5a2c7709c1ff9f58f2bb4354fe434fcf91b435fe4aba6a9427"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 25,
+    "sha256": "01476ef0e99e6333a9d713fa1b0b1224648005f5a057dbaef3b323ce561e93e2"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 23,
+    "sha256": "4519dd14a77038746d5ca222fb2f86ab7257c263d8d9389caf5256157e915d47"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 24,
+    "sha256": "9fb4ddd58a3ae0d3a83d9874d932c914b5add689dd138d5885ab35af3f251bfc"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 25,
+    "sha256": "fa07b8340c1baa82d67aebcd701eb42188b4c88d9cbb1823a22dbb70a56f5c9f"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 23,
+    "sha256": "d5c180014d3573abb9a229767fc9abc7245de6a38e4d56b1334f53201a03a406"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 24,
+    "sha256": "32580b528020fbd200c9436e1817bd2b01f7d9b96c26dff3620aa996e7bbf8a0"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 25,
+    "sha256": "eca172d2d2f56837cc338b8f916707d1d7e69874e93ad090580e0dc5265a1413"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 23,
+    "sha256": "dfd23a5a1bb993f01f3722354f0476b025a302682515c3200d22048244028797"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 24,
+    "sha256": "93148c02381f1a05c540368ce412b1d96886d2c86267f721382b52e5b447a839"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 25,
+    "sha256": "8dd1d1d0a1cf8635aea1b3aaf6390dc91d53fd95e2ebe8efe5cddc0e5fb03099"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 23,
+    "sha256": "9e5ffe68116ed504c1d20f24b4bb20deb7e3accd2df5d3f965497576f1f11f42"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 24,
+    "sha256": "11aec244c9a68e25f658eee57758733d79dc50c797f55382ce8cb9b6bf691407"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[scipy]",
+    "backend": "scipy",
+    "variables": 25,
+    "restricciones": 25,
+    "sha256": "b8dbb7c51a4714f65cc079ec475ac9ab6180f5b4cbc7cb23cf8f84e9a1945a09"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_coordinador_persistencia_aprobacion_y_obsolescencia",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "a5ff916db32035e07aaf51d235557bb3d38d06e42cc0ca28307d0ac833f75236"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_coordinador_conserva_hecho_sin_solver",
+    "backend": "pulp",
+    "variables": 6,
+    "restricciones": 7,
+    "sha256": "869ec5b8e12b76f829e288c17f72311057ecacfd5ad4c7831524355f2bf3ce1b"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_n2_n10_intercambio_generico",
+    "backend": "pulp",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "74f5a8344c74fa1b8e2e6d0ac92c5ae6ce66f6b8ffee192674f169eaea73004d"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_rechazo_hecho_invalida_borrador",
+    "backend": "pulp",
+    "variables": 6,
+    "restricciones": 7,
+    "sha256": "883a30408e4ac32b12bf5ec075ca30b3898757ea9a9690de0402f43545c03ae9"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 15,
+    "restricciones": 15,
+    "sha256": "6cf61291c4836ea68c0791444915caf32159b7a52bf916f2f030cf4a4163da78"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 15,
+    "restricciones": 16,
+    "sha256": "f3b82cddc4c8a01e7b92bdfb67e91c505398a583a08bcbfd772f1d6f1fbb567c"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 15,
+    "restricciones": 17,
+    "sha256": "00ae306628876673f02441a850a964d767f2c7f075e894670990afada5b52e71"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 15,
+    "restricciones": 15,
+    "sha256": "4559215f4f5dd99ceb9ea4576b9c86407f27ca2135c3866fcd5aa374e732fee3"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 15,
+    "restricciones": 16,
+    "sha256": "ce0998d89d9b6bfd56eb85cd0ddb998140972c91db160797ae6a636ca2f3f4fe"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 15,
+    "restricciones": 17,
+    "sha256": "c49f93cc36a91f7e5511d98cfdd143cd1f840e5bfbd2813455e6ecfc4ea91cb5"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 14,
+    "restricciones": 12,
+    "sha256": "df1b49829b7b89466db666f7a9c0ecd91a3cf97d2f978df394f3e889dfa798f8"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 14,
+    "restricciones": 13,
+    "sha256": "3c19cb5bdc16ea4586394c17136db60efb56c243537a52702278d5e002e56133"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_a_ir]",
+    "backend": "scipy",
+    "variables": 14,
+    "restricciones": 14,
+    "sha256": "4a07c74b1191c29756d88e088fd320385d28cadaacf01af4bbc8c724167a74bf"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_b_igv]",
+    "backend": "scipy",
+    "variables": 20,
+    "restricciones": 17,
+    "sha256": "4a8252a9abfd0951c133a6494a0f621cab0e6e2027e89faca80082e4ecca91c1"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_b_igv]",
+    "backend": "scipy",
+    "variables": 20,
+    "restricciones": 18,
+    "sha256": "1215b10bfa9df22d1d2826f0ceeb994cf539dd5a7eb288ae6946390ffcd01444"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_b_igv]",
+    "backend": "scipy",
+    "variables": 20,
+    "restricciones": 19,
+    "sha256": "207f3ee0e429ce270844755110c9a7213222089e6588d1ac1c5eaf5e217ca8da"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_c_reconstruida]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "f8d048f1aa779bd5fb353a6505e1199faf941cbd1ef527834372d37e4416ee66"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_c_reconstruida]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 9,
+    "sha256": "c0e0153c320936890df1d9f1f4a15baa70b0bc39057b405e8b074f3214065fda"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_c_reconstruida]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 10,
+    "sha256": "347e72869f5a00cf22db846d4f96dff1b3e3818523b2fd97cd659a100c7ac72c"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_d_actividades]",
+    "backend": "scipy",
+    "variables": 18,
+    "restricciones": 21,
+    "sha256": "37eb5a6fd68adafc9adf1c7e5a8b66657d37745a62c4c7304792baf8b09782ed"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_d_actividades]",
+    "backend": "scipy",
+    "variables": 18,
+    "restricciones": 22,
+    "sha256": "20e16e7e89a08a7035ae05cd70e2d94e396521f52e67956f0b141ed66c231678"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_d_actividades]",
+    "backend": "scipy",
+    "variables": 18,
+    "restricciones": 23,
+    "sha256": "dac23fc68b491563d377b1177b093eeaf41883a828d7fd5eda142fe5612753cb"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_e_prestamo]",
+    "backend": "scipy",
+    "variables": 10,
+    "restricciones": 8,
+    "sha256": "39a989306c0147fe5af020acc3a5821603ca612f45875d13a755b2789bbc19eb"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_e_prestamo]",
+    "backend": "scipy",
+    "variables": 10,
+    "restricciones": 9,
+    "sha256": "763750a0879d861a9eca6baf9fb6173ecf8fb3017d13ece61a6c8b798ea6c9bf"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_e_prestamo]",
+    "backend": "scipy",
+    "variables": 10,
+    "restricciones": 10,
+    "sha256": "51cefb092866f8e4a2413a74329733d297cfad50a75452a80bf83e4783cd9ab0"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_f_reconstruida]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "6d2c25f34693871c62148cfef1cd4cf61397f0f7bd655f3d611e79afad76fa52"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_f_reconstruida]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 9,
+    "sha256": "0d92af87a169d9e55d37787df3763bf826c58c9cd2197049ee988be79ad68a55"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_f_reconstruida]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 10,
+    "sha256": "e998b4679d83b5a419579a36f89b149db6696a421694fe5ee89cc19d6b1b8b86"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_g_contradiccion]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "72b52eba87f0c0c3365d0af5427828eb9d464c6f0088aafd14841c809967f51c"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_g_contradiccion]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "47689a4bf4ac2146d50d230cc7bf46baf6441765e2277e6affac36ad33255a24"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_g_contradiccion]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 9,
+    "sha256": "1d8733085eaea425ced66d26d4221118a15e7704c8669c1b4e5d671d8e57d3ad"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_g_contradiccion]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 10,
+    "sha256": "93085418a7a445b62ffecbd27c84a7bef4edcfb109a36f38731e8930ed95b583"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_instancia_g_contradiccion]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "5b25216bcbd2f5e6044874aa6a32c6c9fd013ab966cf09f47878f753e57a0d0c"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_dominancia_pequena]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 9,
+    "sha256": "fdfe2c9afe50392a9e5edc9ed71d5d1880995201df204409b44e3bf67851f667"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_dominancia_pequena]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 10,
+    "sha256": "07bf4c12ca6b3fb067c27f64c4a91025904c3308825e407625410ccacadc69d3"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_dominancia_pequena]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 11,
+    "sha256": "3abfd408c02bac1f6ac30f84fe92a5f7ecf3c76477387e5fb363203694e02ae8"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_dominancia_pequena]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 8,
+    "sha256": "98b84a44a5fd6ccb9c4085337eb796e5d0ecd00340344af43edd1d7f4041cb1c"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_dominancia_pequena]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 9,
+    "sha256": "514804b31030b1d7e940bdba080a4b6f6033d76d6808b8a0d75fd7f2464b9b96"
+  },
+  {
+    "prueba": "tests/planeamiento/test_robustez_sesion3.py::test_oraculos_existentes_scipy[test_n8_dominancia_pequena]",
+    "backend": "scipy",
+    "variables": 8,
+    "restricciones": 10,
+    "sha256": "a9abca39fca15073aeb832b2f7fa20f68774d7e8041993d3c6c225c7322ffecf"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s5_reprogramacion.py::test_c8_reprogramacion_20_ot_3_recursos_48_turnos_cbc",
+    "backend": "pulp",
+    "variables": 2680,
+    "restricciones": 164,
+    "sha256": "a4944339daec8f6ed5880e0f2a17c061b2c342d3b1fe2cd8f9f82e85bab3563e"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s5_reprogramacion.py::test_c10_camion_no_llega",
+    "backend": "pulp",
+    "variables": 58,
+    "restricciones": 97,
+    "sha256": "89571d644fabc38402ff15f073c12b251d2ca0112cb17133f78494ecddb5e762"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s5_reprogramacion.py::test_c10_clausura_dos_dias",
+    "backend": "pulp",
+    "variables": 64,
+    "restricciones": 122,
+    "sha256": "4688935062babd87b788e4e12e9c9a589cbd01b4322089dc328bb40f6cc0bfc3"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s5_reprogramacion.py::test_c10_cancelacion_pedido_grande",
+    "backend": "pulp",
+    "variables": 64,
+    "restricciones": 110,
+    "sha256": "89ed4f371cccecb73c825fcc2d81a7fd4c589ca57c7d2e7e5f0b3fbe3113865a"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s5_reprogramacion.py::test_c10_falla_maquina",
+    "backend": "pulp",
+    "variables": 58,
+    "restricciones": 109,
+    "sha256": "fb86e759abf47b01960a2816242daec8de6605e2a2a05b032ed032b93502f0df"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_cierre.py::test_k4_cbc_auto_total_y_umbral_igual_a_dos",
+    "backend": "pulp",
+    "variables": 64,
+    "restricciones": 122,
+    "sha256": "4688935062babd87b788e4e12e9c9a589cbd01b4322089dc328bb40f6cc0bfc3"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[camion]",
+    "backend": "pulp",
+    "variables": 58,
+    "restricciones": 97,
+    "sha256": "89571d644fabc38402ff15f073c12b251d2ca0112cb17133f78494ecddb5e762"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[clausura]",
+    "backend": "pulp",
+    "variables": 64,
+    "restricciones": 122,
+    "sha256": "4688935062babd87b788e4e12e9c9a589cbd01b4322089dc328bb40f6cc0bfc3"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[cancelacion]",
+    "backend": "pulp",
+    "variables": 64,
+    "restricciones": 110,
+    "sha256": "89ed4f371cccecb73c825fcc2d81a7fd4c589ca57c7d2e7e5f0b3fbe3113865a"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[falla]",
+    "backend": "pulp",
+    "variables": 58,
+    "restricciones": 109,
+    "sha256": "fb86e759abf47b01960a2816242daec8de6605e2a2a05b032ed032b93502f0df"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_k4_vistas.py::test_k4_auto_si_menos_de_dos_y_limite",
+    "backend": "pulp",
+    "variables": 58,
+    "restricciones": 97,
+    "sha256": "89571d644fabc38402ff15f073c12b251d2ca0112cb17133f78494ecddb5e762"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_k4_vistas.py::test_k4_rechazar_y_ajustar",
+    "backend": "pulp",
+    "variables": 58,
+    "restricciones": 97,
+    "sha256": "89571d644fabc38402ff15f073c12b251d2ca0112cb17133f78494ecddb5e762"
+  },
+  {
+    "prueba": "tests/planeamiento/test_s6_parametros.py::test_arrastre_cbc_respeta_politica_de_plan",
+    "backend": "pulp",
+    "variables": 11,
+    "restricciones": 13,
+    "sha256": "0415c290ac42f66a436075cc1ba26406644a33d865acca3bbbbeff01057fe578"
+  }
+]

@@ -74,3 +74,10 @@ fecha,inicio,termino,actividad,etapa,responsable,resultado
 2026-11-28,09:36,09:58,OT-C37-6 accesos y escenarios,Monografía,Codex,"3 pruebas focalizadas y descarga Word en Chromium; compuerta VERDE: 572 pruebas y contrato válido"
 2026-11-28,15:29,15:32,"C41-3 rebase, formulario numérico y revisión focalizada",Monografía,Codex,"8 pruebas focalizadas aprobadas; compuerta completa en curso"
 2026-11-29,07:07,09:14,"OT-C43 pantallas R2, R3, R5 y E52 + E2E",Monografía,Codex,Base 2254221; 8 E2E focalizados; compuerta VERDE: 650 pruebas y contrato válido; PR abierto
+2026-11-29,12:31,12:49,B-S5 C1-C10 correcciones y evidencia,MN 02,Codex,"160 diagnóstico HiGHS; 49 sin solver; PuLP y compuerta bloqueados, rama creada, sin PR"
+2026-11-29,14:19,14:39,"S6-0 a S6-5: parámetros, K4, C39, vistas, legibilidad",MN 02,Codex,"17 nuevas sin solver; 146 passed, 40 failed, 2 errors en suite continuada; CBC no disponible; entrega parcial"
+2026-11-29,14:44,14:57,"S6 cierre: refactorización completa, robustez y auditoría",MN 02,Codex,"Inicio aproximado; 157 passed, 41 failed, 2 errors; 105 matrices idénticas; PuLP ausente"
+2026-11-29,15:02,15:23,"S7 auditoría, frontera A–B, calendarios, reserva, K4 y API",MN 02,Codex,"Inicio y término aproximados; 177 passed, 47 failed, 2 errors; 20 nuevas aprobadas; CBC ausente"
+2026-11-29,15:40 aprox.,15:58 aprox.,"S8 reserva por actividad, C39 real, API, auditoría",MN02,ChatGPT,241 diagnósticas aprobadas; CBC pendiente; horario estimado a partir de conversación
+2026-11-29,16:13:34,16:18:53,S9 tramo medido desde copia de trabajo; excluye inspección inicial,MN02,ChatGPT,278 diagnósticas; 34 de 37 nuevas sin solver; CBC y compuerta pendientes
+2026-11-29,16:23 aprox.,16:36:51,"S10–S12 red productiva, conflictos, riesgo, recuperación y documentación (inicio aproximado)",MN02,ChatGPT,"313 diagnóstico; 35 nuevas, 23 sin solver; CBC y aceptación pendientes"
