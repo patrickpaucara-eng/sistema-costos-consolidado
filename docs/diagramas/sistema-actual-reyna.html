@@ -38,6 +38,7 @@
   <h1>El sistema de costos en una imagen</h1>
   <p>Pasa el cursor por cualquier pieza para ver qué hace.</p>
 </header>
+<details style="margin:.6em auto;max-width:1100px;padding:0 1em"><summary style="cursor:pointer;color:#5b6474">Historial de cambios por orden (C24–C37)</summary>
 <p style="margin:1em auto;max-width:1100px;padding:0 1em">C31 E7: la ficha de orden muestra el detalle de mano de obra por recurso cuando el contrato contiene trazas P2; no atribuye el costo agregado a personas sin datos.</p>
 <p style="margin:1em auto;max-width:1100px;padding:0 1em">C35-2: la barra fija muestra empresa, síntesis, periodo, suficiencia y sello en una línea. Plantillas, consulta y cálculo se encuentran en Inicio, con un acceso breve desde «Más».</p>
 <p style="margin:1em auto;max-width:1100px;padding:0 1em">C35-3: Pedido organiza la captura en tres pasos: datos del cliente, resultado y aceptación. Pide solo parámetros marcados como conocidos por el cliente; usa recetas aprendidas para los derivados y solicita confirmación técnica si falta receta o el dato queda fuera de rango. Muestra costo P05–P95, precio frente al mercado, plazo, suficiencia, fundamento y, si se indica, comparación de lotes antes de abrir la OT por T09→T13. Si el libro no tiene familias, permite avanzar al precio y cotizar por Avanzado. El rango agregado supone errores independientes; preferencias y últimos datos siguen locales al navegador y la fecha calendario/carga automática de OTs quedan por integrar.</p>
@@ -56,9 +57,11 @@
 <p style="margin:1em auto;max-width:1100px;padding:0 1em">OT-C37-5: Familias abre Pedido con la familia parametrizada del libro y muestra su último costo de la sesión. El análisis de bloques queda como diagnóstico en la interfaz; la API anterior aún admite recetas de bloques por compatibilidad.</p>
 <p style="margin:1em auto;max-width:1100px;padding:0 1em">OT-C37-6: Inicio reúne tres accesos a Pedido, Registrar y Planta del costo; Futuro incorpora escenarios simulados y Modelo de costeo conserva el documento de código.</p>
 <p style="margin:1em auto;max-width:1100px;padding:0 1em">OT-C32 punto 5: Decidir compara, por unidad, el ingreso adicional de procesar después del punto de separación con su costo incremental y recomienda procesar solo si la diferencia es positiva.</p>
+</details>
+<p style="margin:.4em auto;max-width:1100px;padding:0 1em;color:#5b6474">Actualizado 29-nov: cotizar por atributos y por escenarios, ficha de fundamento (R1), ABC frente a tradicional (R4) y el enlace con Planeamiento (B). Detalle por pantalla: <code>mapa-detalle-mn01.html</code>.</p>
 
 <div class="lienzo">
-<svg viewBox="0 0 1300 820" role="img" aria-label="Mapa del sistema de costos: entradas, formación del costo según el Modelo 3 de Oria, producto, usuarios, analítica y confianza">
+<svg viewBox="0 0 1300 930" role="img" aria-label="Mapa del sistema de costos: entradas, formación del costo según el Modelo 3 de Oria, producto, usuarios, analítica y confianza">
   <defs>
     <marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d8796"/></marker>
     <marker id="pfa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b86c4"/></marker>
@@ -239,6 +242,16 @@
     <circle cx="1219" cy="382" r="10" fill="var(--sal)"/><path d="M1201,412 a18,14 0 0 1 36,0 z" fill="var(--sal)"/>
     <text class="t" x="1219" y="434" text-anchor="middle">Contabilidad</text></g>
 
+
+  <!-- ============ 29-nov: cotizar y planeamiento ============ -->
+  <path class="flecha" d="M1039,520 V538" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>Cotizar un pedido: el cliente da atributos (kW, polos, fases); horas por actividad = regla de ingeniería mezclada con la historia (n/(n+k)); costo = horas × tasa ABC; precio según escenario de capacidad (piso, costo completo, margen sacrificado). Sale preliminar si extrapola.</title>
+    <rect x="954" y="542" width="170" height="60" rx="12" fill="#fff3dc" stroke="#c07a00" stroke-width="1.5"/>
+    <text class="t" x="1039" y="566" text-anchor="middle" style="font-size:14px">Cotizar pedido</text><text class="s" x="1039" y="584" text-anchor="middle">atributos · escenarios</text></g>
+  <path class="flecha gruesa" d="M1124,572 H1158" marker-end="url(#pf)"/>
+  <g class="p" filter="url(#sombra)"><title>Planeamiento (MN 02): lee por el contrato la ficha, las recetas, la capacidad y el costo proyectado; el pedido aceptado llega como compromiso. No recalcula costos.</title>
+    <rect x="1162" y="470" width="114" height="132" rx="12" fill="#fff" stroke="#7a5bd1" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text class="t" x="1219" y="520" text-anchor="middle">Planea-</text><text class="t" x="1219" y="538" text-anchor="middle">miento (B)</text><text class="s" x="1219" y="560" text-anchor="middle">por contrato</text></g>
   <!-- ============ ANALÍTICA (retroalimentación) ============ -->
   <g class="p">
     <title>Analítica: qué pasó, por qué, qué pasará (6 meses), qué pasaría si…, y qué hacer. Mide si las propuestas aprobadas funcionaron y aprende.</title>
@@ -248,7 +261,7 @@
   </g>
 
   <!-- ============ CONFIANZA ============ -->
-  <rect x="14" y="620" width="1274" height="186" rx="16" fill="#f1ecfb"/>
+  <rect x="14" y="620" width="1274" height="300" rx="16" fill="#f1ecfb"/>
   <text class="zona" x="34" y="648" style="fill:var(--conf)">5 · CONFIANZA — cada número se puede probar</text>
 
   <g class="p" filter="url(#sombra)"><title>Pruebas automáticas en cada cálculo: el costo se conserva, el kardex cuadra, los inductores suman 100 %.</title>
@@ -285,6 +298,20 @@
     <rect x="1197" y="690" width="22" height="28" rx="3" fill="#1f7a4d"/><rect x="1213" y="696" width="22" height="28" rx="3" fill="#2b5fb3"/>
     <text class="t" x="1223" y="745" text-anchor="middle">Reportes</text><text class="s" x="1223" y="763" text-anchor="middle">sin internet</text></g>
 
+
+  <!-- segunda fila de confianza (29-nov) -->
+  <g class="p" filter="url(#sombra)"><title>Ficha de fundamento (R1): por actividad, tasa y su base (capacidad práctica o uso), ocio, relevancia y prueba de proporcionalidad del criterio por regresión mes a mes (Oria SEM 03). Reproduce el caso MINCUAD de Oria (R² 0.9655 / 0.3019).</title>
+    <rect x="34" y="812" width="290" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="179" y="846" text-anchor="middle">Ficha de fundamento</text><text class="s" x="179" y="866" text-anchor="middle">por qué confiar en cada tasa · MINCUAD</text></g>
+  <g class="p" filter="url(#sombra)"><title>ABC frente a tradicional (R4): mismo motor con otras reglas; muestra la subvención cruzada. Reproduce el caso P10 de Oria (TV19 135.51 frente a 89.72).</title>
+    <rect x="344" y="812" width="290" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="489" y="846" text-anchor="middle">ABC frente a tradicional</text><text class="s" x="489" y="866" text-anchor="middle">subvención cruzada · caso P10</text></g>
+  <g class="p" filter="url(#sombra)"><title>Oráculo SERVITEC: cálculo independiente en Excel con fórmulas visibles, etapa por etapa (P1–P7, recíproco); diferencia 0.00 con el motor.</title>
+    <rect x="654" y="812" width="290" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="799" y="846" text-anchor="middle">Oráculo independiente</text><text class="s" x="799" y="866" text-anchor="middle">SERVITEC julio · diferencia 0.00</text></g>
+  <g class="p" filter="url(#sombra)"><title>Precisión medida: error fuera de muestra (MAE, WAPE, sesgo) contra pronósticos ingenuos; se usa el método que mide mejor y se dice cuándo el sistema no gana.</title>
+    <rect x="964" y="812" width="312" height="90" rx="12" fill="#fff" stroke="var(--conf)" stroke-width="1.5"/>
+    <text class="t" x="1120" y="846" text-anchor="middle">Precisión medida</text><text class="s" x="1120" y="866" text-anchor="middle">contra lo ingenuo · sin maquillaje</text></g>
   <!-- vínculo producto → confianza -->
   <path d="M849,448 C849,560 700,600 640,664" stroke="var(--conf)" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#pfc)"/>
 </svg>
