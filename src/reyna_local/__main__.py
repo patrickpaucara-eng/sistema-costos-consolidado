@@ -746,6 +746,17 @@ class ReynaHandler(BaseHTTPRequestHandler):
                 raise Problem(HTTPStatus.BAD_REQUEST, str(exc)) from None
             self._json(HTTPStatus.CREATED, {"ruta": str(ruta), "tipo": params["tipo"][0]})
             return
+        if target.path.startswith("/api/plan/") and method == "POST":
+            from .plan_local import atender_local
+            try:
+                r = atender_local(store.root, target.path.removeprefix("/api/plan/"), self._body())
+            except ValueError as exc:
+                raise Problem(422, str(exc)) from None
+            if r["codigo"] == 200 and target.path == "/api/plan/excel":
+                self._send(200, r["datos"]["contenido"], r["datos"]["tipo"])
+            else:
+                self._json(r["codigo"], r)
+            return
         if target.path == "/api/decidir" and method == "POST":
             from . import decidir as DEC
             body = self._body()

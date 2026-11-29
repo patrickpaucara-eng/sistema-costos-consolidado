@@ -1,0 +1,23 @@
+{
+  "carga": "OK",
+  "diagnostico": {
+    "huella": "71c4538e46843209ee84054cdbd0c27930b2dd7fd02cd6a28a34ce672b535170",
+    "filas_capacidad": 11,
+    "ordenes_abiertas": 0,
+    "fechas_faltantes": [],
+    "sin_receta_propia": [
+      "CMP_BLOQUE_ALU",
+      "CMP_CULATA_ALU"
+    ],
+    "faltantes": [
+      "FUNDICION: coproductos CMP_BLOQUE_ALU, CMP_CULATA_ALU; no hay receta independiente de cada salida",
+      "fecha_compromiso: no registrada en el libro"
+    ]
+  },
+  "recursos": 4,
+  "recurso_consultado": "ARMAR_MOT",
+  "turno": 1,
+  "operario_antes": "Sin instrucción aprobada",
+  "estado": "OMITIDO_SOLVER",
+  "motivo": "PuLP no instalado; resolución, aprobación y exportación omitidas (se requiere CBC oficial)"
+}

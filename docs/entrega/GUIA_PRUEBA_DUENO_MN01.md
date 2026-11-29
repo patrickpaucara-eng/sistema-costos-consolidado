@@ -608,12 +608,12 @@ Resultado: ☐ OK · ☐ FALLA · ☐ No aplicable. Anotar captura, hora, empres
 
 ## Planeamiento · C45-2
 
-**Abrir:** Planeamiento (después de K6B), rol Gerente
+**Abrir:** Barra global: ensambladora, REAL, marzo 2025. Costos → Inicio → Calcular; luego pestaña Planeamiento, rol Gerente.
 
-**Teclear / ejecutar:** Calcular ensambladora REAL marzo 2025; cargar PLAN de ensayo generado desde la evidencia S8; Resolver; revisar propuesta, aprobar y cambiar a Operario.
+**Teclear / ejecutar:** 1. Pulsar Diagnóstico C39 / recursos. No adjuntar un C39 externo: A publica el REAL y el servidor lo lee. 2. Adjuntar `docs/entrega/evidencias/PLAN_ENSAMBLADORA_C39_ENSAYO.xlsx` y marcar Solo ensayo (SUPUESTO); pulsar Cargar C39 y PLAN. 3. Cambiar a Operario, consultar el primer recurso, turno 1: no hay instrucción aprobada. 4. Volver a Gerente, Resolver inicial, consultar propuesta, verificar id/revisión e indicadores y pulsar Aprobar. 5. Cambiar a Operario, Diagnóstico C39 / recursos, primer recurso, turno 1, Consultar instrucción. 6. Volver a Gerente y pulsar Exportar Excel aprobado; abrir el XLSX descargado.
 
-**Debe salir / dónde mirar:** Ensayo S8: estado Optimal, utilidad 6,517.75, caja final 33,100.00. Antes de aprobar: Sin instrucción aprobada. Después: Datos de prueba: no ejecutar instrucciones. No convertir ensayo en operación real.
+**Debe salir / dónde mirar:** Diagnóstico sin error; C39 publicado con 11 filas de capacidad y dos faltantes declarados (receta independiente de coproductos y fecha de compromiso). Antes de resolver: propuesta vacía. Antes de aprobar: «Sin instrucción aprobada». Estado de referencia S8: Optimal; utilidad S/ 6,517.75, caja final S/ 33,100.00 (evidencia histórica scipy, no prueba CBC del anfitrión). La certifica Claude con CBC: estado Optimal, utilidad/caja, propuesta id y revisión, aprobación y versión vigente. Después de aprobar, la prueba debe mostrar «Datos de prueba: no ejecutar instrucciones», cero instrucciones ejecutables; la certifica Claude con CBC. Exportación: Excel válido del plan aprobado (no borrador); la certifica Claude con CBC.
 
-**Evidencia:** docs/planeamiento/evidencias/sesion8/ENSAMBLADORA_RESULTADO.json. No ejecutar como instrucción productiva; prueba CBC y Chromium reservadas a integración.
+**Evidencia:** docs/planeamiento/evidencias/sesion8/ENSAMBLADORA_RESULTADO.json; tests/test_c45_plan_api.py; tools/entrega/probar_c45_plan_http.py. No ejecutar como instrucción productiva. Con CBC: correr el script HTTP y guardar su acta; la prueba Chromium HTTP corresponde a integración.
 
 Resultado: ☐ OK · ☐ FALLA · ☐ No aplicable. Anotar captura, hora, empresa, período y resultado observado.

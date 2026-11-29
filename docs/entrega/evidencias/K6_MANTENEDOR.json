@@ -1,0 +1,61 @@
+{
+  "a_giro": {
+    "Frenosa_REAL_total": 732369.65,
+    "SERVITEC_REAL_total": 28140.0,
+    "SERVITEC_por_producto": {
+      "MPR": 5165.0,
+      "REB": 22975.0
+    },
+    "ensambladora": {
+      "libro": "ensambladora_wip.xlsx",
+      "periodo": "2025-03",
+      "origen": "SUPUESTO",
+      "REAL_total_objetos": 521542.54,
+      "niveles_max": 2,
+      "ordenes_componentes": 10,
+      "consumos_componentes": 18,
+      "costo_transferido": 321462.71,
+      "procesos": [
+        {
+          "orden": "PRC-ENS-FUNDICION-2025-03",
+          "costo_a_distribuir": 20834.71,
+          "costo_terminadas": 13532.8,
+          "costo_final": 3467.61,
+          "perdida_anormal": 3834.29
+        }
+      ],
+      "conservacion_reparto": [
+        {
+          "control": "Conservación del reparto: recursos del periodo = costo llegado a las órdenes (normal + pérdida + ocio)",
+          "esperado": 843005.24,
+          "obtenido": 843005.24,
+          "diferencia": 0.0,
+          "ok": true,
+          "detalle": "Ningún sol se pierde ni se crea al repartir por etapas (I9)."
+        }
+      ]
+    }
+  },
+  "b_vigencia": {
+    "vigente_desde": "2025-08",
+    "estandar_supuesto": 10.05,
+    "julio_proyeccion_antes": 29427.71,
+    "julio_proyeccion_despues": 29427.71,
+    "agosto_proyeccion_antes": 26549.2,
+    "agosto_proyeccion_despues": 24545.27,
+    "julio_REAL_invariante": true
+  },
+  "c_atributo": {
+    "familia": "REB",
+    "atributo": "DIAGNOSTICO",
+    "cantidad": 2,
+    "PRU_antes_h": 11.0,
+    "PRU_despues_h": 17.0,
+    "cotizacion_antes": 2586.4,
+    "cotizacion_despues": 2700.4,
+    "origen": "SUPUESTO · ingeniería sin historia"
+  },
+  "lineas_codigo_editadas": 0,
+  "archivos_codigo_comparados": 337,
+  "segundos": 18.99
+}
