@@ -211,10 +211,23 @@ def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
         filas[(str(i.get("IPR_PER")), str(i["IPR_OBJ"]))].append(i)
     for llave, fs in filas.items():
         if llave in sin_cantidad: raise R.Rechazo(f"P1 {llave}: falta IPR_CAN en una fila de elemento")
+        if len({str(f["IPR_ELE"]) for f in fs}) != len(fs):
+            raise R.Rechazo(f"P1 {llave}: elemento IPR repetido")
         if len({D(str(f["IPR_CAN"])) for f in fs}) != 1: raise R.Rechazo(f"P1 {llave}: IPR_CAN no coincide")
     ppt = {(str(r.get("PPT_PRO")), str(r.get("PPT_REC"))): D(str(r.get("PPT_UPT") or 1)) for r in tablas.get("PRODUCTO_PT", [])}
     configuracion, anterior = {}, {}
+    # WIP requires a unique chain per product. Parallel closed processes are
+    # independent, but an unidentified opening balance cannot be assigned.
     for per, ordenes in sorted(productores.items()):
+        grupos = defaultdict(list)
+        for orden in ordenes:
+            if orden in objetos:
+                grupos[str(objetos[orden].get("OBJ_PRO") or orden)].append(orden)
+        for producto, ordenes_producto in grupos.items():
+            ant = anterior.get(producto)
+            tiene_wip = any(any(D(str(f["IPR_CAN"]))>0 for f in filas.get((per,o),[])) for o in ordenes_producto)
+            if len(ordenes_producto)>1 and (tiene_wip or (ant and ant[2]>0)):
+                raise R.Rechazo(f"P1 {per}/{producto}: procesos paralelos con WIP sin identificación de arrastre")
         for orden, salidas in ordenes.items():
             if orden not in objetos: continue
             obj = objetos[orden]; producto = str(obj.get("OBJ_PRO") or orden)
@@ -224,7 +237,9 @@ def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
             if len(terminadas) != 1: raise R.Rechazo(f"P1 {orden}: T18 no coincide en unidades de proceso")
             term = terminadas.pop(); fs = filas.get((per, orden), [])
             final = D(str(fs[0]["IPR_CAN"])) if fs else D(0)
-            ant = anterior.get(producto); inicial = ant[2] if ant else D(0)
+            ant = anterior.get(producto)
+            if ant and ant[0] == per: ant = None
+            inicial = ant[2] if ant else D(0)
             perdidas = inicial + iniciadas - term - final
             if perdidas < 0: raise R.Rechazo(f"P1 {orden}: flujo físico negativo")
             tasas = {D(str(r.get("CMP_MERMA") or 0))/100 for r in tablas.get("COMPONENTE", []) if str(r.get("CMP_PRO")) == producto}
@@ -445,6 +460,23 @@ def publicar(prev, periodo, corrida, kardex, nom, objetos_info, hechos=None, emp
                     cif=_f(publicados.get("CIF", 0)), importe=_f(sum(publicados.values(), D(0))),
                     elementos={e:float(m) for e,m in publicados.items()})
         if hechos is not None:
+            # El reparto P1 usa el fondo valorizado del período por recurso.
+            # No confundirlo con identificación física de lotes ni con todas
+            # las OT que fabricaron el mismo recurso en este mes.
+            origenes = set()
+            pools = res.get("origen_componentes", {})
+            for a in aristas:
+                if a["etapa"] != "P1" or a["origen"] != recurso or a["destino"] != o:
+                    continue
+                base, naturaleza = R.separar(a["elemento"])
+                pool = pools.get((recurso, o if naturaleza == "PERDIDA" else None), {})
+                origenes.update(ent for ent, montos in pool.items() if montos.get(base, D(0)))
+            fila["origenes_valorizados"] = []
+            for ent in sorted(origenes):
+                entrada = comp["ENTRADAS"].get(ent)
+                fila["origenes_valorizados"].append(dict(
+                    entrada=ent, orden=entrada["orden"] if entrada else None,
+                    periodo=entrada["periodo"] if entrada else None))
             traza = []
             for e, objetivo in publicados.items():
                 seleccion = [a for a in aristas if a["etapa"] == "P1" and a["origen"] == recurso and a["destino"] == o and R.separar(a["elemento"])[0] == e]

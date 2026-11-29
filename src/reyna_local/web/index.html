@@ -1805,13 +1805,18 @@ main#principal{padding-top:0}
         const vistos=new Set(visitados); vistos.add(orden);
         for(const consumo of c.consumos.filter(x=>x.orden===orden)) {
           const nodo=cell(padre,'details','');
-          const productoras=c.ordenes.filter(x=>x.recurso===consumo.recurso);
-          const cu=productoras.length===1 ? ` · CU S/ ${value(productoras[0].costo_unitario)}` : '';
+          const origenes=consumo.origenes_valorizados||[];
+          const productoras=c.ordenes.filter(x=>x.recurso===consumo.recurso && origenes.some(y=>y.entrada===x.entrada));
+          const cu=productoras.length===1 && origenes.length===1 ? ` · CU S/ ${value(productoras[0].costo_unitario)}` : '';
           cell(nodo,'summary',`${consumo.recurso_nombre||consumo.recurso} · S/ ${value(consumo.importe)}${cu}`);
           const t=document.createElement('table'); const h=t.createTHead().insertRow();
           ['Elemento','Origen','Destino','Etapa','Raíz','S/'].forEach(x=>cell(h,'th',x));
           const b=t.createTBody(); (consumo.traza||[]).forEach(x=>{const tr=b.insertRow(); ['elemento','origen','destino','etapa','raiz','monto'].forEach(k=>cell(tr,'td',value(x[k])));}); nodo.appendChild(t);
           for(const o of productoras) {const sub=cell(nodo,'details','');cell(sub,'summary',`${o.producto} · ${o.orden} · CU S/ ${value(o.costo_unitario)}`);arbol(sub,o.orden,vistos);}
+          for(const origen of origenes.filter(y=>!productoras.some(x=>x.entrada===y.entrada))) {
+            cell(nodo,'p',origen.orden ? `Origen valorizado de otro período: ${origen.orden} (${origen.periodo})` : `Compra o saldo inicial: ${origen.entrada}`);
+          }
+          if(!origenes.length) cell(nodo,'p','Procedencia valorizada no publicada; consulte la traza.');
         }
       };
       for(const o of (r.objetos||[]).filter(x=>x.tipo!=='COMPONENTE'&&c.consumos.some(y=>y.orden===x.codigo))) {const n=cell(root,'details',''); cell(n,'summary',`${o.producto} · ${o.codigo} · CU S/ ${value(o.costo_unitario)}`);arbol(n,o.codigo,new Set());}

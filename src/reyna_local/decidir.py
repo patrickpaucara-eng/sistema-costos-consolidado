@@ -72,11 +72,12 @@ def relevancia_10(resultado, umbral=0.10):
             for k, v in sorted(tot.items(), key=lambda x: -x[1])]
 
 
-def producir_o_tercerizar(f, unidades, precio_compra, costo_mantener=0.0, costo_transicion=0.0, componente=None, umbral=None):
+def producir_o_tercerizar(f, unidades, precio_compra, costo_mantener=0.0, costo_transicion=0.0, componente=None, umbral=None, *, fraccion_fijo_evitable=1., oportunidad_total=0.):
     """Caso 1. Costo de producir relevante = CV × unidades + CF evitable del producto; costo de comprar = (precio + mantener) ×
     unidades + transición. Ahorro de tercerizar = producir − comprar (positivo: conviene tercerizar)."""
     if componente is not None:
-        return consultar_componente(f, componente, unidades, precio_compra, umbral, costo_mantener, costo_transicion)
+        return consultar_componente(f, componente, unidades, precio_compra, umbral, costo_mantener, costo_transicion,
+                                    fraccion_fijo_evitable=fraccion_fijo_evitable, oportunidad_total=oportunidad_total)
     producir = (f["cv_unitario"] or 0) * unidades + f["cf_evitable"]
     comprar = (precio_compra + costo_mantener) * unidades + costo_transicion
     return {"costo_producir": round(producir, 2), "costo_comprar": round(comprar, 2), "ahorro_tercerizar": round(producir - comprar, 2),
@@ -236,7 +237,7 @@ def producir_o_tercerizar_componente(resultado, recursos, componente, precio_com
             "nota": "Variable = recursos V/M (o por defecto materiales y servicios directos, SUPUESTO); fijo evitable = REC_EVIT = S. Declare REC_COMPORT y REC_EVIT para precisarlo."}
 
 
-def consultar_componente(resultado, componente, unidades, precio_compra, umbral=None, costo_mantener=0., costo_transicion=0.):
+def consultar_componente(resultado, componente, unidades, precio_compra, umbral=None, costo_mantener=0., costo_transicion=0., *, fraccion_fijo_evitable=1., oportunidad_total=0.):
     """K2-3: consulta de decisión a partir del contrato REAL, sin leer el libro."""
     datos = resultado.get('costos_relevantes') or {}
     codigo = datos.get('aliases', {}).get(componente, componente)
@@ -244,17 +245,22 @@ def consultar_componente(resultado, componente, unidades, precio_compra, umbral=
     f = next((x for x in filas if x['producto'] == codigo), None)
     if not f: raise ValueError(f'No hay costo publicado de {componente}')
     if umbral is None: umbral = datos.get('umbral', 0.)
-    valores = (unidades, precio_compra, umbral, costo_mantener, costo_transicion)
+    valores = (unidades, precio_compra, umbral, costo_mantener, costo_transicion, fraccion_fijo_evitable, oportunidad_total)
     if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not isfinite(x) or x<0 for x in valores) or not unidades:
         raise ValueError('K5: unidades positivas y precios/umbral finitos no negativos')
+    if fraccion_fijo_evitable > 1:
+        raise ValueError('K5: fracción fija evitable entre 0 y 1')
     # El fijo específico del período no crece con el número de unidades de la consulta.
     fijo = datos.get('totales', {}).get(codigo, {}).get('fijo_especifico')
     if fijo is None: raise ValueError('Falta el costo fijo específico del período')
-    fabricar = f['variable']*unidades + fijo
+    fijo_evitable = fijo * fraccion_fijo_evitable
+    fabricar = f['variable']*unidades + fijo_evitable + oportunidad_total
     comprar = (precio_compra+costo_mantener)*unidades+costo_transicion
     ahorro = fabricar-comprar; unitario=ahorro/unidades
     decision = 'indiferente' if abs(unitario)<=umbral else 'tercerizar' if unitario>0 else 'producir'
     return dict(componente=codigo, unidades=unidades, variable=f['variable'], fijo_especifico=fijo, completo=f['completo'],
+                fijo_evitable=round(fijo_evitable,2), fijo_inevitable=round(fijo-fijo_evitable,2),
+                oportunidad_total=round(oportunidad_total,2), supuesto_evitabilidad=fraccion_fijo_evitable,
                 costo_producir=round(fabricar,2), costo_comprar=round(comprar,2), ahorro_tercerizar=round(ahorro,2),
                 ahorro_unitario=round(unitario,2), decision=decision, umbral=umbral,
                 horas_liberadas={a:round(h*unidades,4) for a,h in datos.get('horas_unitarias',{}).get(codigo,{}).items()},

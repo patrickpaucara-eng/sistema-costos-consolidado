@@ -154,7 +154,7 @@ def _tabla(libro, hoja):
     return [dict(zip(cab, f)) for f in filas[1:] if f and f[0] not in (None, "")]
 
 
-def leer_historia(libro, modelo):
+def leer_historia(libro, modelo, periodo_base=None):
     """OT terminadas de la familia con sus atributos y la cantidad real de cada inductor.
 
     Actividad → criterio de su regla P4C → MEDIDA de nivel OBJ (suma de meses).
@@ -178,7 +178,16 @@ def leer_historia(libro, modelo):
         fila["origenes"].add(_texto(d["OAT_ORIGEN"]).upper() or "REAL")
     if not atributos:
         return []
-    estados = {_texto(o.get("OBJ_NUM")): _texto(o.get("OBJ_EST") or "T").upper() for o in _tabla(libro, "OBJETO")}
+    objetos = {_texto(o.get("OBJ_NUM")): o for o in _tabla(libro, "OBJETO")}
+    estados = {ot: _texto(o.get("OBJ_EST") or "T").upper() for ot,o in objetos.items()}
+
+    def hasta_corte(valor):
+        if periodo_base is None:
+            return True
+        # La fecha de cierre es imprescindible para conocer si la OT
+        # estaba terminada a la fecha de cotización. No inferirla de su ID.
+        texto = str(valor or '').replace('-', '')[:6]
+        return len(texto)==6 and texto.isdigit() and texto<=periodo_base.replace('-', '')
     actividades = {_texto(a.get("ACT_COD")) for a in _tabla(libro, "ACTIVIDAD")}
     criterio_de = {}
     for r in _tabla(libro, "REGLA_REPARTO"):
@@ -187,12 +196,12 @@ def leer_historia(libro, modelo):
     materiales = {_texto(r.get("REC_COD")) for r in _tabla(libro, "RECURSO")}
     medidas = {}
     for m in _tabla(libro, "MEDIDA"):
-        if _texto(m.get("MED_NIVEL")) == "OBJ":
+        if _texto(m.get("MED_NIVEL")) == "OBJ" and hasta_corte(m.get("MED_PER")):
             clave = (_texto(m.get("MED_CRIT")), _texto(m.get("MED_DEST")))
             medidas[clave] = medidas.get(clave, 0.0) + _numero(m.get("MED_CAN"), "MEDIDA.MED_CAN")
     consumos = {}
     eventos = {e.get("EVE_NUM"): _texto(e.get("EVE_OBJ")) for e in _tabla(libro, "EVENTO")
-               if _texto(e.get("EVE_TRX")) == "T15"}
+               if _texto(e.get("EVE_TRX")) == "T15" and hasta_corte(e.get("EVE_PER"))}
     for li in _tabla(libro, "LINEA"):
         ot = eventos.get(li.get("LIN_EVE"))
         if ot:
@@ -212,7 +221,7 @@ def leer_historia(libro, modelo):
 
     historia = []
     for ot in sorted(atributos):
-        if estados.get(ot) not in ESTADOS_TERMINADOS:
+        if estados.get(ot) not in ESTADOS_TERMINADOS or not hasta_corte(objetos[ot].get("OBJ_FEC_TER")):
             continue                  # OT abierta o inexistente: su consumo aún no es un hecho completo
         historia.append({"objeto": ot, "atributos": atributos[ot]["valores"],
                          "origen": "SUPUESTO" if "SUPUESTO" in atributos[ot]["origenes"] else "REAL",

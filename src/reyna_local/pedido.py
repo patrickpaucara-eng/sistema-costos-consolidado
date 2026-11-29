@@ -255,25 +255,12 @@ def cotizar_componentes(libro, resultado, medidas, pedido):
     if not isinstance(items,list) or not items: raise ValueError('Indica componentes y cantidades')
     unit={x['producto']:x for x in p['costos_unitarios']}; alias=c['aliases']; recetas=defaultdict(list)
     for x in p['recetas']: recetas[x['producto']].append(x)
-    # Los coproductos de una colada comparten horas: el lote necesario es el máximo
-    # de las demandas/ratios, no la suma de dos recetas de fundición.
     from .niveles import _leer
-    salidas=defaultdict(dict)
-    for f in _leer(libro,['PRODUCTO_PT'])['PRODUCTO_PT']:
-        salidas[f['PPT_PRO']][f['PPT_REC']]=float(f.get('PPT_UPT') or 1)
-    conjuntos={rec:(prod,ratio) for prod,rs in salidas.items() if len(rs)>1 for rec,ratio in rs.items()}
-    demanda_conjunta=defaultdict(lambda:defaultdict(float))
+    from .carga_conjunta import ratios_conjuntos, explotar
+    conjuntos = ratios_conjuntos(_leer(libro,['PRODUCTO_PT'])['PRODUCTO_PT'],
+                                  resultado.get('empresa',{}).get('codigo'))
+    demanda = defaultdict(float)
     horas=defaultdict(float); avisos=[]; lineas=[]; piso=0.; completo=0.; preliminar=False; piso_conocido=True
-    def carga(cod,q,camino):
-        if cod in camino: raise ValueError('Ciclo de receta')
-        for x in recetas[cod]:
-            n=q*x['cantidad']*(1+x['merma'])
-            if x['tipo']=='ACTIVIDAD': horas[x['insumo']]+=n
-            elif x['tipo']=='COMPONENTE':
-                if x['insumo'] in recetas: carga(x['insumo'],n,camino|{cod})
-                elif x['insumo'] in conjuntos:
-                    pr,ratio=conjuntos[x['insumo']]; demanda_conjunta[pr][x['insumo']]+=n/ratio
-                else: avisos.append(f"{x['insumo']}: falta receta independiente para carga interna")
     for it in items:
         if isinstance(it,(list,tuple)) and len(it)==2: it={'componente':it[0],'cantidad':it[1]}
         if not isinstance(it,dict): raise ValueError('Componente inválido')
@@ -282,10 +269,7 @@ def cotizar_componentes(libro, resultado, medidas, pedido):
             u=unit[cod]; monto=q*u['completo']; piso+=q*(u['variable']+u['fijo_especifico']); completo+=monto
             lineas.append(dict(tipo='componente',codigo=cod,cantidad=q,tasa=u['completo'],importe=round(monto,2),fuente='REAL'))
             if it.get('fabricar',True):
-                if cod in recetas: carga(cod,q,set())
-                elif cod in conjuntos:
-                    pr,ratio=conjuntos[cod]; demanda_conjunta[pr][cod]+=q/ratio
-                else: avisos.append(f'{cod}: sin receta de fabricación interna')
+                demanda[cod] += q
         else:
             from openpyxl import load_workbook
             from .atributos import leer_modelos, leer_historia, resolver_atributos, estimar, K_CREDIBILIDAD
@@ -293,7 +277,7 @@ def cotizar_componentes(libro, resultado, medidas, pedido):
             try:
                 modelos=leer_modelos(wb); fam=it.get('familia') or nombre
                 if fam not in modelos: raise ValueError(f'{nombre}: sin costo REAL ni familia ATR')
-                mod=modelos[fam]; at,_=resolver_atributos(mod,it.get('atributos') or {},it.get('items') or []); est=estimar(mod,leer_historia(wb,mod),at,it.get('credibilidad_k',K_CREDIBILIDAD))
+                mod=modelos[fam]; at,_=resolver_atributos(mod,it.get('atributos') or {},it.get('items') or []); est=estimar(mod,leer_historia(wb,mod,resultado['periodo_actual']),at,it.get('credibilidad_k',K_CREDIBILIDAD))
             finally: wb.close()
             # ATR con ítems explícitos ya devuelve cantidades agregadas. Sin ítems,
             # los atributos describen una unidad y se escalan a la cantidad pedida.
@@ -306,9 +290,10 @@ def cotizar_componentes(libro, resultado, medidas, pedido):
                 for a,v in aa.items(): horas[a]+=v
             avisos.extend(est['avisos'])
             lineas.append(dict(tipo='componente',codigo=nombre,cantidad=q,tasa=monto/q,importe=monto,fuente='PRELIMINAR ATR',credibilidad=est['k'],detalle=est['lineas'])); preliminar=True
-    for pr,dem in list(demanda_conjunta.items()):
-        if pr in recetas: carga(pr,max(dem.values()),set())
-        else: avisos.append(f'{pr}: sin receta de proceso conjunto')
+    carga, faltantes_carga, _ = explotar(recetas, conjuntos, demanda)
+    for actividad, q in carga.items():
+        horas[actividad] += q
+    avisos.extend(faltantes_carga)
     propias=pedido.get('actividades') or {}; mat=pedido.get('materiales') or {}
     base=cotizar(resultado,medidas,propias,mat,pedido.get('precio_mercado') or 0,pedido.get('margen_objetivo') or 0,producto=pedido.get('producto'))
     completo+=base['costo_pedido']; lineas+=base['lineas']; pi=piso_lineas(resultado,base['lineas'],pedido.get('producto')); piso_conocido=piso_conocido and pi is not None; piso+=pi or 0
