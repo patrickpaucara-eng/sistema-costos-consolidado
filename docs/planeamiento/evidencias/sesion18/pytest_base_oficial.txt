@@ -1,0 +1,2219 @@
+...................................FF..................F.FFF.F.FFF...... [ 23%]
+...............................FFFFFF.F....FFF.F.F.F.F..........FF..F.F. [ 46%]
+........FFFFFF.....F.F...F.....FF..F....................F..FFFF......... [ 69%]
+..FFFFFFF......F...............FFF......FFF......F...F...FFF............ [ 92%]
+.......F..............FF.                                                [100%]
+==================================== ERRORS ====================================
+________ ERROR collecting tests/planeamiento/legado/test_calculadora.py ________
+ImportError while importing test module '/tmp/b18_compare/tests/planeamiento/legado/test_calculadora.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/planeamiento/legado/test_calculadora.py:13: in <module>
+    from planeamiento.legado.calculadora import (cambiar_parametro, desviacion, estados_proyectados, evaluar_inversion, plan,
+src/planeamiento/legado/calculadora.py:33: in <module>
+    import pulp
+E   ModuleNotFoundError: No module named 'pulp'
+__________ ERROR collecting tests/planeamiento/legado/test_lineas.py ___________
+ImportError while importing test module '/tmp/b18_compare/tests/planeamiento/legado/test_lineas.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/planeamiento/legado/test_lineas.py:30: in <module>
+    from planeamiento.legado import calculadora as C  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/legado/calculadora.py:33: in <module>
+    import pulp
+E   ModuleNotFoundError: No module named 'pulp'
+=================================== FAILURES ===================================
+_____________________ test_c39_cbc_respeta_libre_h_y_stock _____________________
+
+    def test_c39_cbc_respeta_libre_h_y_stock():
+        """Dos OT de 2 h no caben en 3 h libres de un mes; stock 2→1→0; UN 140."""
+        d = leer_a(FIXTURE, plan=plan())['modelo']
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_c39_consume.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdef907230>, c = {2: 1}
+tiempo = 29.99999950900019
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_c39_cbc_sin_stock_es_infactible _____________________
+
+    def test_c39_cbc_sin_stock_es_infactible():
+        """Stock 1 y dos consumos obligatorios de 1: no se inventan compras."""
+        b = bloque()
+        b['stock'][0].update(cantidad=1, valor=10)
+        b['huella'] = huella(b)
+>       assert optimizar(armar_modelo(b, plan()), backend='pulp')['estado'] == 'Infeasible'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_c39_consume.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdfc712490>, c = {2: 1}
+tiempo = 29.99999939899999
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_______________________ test_n8_n9_n10_flujos_pers[pulp] _______________________
+
+backend = 'pulp'
+
+    @pytest.mark.parametrize('backend', ['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
+    def test_n8_n9_n10_flujos_pers(backend):
+        """Instancia n8 n9 n10 flujos pers. Esperado: r['estado'] == 'Optimal'; r['caja'] == pytest.approx([190, 185])."""
+        d = modelo()
+        d['aportes'] = [10, 0]
+        d['dividendos'] = [0, 5]
+>       r = optimizar(d, backend=backend)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_cierre_s4.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdfc712fd0>, c = {1: 1}
+tiempo = 29.99999971000011
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_________________ test_n0_n9_replay_conciliacion_y_exportacion _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_n0_n9_replay_conciliacion0')
+
+    def test_n0_n9_replay_conciliacion_y_exportacion(tmp_path):
+        """Instancia n0 n9 replay conciliacion y exportacion. Esperado: c.registrar(pago())['corrida']['estado'] == 'Optimal'; not c.registrar(pago('E2', 999))['aceptado']."""
+        p = tmp_path / 'snapshot.json'
+        c = Coordinador(p, estado=apertura(), modelo=modelo(), version_a='A-DEMO', adaptador=adaptar_demo, backend='pulp')
+>       assert c.registrar(pago())['corrida']['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_cierre_s4.py:98: AssertionError
+_______________ test_n10_api_interna_snapshot_extremo_a_extremo ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_n10_api_interna_snapshot_0')
+
+    def test_n10_api_interna_snapshot_extremo_a_extremo(tmp_path):
+        """C6: misma transacción y exportación que la prueba HTTP, sin servidor."""
+        p = tmp_path / 'api.json'
+        sesion = SesionPlaneamiento(p, backend='pulp', adaptador=adaptar_demo)
+        assert sesion.procesar('cargar', dict(datos=modelo(), estado=apertura(), version_a='A-DEMO'))['cargado']
+>       assert sesion.procesar('evento', pago())['corrida']['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_cierre_s4.py:132: AssertionError
+__________________________ test_n10_plan_xlsx_vistas ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_n10_plan_xlsx_vistas0')
+
+    def test_n10_plan_xlsx_vistas(tmp_path):
+        """Instancia n10 plan xlsx vistas. Esperado: r['estado'] == 'Optimal'; {'FLUJOS', 'PRES'} <= set(w.sheetnames)."""
+        p = tmp_path / 'entrada.xlsx'
+        q = tmp_path / 'salida.xlsx'
+        escribir(p, modelo(), version_a='A-DEMO', fuente='[SUPUESTO: falta C39]')
+>       r = ejecutar(p, q, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_cierre_s4.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/plan_operativo.py:192: in ejecutar
+    r = optimizar(d, backend=backend, tiempo=tiempo)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf3f2cf0>, c = {1: 1}
+tiempo = 29.99999968899988
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+__________________ test_n10_excel_coordinador_ciclo_completo ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_n10_excel_coordinador_cic0')
+
+    def test_n10_excel_coordinador_ciclo_completo(tmp_path):
+        """Instancia n10 excel coordinador ciclo completo. Esperado: s.procesar('inicial', {})['estado'] == 'Optimal'; s.procesar('aprobar', dict(id='V-0', revision=0, gerente='G'))['estado'] == 'vigente'."""
+        p = tmp_path / 'entrada.xlsx'
+        escribir(p, modelo(), version_a='A-DEMO', fuente='[SUPUESTO: falta C39]')
+        s = SesionPlaneamiento(tmp_path / 'snapshot.json', backend='pulp', adaptador=adaptar_demo)
+        s.cargar_xlsx(p, estado=apertura())
+>       assert s.procesar('inicial', {})['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_cierre_s4.py:176: AssertionError
+___________ test_n0_rectificacion_replay_preserva_original_y_version ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_n0_rectificacion_replay_p0')
+
+    def test_n0_rectificacion_replay_preserva_original_y_version(tmp_path):
+        """Instancia n0 rectificacion replay preserva original y version. Esperado: c.estado() == s; r['estado'] == 'Optimal'."""
+        c = Coordinador(tmp_path / 's.json', estado=apertura(), modelo=modelo(), version_a='A-DEMO', adaptador=adaptar_demo, backend='pulp')
+        c.registrar(pago())
+>       c.aprobar('V-1', 1, 'G')
+
+tests/planeamiento/test_cierre_s4.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/coordinador.py:405: in aprobar
+    self._borrador_valido(s, id_borrador, revision, gerente)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.coordinador.Coordinador object at 0x7efddf627230>
+s = {'apertura': {'compromisos': {}, 'documentos': {'D': {'saldo': 30, 'tipo': 'PAGAR'}}, 'hechos': {}, 'parametros': {}, ..., 'hechos': {'E': {'documento': 'D', 'fecha': '2026-11-29', 'id': 'E', 'monto': 10, ...}}, 'parametros': {}, ...}, ...}
+id_borrador = 'V-1', revision = 1, gerente = 'G'
+
+    def _borrador_valido(self, s, id_borrador, revision, gerente):
+        """Control CAS y hechos pendientes para cualquier decisión K4."""
+        b = s['borrador']
+        if any(x.get('estado', 'pendiente') == 'pendiente' for x in s['hechos_pendientes'].values()):
+            raise ValueError('hechos por conciliar antes de aprobar')
+        if (not isinstance(gerente, str) or not gerente.strip() or b is None
+                or b['estado'] != 'borrador' or b['id'] != id_borrador or revision != s['revision'] or b['revision'] != revision):
+>           raise ValueError('borrador obsoleto o aprobación K4 inválida')
+E           ValueError: borrador obsoleto o aprobación K4 inválida
+
+src/planeamiento/coordinador.py:385: ValueError
+________________ test_n9_reconstruye_modelo_si_falla_adaptador _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_n9_reconstruye_modelo_si_0')
+
+    def test_n9_reconstruye_modelo_si_falla_adaptador(tmp_path):
+        """Instancia n9 reconstruye modelo si falla adaptador. Esperado: c.registrar(pago())['corrida']['estado'] == 'bloqueada'; c.registrar(pago('E2', 5))['corrida']['estado'] == 'Optimal'."""
+    
+        def falla(m, e, h):
+            raise ValueError('fuente temporalmente ausente')
+        p = tmp_path / 's.json'
+        c = Coordinador(p, estado=apertura(), modelo=modelo(), version_a='A-DEMO', adaptador=falla, backend='pulp')
+        assert c.registrar(pago())['corrida']['estado'] == 'bloqueada'
+    
+        def incremental(m, e, h):
+            m['caja_inicial'] -= h['monto']
+            return m
+        c = Coordinador(p, adaptador=incremental, backend='pulp')
+>       assert c.registrar(pago('E2', 5))['corrida']['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_cierre_s4.py:236: AssertionError
+________________ test_n5_balance_generico_conciliado_con_optimo ________________
+
+    def test_n5_balance_generico_conciliado_con_optimo():
+        """Instancia n5 balance generico conciliado con optimo. Esperado: e[0]['activo'] == 180 and e[0]['neto'] == 80 and (e[1]['patrimonio'] == 180) and (e[1]['neto'] == 0)."""
+        from planeamiento.estado_optimo import proyectar_optimo
+        d = modelo()
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_cierre_s4.py:243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf63a5d0>, c = {1: 1}
+tiempo = 29.99999961000003
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_______________________ test_n8_instancia_d_actividades ________________________
+
+    def test_n8_instancia_d_actividades():
+        """Instancia n8 instancia d actividades. Esperado: r['estado'] == 'Optimal'; sorted(r['programacion'].values()) == [0, 1]."""
+        d = _base()
+        d['capacidad'] = {'BOB': [2, 2], 'PRU': [1, 1]}
+        d['ordenes'] = [_ot(i, [200, 190], 30, actividades={'BOB': {'BOB': 1}, 'PRU': {'PRU': 1}}) for i in ('A', 'B')]
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf63b7a0>
+c = {3: 1, 9: 1}, tiempo = 29.999999690000095
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_________________________ test_n8_instancia_e_prestamo _________________________
+
+    def test_n8_instancia_e_prestamo():
+        """Instancia n8 instancia e prestamo. Esperado: r['estado'] == 'Optimal'; r['prestamos']['0:P'] == 4000."""
+        d = _base(3, gasto_devengado=[2500, 0, 0], pagos_externos=[2500, 0, 0], cobros_externos=[0, 3000, 8000], ingreso_devengado_externo=[0, 3000, 8000], perfiles=[dict(id='P', multiplo=1000, limite=5000, coef=[(0.5, 0.01), (0.5, 0.005)])])
+        d['caja_inicial'] = 0
+        d['caja_min'] = 1000
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf457a10>, c = {}
+tiempo = 29.999999609000042
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+______________________ test_n8_instancia_g_contradiccion _______________________
+
+    def test_n8_instancia_g_contradiccion():
+        """Instancia n8 instancia g contradiccion. Esperado: optimizar(d, backend='pulp', criterio='neto_con_multa')['programacion'] == {'A': 0}; a['programacion'] == {'A': 0} and a['utilidad'] == pytest.approx(25)."""
+        d = _base()
+        o = _ot('A', 100, [75, 60])
+        d['ordenes'] = [o]
+        o['multa'] = 20
+>       assert optimizar(d, backend='pulp', criterio='neto_con_multa')['programacion'] == {'A': 0}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:217: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf456b30>
+c = {0: -25.0, 1: -20.0, 5: 1.0}, tiempo = 29.999999619000164
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________________________ test_n8_instancia_a_ir ____________________________
+
+    def test_n8_instancia_a_ir():
+        """Instancia n8 instancia a ir. Esperado: r['impuesto'] == pytest.approx([0, im]); r['utilidad'] == pytest.approx(u)."""
+        d = _base(ejercicios=[[0], [1]], ir=0.3)
+        d['ordenes'] = [_ot('A', 100, 200, ventana=[0]), _ot('B', 200, 80, ventana=[1])]
+        for s, im, u in [('A', 6, 14), ('B', 18, 2), ('SIN', 36, -16)]:
+>           r = optimizar(d | {'arrastre': s}, backend='pulp')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdde29eea0>
+c = {1: 1, 3: 1}, tiempo = 29.999999648999847
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________________ test_n8_instancia_b_igv ____________________________
+
+    def test_n8_instancia_b_igv():
+        """Instancia n8 instancia b igv. Esperado: r['caja'] == pytest.approx([182, 370]); r['impuesto'] == pytest.approx([30])."""
+        d = _base(igv=0.18, igv_plazo=0, ir=0.3)
+        d['caja_inicial'] = 300
+        d['ordenes'] = [_ot('A', 100, 200, ventana=[0], receta={'M': 1}), _ot('B', 200, 0, ventana=[1])]
+        d['ordenes'][0]['pago_operativo'] = 0
+        d['materiales'] = {'M': dict(inicial=0, limite_compra=[1, 0], precio_compra_a=200)}
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:240: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf61f710>
+c = {1: 1, 3: 1}, tiempo = 29.99999965899997
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+__________________________ test_n8_dominancia_pequena __________________________
+
+    def test_n8_dominancia_pequena():
+        """Instancia n8 dominancia pequena. Esperado: r['estado'] == s['estado'] == 'Optimal'; s['utilidad'] >= r['utilidad']."""
+        d = _base()
+        d['ordenes'] = [_ot('A', [100, 120], 20)]
+        d['ordenes'][0]['entrega'] = 1
+>       r = optimizar(d, backend='pulp', fijaciones={'z:A:0': 1})
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf61eed0>, c = {}
+tiempo = 29.999999638999952
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_________________________ test_n9_programacion_cercana _________________________
+
+    def test_n9_programacion_cercana():
+        """Instancia n9 programacion cercana. Esperado: r['estado'] == 'Optimal' and r['cambios'] == 1; {x['id']: x['inicio'] for x in r['programacion']} == {'A': 0, 'B': 2}."""
+        from planeamiento.programacion import programar
+        ts = [dict(id='A', duracion=2, recursos=['M1'], comunicado=['M1', 0], en_curso=True), dict(id='B', duracion=1, recursos=['M1', 'M2'], predecesoras=['A'], comunicado=['M1', 2])]
+>       r = programar(ts, {'M1': [1, 1, 0, 1], 'M2': [1, 1, 1, 1]}, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:276: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/programacion.py:102: in programar
+    estado, x = m.resolver(f['cambio'], backend, restante)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf436db0>
+c = {1: 1, 2: 1, 3: 1, 4: 1, ...}, tiempo = 9.999916904999964
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_______________________ test_n8_instancia_c_reconstruida _______________________
+
+    def test_n8_instancia_c_reconstruida():
+        """Instancia n8 instancia c reconstruida. Esperado: r['caja'] == pytest.approx([19.2, 97.6]); r['utilidad'] == pytest.approx(97.6)."""
+        d = _base()
+        d['caja_inicial'] = 0
+        o = _ot('A', 100, 0, ventana=[0], cobranza=[(0, 0.192), (1, 0.784)], descuento=0.008, incobrable=0.016)
+        d['ordenes'] = [o]
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:321: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf44b3e0>, c = {1: 1}
+tiempo = 29.999999678999984
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_______________________ test_n8_instancia_f_reconstruida _______________________
+
+    def test_n8_instancia_f_reconstruida():
+        """Instancia n8 instancia f reconstruida. Esperado: r['caja'] == pytest.approx([0, 50]); r['cxc_terminal'] == pytest.approx(100)."""
+        d = _base()
+        d['caja_inicial'] = 0
+        d['ordenes'] = [_ot('A', 150, 0, ventana=[0], cobranza=[(1, 1 / 3), (2, 1 / 3), (3, 1 / 3)])]
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_n1_n11.py:330: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf441c70>, c = {1: 1}
+tiempo = 29.99999963900018
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_________________________ test_matriz_certifica[pulp] __________________________
+
+backend = 'pulp'
+
+    @pytest.mark.parametrize('backend', ['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
+    def test_matriz_certifica(backend):
+        """Instancia matriz certifica. Esperado: e == 'Optimal' and m.verificar(v); not m.verificar([0.5])."""
+        m = Modelo()
+        x = m.var('x', 0, 1, True)
+        m.restr({x: 1}, 1, 1)
+>       e, v = m.resolver({x: 1}, backend, 2)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_robustez_sesion3.py:25: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf443890>, c = {0: 1}
+tiempo = 2
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________ test_marbell_politica_y_dominancia[pulp] ___________________
+
+backend = 'pulp'
+
+    @pytest.mark.parametrize('backend', ['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
+    def test_marbell_politica_y_dominancia(backend):
+        """Instancia marbell politica y dominancia. Esperado: r['estado'] == 'Optimal' and r['dominancia'] and r['politica_factible']; r['utilidad_politica'] == pytest.approx(1166325.618151)."""
+>       r = comparar(backend=backend)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_robustez_sesion3.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/dominancia_marbell.py:57: in comparar
+    ep, xp = m.resolver(ob, backend, tiempo)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdde1ea5d0>
+c = {100: 1, 106: 1, 112: 1, 118: 1, ...}, tiempo = 30
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________ test_integrado_respeta_fino_y_caja[pulp] ___________________
+
+backend = 'pulp'
+
+    @pytest.mark.parametrize('backend', ['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
+    def test_integrado_respeta_fino_y_caja(backend):
+        """Instancia integrado respeta fino y caja. Esperado: r['estado'] == 'Optimal' and r['programacion'] == {'A': 1}; f['b']['inicio'] >= f['a']['inicio'] + 1."""
+        d = base()
+        d['capacidad'] = {'R': [2, 2], 'S': [2, 2]}
+        d['ordenes'] = [ot(actividades={'a': {'R': 1, 'S': 1}, 'b': {'R': 1}})]
+        d['cercano'] = dict(periodos=[0, 0, 1, 1], capacidad={'R': [1, 0, 1, 1], 'S': [0, 0, 1, 1]}, tareas=[dict(id='a', ot='A', actividad='a', duracion=1, recursos=['R', 'S']), dict(id='b', ot='A', actividad='b', duracion=1, recursos=['R'], predecesoras=['a'])])
+>       r = optimizar(d, backend=backend)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_robustez_sesion3.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdefa0e850>, c = {4: 1}
+tiempo = 29.999999159000026
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________ test_cotas_derivadas_y_terminales[pulp] ____________________
+
+backend = 'pulp'
+
+    @pytest.mark.parametrize('backend', ['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
+    def test_cotas_derivadas_y_terminales(backend):
+        """Instancia cotas derivadas y terminales. Esperado: r['estado'] == 'Optimal'; r['cxc_terminal'] == pytest.approx(118)."""
+        d = base(igv=0.18, ir=0.3, igv_plazo=2, ir_pago={'0': 2}, perdidas_apertura={'-1': 20}, materiales={'M': dict(inicial=0, limite_compra=[1, 0], precio_compra_a=10, plazo_pago=3)})
+        d['ordenes'] = [ot(ventana=[0], receta={'M': 1}, cobranza=[(3, 1)])]
+>       r = optimizar(d, backend=backend)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_robustez_sesion3.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdde1b42d0>, c = {1: 1}
+tiempo = 29.999999668999862
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+______________________ test_comparacion_enumeracion[pulp] ______________________
+
+backend = 'pulp'
+
+    @pytest.mark.parametrize('backend', ['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
+    def test_comparacion_enumeracion(backend):
+        """Instancia comparacion enumeracion. Esperado: r['estado'] == 'Optimal'; tuple(r['niveles']) == pytest.approx(k)."""
+        rng = Random(97)
+        for i in range(5):
+            d = base(3)
+            d['capacidad'] = {'R': [1, 1, 1]}
+            d['ordenes'] = [ot(str(j), precio_total=[rng.randrange(70, 140) for _ in range(3)], entrega=rng.randrange(3), multa=rng.randrange(1, 5), actividades={'a': {'R': 1}}) for j in range(3)]
+    
+            def key(ts):
+                tard = [max(0, t - o['entrega']) for t, o in zip(ts, d['ordenes'])]
+                mul = sum((a * o['multa'] for a, o in zip(tard, d['ordenes'])))
+                u = sum((o['precio_total'][t] - 20 for t, o in zip(ts, d['ordenes']))) - mul
+                return (sum(tard), mul, -u)
+            k = min((key(ts) for ts in product(range(3), repeat=3) if len(set(ts)) == 3))
+>           r = optimizar(d, backend=backend)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_robustez_sesion3.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdddfefed0>
+c = {2: 1, 4: 2, 10: 1}, tiempo = 29.99999962999982
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________ test_coordinador_persistencia_aprobacion_y_obsolescencia ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_coordinador_persistencia_0')
+
+    def test_coordinador_persistencia_aprobacion_y_obsolescencia(tmp_path):
+        """Instancia coordinador persistencia aprobacion y obsolescencia. Esperado: r['corrida']['estado'] == 'Optimal'; s['borrador']['estado'] == 'borrador' and s['vigente'] is None."""
+        f = tmp_path / 's.json'
+        d = base()
+        d['ordenes'] = [ot()]
+    
+        def adaptar(m, e, h):
+            m['caja_inicial'] = float(e['tesoreria']['T'])
+            return m
+        c = Coordinador(f, estado=dict(documentos={'D': dict(tipo='PAGAR', saldo=30)}, tesoreria={'T': 100}), modelo=d, version_a='A1', adaptador=adaptar, backend='pulp')
+        r = c.registrar(pago())
+>       assert r['corrida']['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_robustez_sesion3.py:131: AssertionError
+__________________ test_coordinador_conserva_hecho_sin_solver __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_coordinador_conserva_hech0')
+
+    def test_coordinador_conserva_hecho_sin_solver(tmp_path):
+        """Instancia coordinador conserva hecho sin solver. Esperado: r['aceptado'] and r['alertas'] and (r['corrida']['estado'] == 'bloqueada'); c.estado()['estado']['tesoreria']['T'] == -5."""
+        f = tmp_path / 's.json'
+        c = Coordinador(f, estado=dict(documentos={'D': dict(tipo='PAGAR', saldo=20)}, tesoreria={'T': 5}), modelo=base(), version_a='A1', backend='pulp')
+        r = c.registrar(pago())
+        assert r['aceptado'] and r['alertas'] and (r['corrida']['estado'] == 'bloqueada')
+        assert c.estado()['estado']['tesoreria']['T'] == -5
+        assert c.estado()['borrador'] is None
+        c = Coordinador(f, adaptador=lambda m, e, h: m | {'caja_inicial': float(e['tesoreria']['T'])}, backend='pulp')
+        r = c.reintentar()
+>       assert r['estado'] == 'Infeasible'
+E       AssertionError: assert 'bloqueada' == 'Infeasible'
+E         
+E         - Infeasible
+E         + bloqueada
+
+tests/planeamiento/test_robustez_sesion3.py:157: AssertionError
+_______________________ test_n2_n10_intercambio_generico _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_n2_n10_intercambio_generi0')
+
+    def test_n2_n10_intercambio_generico(tmp_path):
+        """Instancia n2 n10 intercambio generico. Esperado: x['ordenes'] == d['ordenes'] and meta['Version A'] == 'FIXTURE-A'; f['ORDENES:A'].startswith('[SUPUESTO]')."""
+        from planeamiento.plan_operativo import escribir, leer, ejecutar
+        from openpyxl import load_workbook
+        p = tmp_path / 'plan.xlsx'
+        q = tmp_path / 'salida.xlsx'
+        d = base()
+        d['ordenes'] = [ot()]
+        escribir(p, d, version_a='FIXTURE-A', fuente='[SUPUESTO] datos sintéticos')
+        x, meta, f = leer(p)
+        assert x['ordenes'] == d['ordenes'] and meta['Version A'] == 'FIXTURE-A'
+        assert f['ORDENES:A'].startswith('[SUPUESTO]')
+>       assert ejecutar(p, q, backend='pulp')['estado'] == 'Optimal'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_robustez_sesion3.py:191: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/plan_operativo.py:192: in ejecutar
+    r = optimizar(d, backend=backend, tiempo=tiempo)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf398fd0>, c = {1: 1}
+tiempo = 29.999999618999937
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_rechazo_hecho_invalida_borrador _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_rechazo_hecho_invalida_bo0')
+
+    def test_rechazo_hecho_invalida_borrador(tmp_path):
+        """Instancia rechazo hecho invalida borrador. Esperado: c.estado()['borrador']; not c.registrar(pago('E2') | {'monto': 999})['aceptado']."""
+        f = tmp_path / 's.json'
+        c = Coordinador(f, estado=dict(documentos={'D': dict(tipo='PAGAR', saldo=30)}, tesoreria={'T': 100}), modelo=base(), version_a='A1', adaptador=lambda m, e, h: m | {'caja_inicial': float(e['tesoreria']['T'])}, backend='pulp')
+        c.registrar(pago())
+>       assert c.estado()['borrador']
+E       assert None
+
+tests/planeamiento/test_robustez_sesion3.py:215: AssertionError
+_____________________ test_oraculo_multinivel_coproductos ______________________
+
+    def test_oraculo_multinivel_coproductos():
+        """Enumeración directa de precedencias F+2<=M, M+1<=C, C+1<=5."""
+        d=escenario()
+        factibles=[(f,m,c) for f,m,c in product(range(4),range(5),range(5))
+                   if f+2<=m and m+1<=c and c+1<=5 and m>=2]
+        mejor=min(factibles,key=lambda p:p[0]+2+p[1]+1+p[2]+1)
+        assert mejor==(0,2,3)
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdef716250>, c = {}
+tiempo = 9.999999639999942
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+__________________ test_fundicion_cruza_periodos_sin_duplicar __________________
+
+    def test_fundicion_cruza_periodos_sin_duplicar():
+        """Una parada fuerza F en 1..3; sus dos horas se imputan una por período."""
+        d=escenario()
+        d['capacidad']['R1'][0]=0
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddf410dd0>, c = {}
+tiempo = 9.999999498999841
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________ test_no_inventar_stock_o_caja[aluminio] ____________________
+
+causa = 'aluminio'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdde159250>, c = {}
+tiempo = 9.999999378999973
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_no_inventar_stock_o_caja[cobro] _____________________
+
+causa = 'cobro'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddded02d0>, c = {}
+tiempo = 9.999999658999968
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_no_inventar_stock_o_caja[plazo] _____________________
+
+causa = 'plazo'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddde80950>, c = {}
+tiempo = 9.99999964000017
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_________________ test_no_inventar_stock_o_caja[doble_consumo] _________________
+
+causa = 'doble_consumo'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdddf96bd0>, c = {}
+tiempo = 9.999999659999958
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_reprograma_sin_mover_iniciadas ______________________
+
+    def test_reprograma_sin_mover_iniciadas():
+        d=escenario()
+>       a=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdefa3dd50>, c = {}
+tiempo = 9.9999994289999
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________________ test_diagnostico_red_identifica_grupo _____________________
+
+    def test_diagnostico_red_identifica_grupo():
+        d=escenario()
+        d['stock']['AL']=0
+>       r=diagnosticar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:450: in diagnosticar_red
+    return nucleo_conflicto(m,grupos,backend=backend,tiempo=tiempo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:49: in nucleo_conflicto
+    estado = _probar(modelo,grupos,activos,limite,backend)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:34: in _probar
+    estado,_ = _submodelo(modelo,filas).resolver({},backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddde89950>, c = {}
+tiempo = 9.999998947999984
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________ test_c39_carro_completo_desde_componentes_publicados _____________
+
+    def test_c39_carro_completo_desde_componentes_publicados():
+        """Un carro: cuatro componentes internos, 9 actividades y bloque/culata en stock."""
+        from planeamiento.red_c39 import ensayar_red_c39
+        b,d,k=_real_red()
+>       r=ensayar_red_c39(b,d,**k,backend='pulp',tiempo=30)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_c39.py:124: in ensayar_red_c39
+    return planificar_red(d,backend=backend,tiempo=tiempo) | {'origen_c39':origen}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdddf94b50>, c = {}
+tiempo = 29.999999448999915
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________________ test_nucleo_y_deficit_sin_mutar_modelo ____________________
+
+    def test_nucleo_y_deficit_sin_mutar_modelo():
+        """x>=5 y x<=3: falta capacidad 2; la fila x<=10 es redundante."""
+        m=Modelo()
+        x=m.var('horas',0,20)
+        m.restr({x:1},l=5)
+        m.restr({x:1},u=3)
+        m.restr({x:1},u=10)
+        original=deepcopy(m.filas)
+>       r=nucleo_conflicto(m,{'demanda':[0],'capacidad':[1],'otra':[2]},backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s11.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/conflictos.py:49: in nucleo_conflicto
+    estado = _probar(modelo,grupos,activos,limite,backend)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:34: in _probar
+    estado,_ = _submodelo(modelo,filas).resolver({},backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdefa3fb50>, c = {}
+tiempo = 9.999998937999862
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_______________ test_conflicto_con_otras_causas_no_inventa_cero ________________
+
+    def test_conflicto_con_otras_causas_no_inventa_cero():
+        m=Modelo()
+        x=m.var('x',0,10)
+        y=m.var('y',0,10)
+        m.restr({x:1},l=5)
+        m.restr({x:1},u=3)
+        m.restr({y:1},l=5)
+        m.restr({y:1},u=3)
+>       assert deficit_fila(m,1,'superior',backend='pulp')['deficit'] is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s11.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/conflictos.py:82: in deficit_fila
+    estado,x = m.resolver(term(j,1),backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdefa3f650>, c = {2: 1}
+tiempo = 10
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________________ test_diagnostico_matriz_real_agregada _____________________
+
+    def test_diagnostico_matriz_real_agregada():
+        b=bloque()
+        b['stock'][0].update(cantidad=1,valor=10)
+        b['huella']=huella(b)
+>       r=diagnosticar_modelo(armar_modelo(b,plan()),backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s11.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/diagnostico.py:91: in diagnosticar_modelo
+    resultado = nucleo_conflicto(m,grupos,backend=backend,tiempo=tiempo)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:49: in nucleo_conflicto
+    estado = _probar(modelo,grupos,activos,limite,backend)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:34: in _probar
+    estado,_ = _submodelo(modelo,filas).resolver({},backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdddf97050>, c = {}
+tiempo = 9.999999479000053
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________ test_c8_reprogramacion_20_ot_3_recursos_48_turnos_cbc _____________
+
+record_property = <function record_property.<locals>.append_property at 0x7efdde12d6c0>
+
+    def test_c8_reprogramacion_20_ot_3_recursos_48_turnos_cbc(record_property):
+        """Cronometra la reoptimización tras la falla de R2 desde el turno 5."""
+        recursos = ['R1', 'R2', 'R3']
+        capacidad = {r: [1] * 48 for r in recursos}
+        tareas = [dict(id=f'OT-{i:02d}', duracion=2, recursos=recursos,
+                       comunicado=[recursos[i % 3], 2 * (i // 3)], en_curso=(i == 0))
+                  for i in range(20)]
+>       inicial = programar(tareas, capacidad, backend='pulp', tiempo=10)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s5_reprogramacion.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/programacion.py:102: in programar
+    estado, x = m.resolver(f['cambio'], backend, restante)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddde836d0>
+c = {1: 1, 2: 1, 3: 1, 4: 1, ...}, tiempo = 9.994205712999928
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________________ test_c10_camion_no_llega ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_camion_no_llega0')
+
+    def test_c10_camion_no_llega(tmp_path):
+        """A necesita material; B no. Solo A debe desplazarse al día 1."""
+        d = _taller([_ot('A', 0, ['R1'], receta={'M': 1}), _ot('B', 0, ['R3'])])
+        d['materiales'] = {'M': dict(inicial=0, llegadas=[1, 0, 0, 0, 0, 0],
+                                    limite_compra=0, precio_compra_a=10)}
+        hecho = _dato_maestro('llegada confirmada M', [0, 1, 0, 0, 0, 0])
+>       sol = _ejecutar_evento(tmp_path, d, hecho, cambios_minimos=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s5_reprogramacion.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_camion_no_llega0')
+modelo = {'M': 1, 'T': 6, 'caja_inicial': 1000, 'caja_min': 0, ...}
+hecho = {'entidad': 'llegada confirmada M', 'fecha': '2026-11-29', 'id': 'E1', 'tipo': 'Cambia un parámetro', ...}
+cambios_minimos = 1, canceladas = ()
+
+    def _ejecutar_evento(tmp_path, modelo, hecho, cambios_minimos, canceladas=()):
+        """Exige nuevo borrador factible, mínimo de cambios y vigente inalterado."""
+        recursos = {r: {} for r in (*modelo['capacidad'], 'PLANTA')}
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos=recursos), modelo=modelo,
+                        version_a='FIXTURE [SUPUESTO: falta C39]', adaptador=_adaptar_fixture,
+                        backend='pulp')
+        inicial = c.planificar_inicial(tiempo=10)
+>       assert inicial['estado'] == 'Optimal', inicial
+E       AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': 'dbea9a7b9840aeec8e0deb9788c85ac9d658b54fd80f98d4d85aa3400bc41a6e', ...}
+E       assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s5_reprogramacion.py:164: AssertionError
+__________________________ test_c10_clausura_dos_dias __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_clausura_dos_dias0')
+
+    def test_c10_clausura_dos_dias(tmp_path):
+        """Dos días cerrados; las dos OT afectadas cambian y la restante no."""
+        d = _taller([_ot('A', 0, ['R1']), _ot('B', 1, ['R2']), _ot('C', 4, ['R3'])])
+>       sol = _ejecutar_evento(tmp_path, d, _hecho_parada('PLANTA', [0, 1]), cambios_minimos=2)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s5_reprogramacion.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_clausura_dos_dias0')
+modelo = {'M': 1, 'T': 6, 'caja_inicial': 1000, 'caja_min': 0, ...}
+hecho = {'accion': 'parar', 'desde': '2026-11-29', 'dias_fixture': [0, 1], 'fecha': '2026-11-29', ...}
+cambios_minimos = 2, canceladas = ()
+
+    def _ejecutar_evento(tmp_path, modelo, hecho, cambios_minimos, canceladas=()):
+        """Exige nuevo borrador factible, mínimo de cambios y vigente inalterado."""
+        recursos = {r: {} for r in (*modelo['capacidad'], 'PLANTA')}
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos=recursos), modelo=modelo,
+                        version_a='FIXTURE [SUPUESTO: falta C39]', adaptador=_adaptar_fixture,
+                        backend='pulp')
+        inicial = c.planificar_inicial(tiempo=10)
+>       assert inicial['estado'] == 'Optimal', inicial
+E       AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': 'fa98d52aa0aaca9b79065a5b35e5f4ba8aefbe71fe42f74da882fd26e3a8fe51', ...}
+E       assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s5_reprogramacion.py:164: AssertionError
+______________________ test_c10_cancelacion_pedido_grande ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_cancelacion_pedido_gr0')
+
+    def test_c10_cancelacion_pedido_grande(tmp_path):
+        """La cancelación confirmada libera recursos; no mueve las otras OT."""
+        d = _taller([_ot('GRANDE', 0, ['R1'], cantidad=2), _ot('B', 1, ['R1']), _ot('C', 2, ['R3'])])
+        hecho = _dato_maestro('cancelacion confirmada OT', 'GRANDE')
+>       sol = _ejecutar_evento(tmp_path, d, hecho, cambios_minimos=0, canceladas=('GRANDE',))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s5_reprogramacion.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_cancelacion_pedido_gr0')
+modelo = {'M': 1, 'T': 6, 'caja_inicial': 1000, 'caja_min': 0, ...}
+hecho = {'entidad': 'cancelacion confirmada OT', 'fecha': '2026-11-29', 'id': 'E1', 'tipo': 'Cambia un parámetro', ...}
+cambios_minimos = 0, canceladas = ('GRANDE',)
+
+    def _ejecutar_evento(tmp_path, modelo, hecho, cambios_minimos, canceladas=()):
+        """Exige nuevo borrador factible, mínimo de cambios y vigente inalterado."""
+        recursos = {r: {} for r in (*modelo['capacidad'], 'PLANTA')}
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos=recursos), modelo=modelo,
+                        version_a='FIXTURE [SUPUESTO: falta C39]', adaptador=_adaptar_fixture,
+                        backend='pulp')
+        inicial = c.planificar_inicial(tiempo=10)
+>       assert inicial['estado'] == 'Optimal', inicial
+E       AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': '04d527e16323cf371f0b8a29a820da72dfecf2faee1924d28112dc93cf4aa61d', ...}
+E       assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s5_reprogramacion.py:164: AssertionError
+____________________________ test_c10_falla_maquina ____________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_falla_maquina0')
+
+    def test_c10_falla_maquina(tmp_path):
+        """R2 no está disponible; A se reasigna, B conserva el comunicado."""
+        d = _taller([_ot('A', 0, ['R2', 'R1']), _ot('B', 1, ['R3'])])
+>       sol = _ejecutar_evento(tmp_path, d, _hecho_parada('R2', list(range(6))), cambios_minimos=1)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s5_reprogramacion.py:228: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_falla_maquina0')
+modelo = {'M': 1, 'T': 6, 'caja_inicial': 1000, 'caja_min': 0, ...}
+hecho = {'accion': 'parar', 'desde': '2026-11-29', 'dias_fixture': [0, 1, 2, 3, 4, 5], 'fecha': '2026-11-29', ...}
+cambios_minimos = 1, canceladas = ()
+
+    def _ejecutar_evento(tmp_path, modelo, hecho, cambios_minimos, canceladas=()):
+        """Exige nuevo borrador factible, mínimo de cambios y vigente inalterado."""
+        recursos = {r: {} for r in (*modelo['capacidad'], 'PLANTA')}
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos=recursos), modelo=modelo,
+                        version_a='FIXTURE [SUPUESTO: falta C39]', adaptador=_adaptar_fixture,
+                        backend='pulp')
+        inicial = c.planificar_inicial(tiempo=10)
+>       assert inicial['estado'] == 'Optimal', inicial
+E       AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': 'a989a1a4e567a67269db01596c5a30b6712c82c9038ad1dfc582fedf85724a74', ...}
+E       assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s5_reprogramacion.py:164: AssertionError
+_________________ test_k4_cbc_auto_total_y_umbral_igual_a_dos __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_k4_cbc_auto_total_y_umbra0')
+
+    def test_k4_cbc_auto_total_y_umbral_igual_a_dos(tmp_path):
+        """Con dos cambios, AUTO activa y AUTO_SI... n=2 queda pendiente."""
+        auto = tmp_path / 'auto'
+        umbral = tmp_path / 'umbral'
+        auto.mkdir()
+        umbral.mkdir()
+>       c, hecho, _, _ = iniciar(auto, 'clausura', 'AUTO')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_cierre.py:194: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_k4_cbc_auto_total_y_umbra0/auto')
+nombre = 'clausura', modo = 'AUTO'
+
+    def iniciar(tmp_path, nombre, modo='SIEMPRE'):
+        d, hecho, cambios = escenario(nombre)
+        hs = parametros_arranque('2026-11-28', horas_turno=8)
+        if modo != 'SIEMPRE':
+            hs['modo_confirmacion'] = cambiar(hs['modo_confirmacion'], dict(modo=modo, n=2, autorizado_por='DUEÑO'), '2026-11-29')
+        d.update(parametros_vigencia=hs, fecha_corte='2026-11-28')
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos={r: {} for r in (*d['capacidad'], 'PLANTA')}), modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture, backend='pulp')
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s6_k4_vistas.py:35: AssertionError
+___________ test_c10_k4_siempre_evento_propuesta_aprobacion[camion] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro0')
+nombre = 'camion'
+
+    @pytest.mark.parametrize('nombre', ['camion', 'clausura', 'cancelacion', 'falla'])
+    def test_c10_k4_siempre_evento_propuesta_aprobacion(tmp_path, nombre):
+        """C10 conserva vigente; cambios esperados 1, 2, 1 (baja), 1; después aprueba."""
+>       c, hecho, cambios, vigente = iniciar(tmp_path, nombre)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_k4_vistas.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro0')
+nombre = 'camion', modo = 'SIEMPRE'
+
+    def iniciar(tmp_path, nombre, modo='SIEMPRE'):
+        d, hecho, cambios = escenario(nombre)
+        hs = parametros_arranque('2026-11-28', horas_turno=8)
+        if modo != 'SIEMPRE':
+            hs['modo_confirmacion'] = cambiar(hs['modo_confirmacion'], dict(modo=modo, n=2, autorizado_por='DUEÑO'), '2026-11-29')
+        d.update(parametros_vigencia=hs, fecha_corte='2026-11-28')
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos={r: {} for r in (*d['capacidad'], 'PLANTA')}), modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture, backend='pulp')
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s6_k4_vistas.py:35: AssertionError
+__________ test_c10_k4_siempre_evento_propuesta_aprobacion[clausura] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro1')
+nombre = 'clausura'
+
+    @pytest.mark.parametrize('nombre', ['camion', 'clausura', 'cancelacion', 'falla'])
+    def test_c10_k4_siempre_evento_propuesta_aprobacion(tmp_path, nombre):
+        """C10 conserva vigente; cambios esperados 1, 2, 1 (baja), 1; después aprueba."""
+>       c, hecho, cambios, vigente = iniciar(tmp_path, nombre)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_k4_vistas.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro1')
+nombre = 'clausura', modo = 'SIEMPRE'
+
+    def iniciar(tmp_path, nombre, modo='SIEMPRE'):
+        d, hecho, cambios = escenario(nombre)
+        hs = parametros_arranque('2026-11-28', horas_turno=8)
+        if modo != 'SIEMPRE':
+            hs['modo_confirmacion'] = cambiar(hs['modo_confirmacion'], dict(modo=modo, n=2, autorizado_por='DUEÑO'), '2026-11-29')
+        d.update(parametros_vigencia=hs, fecha_corte='2026-11-28')
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos={r: {} for r in (*d['capacidad'], 'PLANTA')}), modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture, backend='pulp')
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s6_k4_vistas.py:35: AssertionError
+_________ test_c10_k4_siempre_evento_propuesta_aprobacion[cancelacion] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro2')
+nombre = 'cancelacion'
+
+    @pytest.mark.parametrize('nombre', ['camion', 'clausura', 'cancelacion', 'falla'])
+    def test_c10_k4_siempre_evento_propuesta_aprobacion(tmp_path, nombre):
+        """C10 conserva vigente; cambios esperados 1, 2, 1 (baja), 1; después aprueba."""
+>       c, hecho, cambios, vigente = iniciar(tmp_path, nombre)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_k4_vistas.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro2')
+nombre = 'cancelacion', modo = 'SIEMPRE'
+
+    def iniciar(tmp_path, nombre, modo='SIEMPRE'):
+        d, hecho, cambios = escenario(nombre)
+        hs = parametros_arranque('2026-11-28', horas_turno=8)
+        if modo != 'SIEMPRE':
+            hs['modo_confirmacion'] = cambiar(hs['modo_confirmacion'], dict(modo=modo, n=2, autorizado_por='DUEÑO'), '2026-11-29')
+        d.update(parametros_vigencia=hs, fecha_corte='2026-11-28')
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos={r: {} for r in (*d['capacidad'], 'PLANTA')}), modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture, backend='pulp')
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s6_k4_vistas.py:35: AssertionError
+____________ test_c10_k4_siempre_evento_propuesta_aprobacion[falla] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro3')
+nombre = 'falla'
+
+    @pytest.mark.parametrize('nombre', ['camion', 'clausura', 'cancelacion', 'falla'])
+    def test_c10_k4_siempre_evento_propuesta_aprobacion(tmp_path, nombre):
+        """C10 conserva vigente; cambios esperados 1, 2, 1 (baja), 1; después aprueba."""
+>       c, hecho, cambios, vigente = iniciar(tmp_path, nombre)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_k4_vistas.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_c10_k4_siempre_evento_pro3')
+nombre = 'falla', modo = 'SIEMPRE'
+
+    def iniciar(tmp_path, nombre, modo='SIEMPRE'):
+        d, hecho, cambios = escenario(nombre)
+        hs = parametros_arranque('2026-11-28', horas_turno=8)
+        if modo != 'SIEMPRE':
+            hs['modo_confirmacion'] = cambiar(hs['modo_confirmacion'], dict(modo=modo, n=2, autorizado_por='DUEÑO'), '2026-11-29')
+        d.update(parametros_vigencia=hs, fecha_corte='2026-11-28')
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos={r: {} for r in (*d['capacidad'], 'PLANTA')}), modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture, backend='pulp')
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s6_k4_vistas.py:35: AssertionError
+____________________ test_k4_auto_si_menos_de_dos_y_limite _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_k4_auto_si_menos_de_dos_y0')
+
+    def test_k4_auto_si_menos_de_dos_y_limite(tmp_path):
+        """Con umbral 2, un cambio se activa; exactamente 2 queda pendiente."""
+>       c, hecho, _, _ = iniciar(tmp_path, 'camion', 'AUTO_SI_CAMBIOS_MENORES_A')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_k4_vistas.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_k4_auto_si_menos_de_dos_y0')
+nombre = 'camion', modo = 'AUTO_SI_CAMBIOS_MENORES_A'
+
+    def iniciar(tmp_path, nombre, modo='SIEMPRE'):
+        d, hecho, cambios = escenario(nombre)
+        hs = parametros_arranque('2026-11-28', horas_turno=8)
+        if modo != 'SIEMPRE':
+            hs['modo_confirmacion'] = cambiar(hs['modo_confirmacion'], dict(modo=modo, n=2, autorizado_por='DUEÑO'), '2026-11-29')
+        d.update(parametros_vigencia=hs, fecha_corte='2026-11-28')
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos={r: {} for r in (*d['capacidad'], 'PLANTA')}), modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture, backend='pulp')
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s6_k4_vistas.py:35: AssertionError
+__________________________ test_k4_rechazar_y_ajustar __________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_k4_rechazar_y_ajustar0')
+
+    def test_k4_rechazar_y_ajustar(tmp_path):
+        """Rechazo no activa; ajuste infactible no cambia estado; ajuste válido se certifica."""
+>       c, hecho, _, v = iniciar(tmp_path, 'camion')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_k4_vistas.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_k4_rechazar_y_ajustar0')
+nombre = 'camion', modo = 'SIEMPRE'
+
+    def iniciar(tmp_path, nombre, modo='SIEMPRE'):
+        d, hecho, cambios = escenario(nombre)
+        hs = parametros_arranque('2026-11-28', horas_turno=8)
+        if modo != 'SIEMPRE':
+            hs['modo_confirmacion'] = cambiar(hs['modo_confirmacion'], dict(modo=modo, n=2, autorizado_por='DUEÑO'), '2026-11-29')
+        d.update(parametros_vigencia=hs, fecha_corte='2026-11-28')
+        c = Coordinador(tmp_path / 'estado.json', estado=dict(recursos={r: {} for r in (*d['capacidad'], 'PLANTA')}), modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture, backend='pulp')
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s6_k4_vistas.py:35: AssertionError
+__________________ test_arrastre_cbc_respeta_politica_de_plan __________________
+
+    def test_arrastre_cbc_respeta_politica_de_plan():
+        """Mismo caso de pérdida y renta con CBC: IR A 6, B 18."""
+        h = parametros_arranque('2026-01-01', horas_turno=8)
+        h['arrastre'] = cambiar(h['arrastre'], dict(sistema='B', fraccion=.5, anos=None), '2026-02-01')
+        d = modelo(h)
+>       a = optimizar(d | {'fecha_corte': '2026-01-15'}, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s6_parametros.py:75: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdefadd3d0>, c = {}
+tiempo = 29.99999968899988
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+________________ test_reserva_cbc_no_anticipa_material_ni_caja _________________
+
+    def test_reserva_cbc_no_anticipa_material_ni_caja():
+        """CBC debe elegir slot 1; agregado permitiría slot 0 y autofinanciarse."""
+>       r = optimizar(_modelo_reserva(), backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s7_integracion.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdefadeed0>, c = {}
+tiempo = 29.99999952899998
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+______________ test_c39_desagregado_cbc_respeta_capacidad_mensual ______________
+
+    def test_c39_desagregado_cbc_respeta_capacidad_mensual():
+        """OT A necesita 2h antes de marzo 31; la OT B queda en abril."""
+        d = armar_modelo(bloque(), _desagregacion())
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s7_integracion.py:262: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdde0079d0>, c = {4: 1}
+tiempo = 29.99999956900001
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+______________________ test_eventos_combinados_cbc_cas_k4 ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_eventos_combinados_cbc_ca0')
+
+    def test_eventos_combinados_cbc_cas_k4(tmp_path):
+        """Camión retrasado al día 1 y R1 parado día 1: A al día 2, B sin cambios."""
+        d = _taller([_ot('A', 0, ['R1'], receta={'M': 1}), _ot('B', 0, ['R3'])])
+        d['materiales'] = {'M': dict(inicial=0, llegadas=[1, 0, 0, 0, 0, 0], limite_compra=0, precio_compra_a=0)}
+        c = Coordinador(tmp_path / 's.json', estado={'recursos': {r: {} for r in d['capacidad']}},
+                        modelo=d, version_a='FIXTURE', adaptador=_adaptar_fixture)
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s7_integracion.py:274: AssertionError
+__________________ test_puente_cbc_c39_rectificar_y_exportar ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_puente_cbc_c39_rectificar0')
+
+    def test_puente_cbc_c39_rectificar_y_exportar(tmp_path):
+        """2 OT rentables, stock 2→1 (infactible)→3, sin ejecutar fixture ni perder hechos."""
+        api = PuenteB(tmp_path / 's.json')
+        apertura = api.cargar(FIXTURE.read_bytes(), _plan_c39(), modo_prueba=True)
+>       assert api.inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s7_integracion.py:391: AssertionError
+___________________ test_comercio_cbc_oraculo_independiente ____________________
+
+    def test_comercio_cbc_oraculo_independiente():
+        """Compra 30, pago 20, cobro 100, caja inicial 100: final 150; costo A 60, UN 40."""
+        o = dict(id='VENTA', cantidad=1, precio_total=100, costo_venta_a=60, pago_operativo=20,
+                 entrega=0, multa=0, actividades={}, receta={'M': 1})
+        d = dict(T=1, M=1, caja_inicial=100, caja_min=0, capacidad={}, ordenes=[o],
+                 materiales={'M': dict(inicial=0, limite_compra=1, precio_compra_a=30)})
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s7_integracion.py:418: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddded6a50>, c = {}
+tiempo = 29.999999629000058
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________ test_servicio_cbc_oraculo_independiente ____________________
+
+    def test_servicio_cbc_oraculo_independiente():
+        """Una hora disponible/día; 100−20 y 80−10; UN 150, caja 130 y 200."""
+        a = _ot('A', 0, ['R']) | {'entrega': 0}
+        b = _ot('B', 1, ['R']) | {'entrega': 1, 'precio_total': 80, 'costo_venta_a': 10, 'pago_operativo': 10}
+        d = dict(T=2, M=1, caja_inicial=50, caja_min=0, capacidad={'R': [1, 1]}, ordenes=[a,b])
+>       r = optimizar(d, backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s7_integracion.py:430: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdde028bd0>, c = {2: 1}
+tiempo = 29.99999961000003
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_temporal_cbc_factible_y_saldos ______________________
+
+    def test_temporal_cbc_factible_y_saldos():
+        d = modelo_etapas()
+>       assert optimizar(conservador(d), backend='pulp')['estado'] == 'Infeasible'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s8.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdef8f84d0>, c = {}
+tiempo = 29.999999519000085
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________ test_ensambladora_cbc_oraculo_financiero_y_capacidad _____________
+
+    def test_ensambladora_cbc_oraculo_financiero_y_capacidad():
+        b = _real()
+        d = armar_modelo(b, plan_cercano_ensayo(b))
+>       r = optimizar(d, backend='pulp', tiempo=30)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s8.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdde035350>, c = {}
+tiempo = 29.999998448000042
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+________________________ test_servidor_b_ensayo_e2e_cbc ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_servidor_b_ensayo_e2e_cbc0')
+
+    def test_servidor_b_ensayo_e2e_cbc(tmp_path):
+        from planeamiento.api_servidor import atender
+        from planeamiento.puente import PuenteB
+        from io import BytesIO
+        from openpyxl import load_workbook
+        b = _real()
+        pub = dict(contenido=json.dumps(b).encode(), plan=plan_cercano_ensayo(b), modo_prueba=True)
+        puente = PuenteB(tmp_path / 's.json')
+        def llamada(a, d=None):
+            return atender(puente, a, d or {}, actor='GERENTE', permisos={'leer', 'gerencia', 'operar', 'planificar', 'decidir'}, recursos={'MECANIZAR'}, proveedor=lambda a, d: pub)
+        assert llamada('diagnostico')['datos']['filas_capacidad'] == 11
+        assert llamada('cargar')['codigo'] == 200
+>       assert llamada('inicial')['datos']['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s8.py:210: AssertionError
+__________ test_dos_eventos_combinados_no_anticipan_y_protegen_k4_cbc __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_dos_eventos_combinados_no0')
+
+    def test_dos_eventos_combinados_no_anticipan_y_protegen_k4_cbc(tmp_path):
+        """Falla R2 y camión demorado: la OT se conserva y requiere aprobación."""
+        from planeamiento.coordinador import Coordinador
+        from test_s5_reprogramacion import _taller, _ot, _dato_maestro
+        d = _taller([_ot('A', 0, ['R2', 'R1'], receta={'M': 1}), _ot('B', 0, ['R3'])])
+        d['materiales'] = {'M': dict(inicial=0, llegadas=[1, 0, 0, 0, 0, 0], limite_compra=0, precio_compra_a=0)}
+        def adaptar(modelo, estado, hecho):
+            modelo['capacidad']['R2'] = [0]*6
+            modelo['cercano']['capacidad']['R2'] = [0]*12
+            modelo['materiales']['M']['llegadas'] = [0, 1, 0, 0, 0, 0]
+            return modelo
+        c = Coordinador(tmp_path / 's.json', modelo=d, version_a='FIXTURE', adaptador=adaptar)
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s8.py:238: AssertionError
+___________ test_evento_caja_insuficiente_no_publica_instruccion_cbc ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_evento_caja_insuficiente_0')
+
+    def test_evento_caja_insuficiente_no_publica_instruccion_cbc(tmp_path):
+        from planeamiento.coordinador import Coordinador
+        from planeamiento.vistas import vista_operario
+        from test_s5_reprogramacion import _taller, _ot, _dato_maestro
+        d = _taller([_ot('A', 0, ['R1'])])
+        d['caja_inicial'] = 100
+        d['caja_min'] = 50
+        def adaptar(modelo, estado, hecho):
+            modelo['caja_inicial'] = 0
+            modelo['cobros_externos'] = [0]*6
+            modelo['pagos_externos'] = [1000, 0, 0, 0, 0, 0]
+            return modelo
+        c = Coordinador(tmp_path / 's.json', modelo=d, version_a='FIXTURE', adaptador=adaptar)
+>       assert c.planificar_inicial()['estado'] == 'Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s8.py:262: AssertionError
+________________________ test_diagnostico_cbc_sin_stock ________________________
+
+    def test_diagnostico_cbc_sin_stock():
+        """Solver oficial no inventa producción de componente ni relaja la obligación."""
+        b = bloque()
+        b['stock'][0].update(cantidad=1, valor=10)
+        b['huella'] = huella(b)
+>       r = optimizar(armar_modelo(b,plan()),backend='pulp')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s9.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efdef913950>, c = {2: 1}
+tiempo = 29.999999609000042
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____ test_ensambladora_carro_sin_componentes_no_inventa_transferencias_cbc _____
+
+    def test_ensambladora_carro_sin_componentes_no_inventa_transferencias_cbc():
+        """Carro tiene receta propia, pero requiere componentes con stock cero.
+        La propuesta no compromete recursos ni se convierte en una compra inventada.
+        """
+        from planeamiento.caso_ensambladora import plan_ensayo
+        b=_real()
+        p=plan_ensayo(b)
+        p['propuestas_ensayo']=[dict(ot='CARRO', producto='CARRO_D1',cantidad=1,
+            fecha_plan=dict(fecha='2025-03-31',fuente='ensayo',vigente_desde='2025-03-01'))]
+        p['ordenes']={'CARRO':dict(precio_total=50000,pago_operativo=1000,multa=0,
+            cobranza_dias=[[0,1]],consumo_pendiente={'CMP_CARROCERIA_C':1,'CMP_ELECTRICO_C':1,
+            'CMP_MOTOR_D1':1,'KIT_INTERIOR':1})}
+        d=armar_modelo(b,p)
+        assert d['materiales']['CMP_MOTOR_D1']['inicial']==0
+        assert len(d['ordenes'])==1 and not d['ordenes'][0]['comprometida']
+>       r=optimizar(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s9.py:251: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/optimizador.py:423: in optimizar
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:390: in _resolver_niveles
+    status, sol = m.resolver(ob, backend, restante)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7efddcc4c650>, c = {}
+tiempo = 29.999999619000164
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_______ test_eventos_sucesivos_publicacion_obsoleta_y_rectificacion_cbc ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-18/test_eventos_sucesivos_publica0')
+
+    def test_eventos_sucesivos_publicacion_obsoleta_y_rectificacion_cbc(tmp_path):
+        """Mismo C39, PLAN cambia dos veces: la preimagen vieja no puede activar K4."""
+        from planeamiento.puente import PuenteB
+        raw=json.dumps(bloque()).encode()
+        p=_plan_c39()
+        api=PuenteB(tmp_path/'estado.json')
+        apertura=api.cargar(raw,p,modo_prueba=True)
+>       assert api.inicial()['estado']=='Optimal'
+E       AssertionError: assert 'bloqueada' == 'Optimal'
+E         
+E         - Optimal
+E         + bloqueada
+
+tests/planeamiento/test_s9.py:264: AssertionError
+=========================== short test summary info ============================
+FAILED docs/planeamiento/tests/planeamiento/test_c39_consume.py::test_c39_cbc_respeta_libre_h_y_stock - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_c39_consume.py::test_c39_cbc_sin_stock_es_infactible - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n8_n9_n10_flujos_pers[pulp] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n0_n9_replay_conciliacion_y_exportacion - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n10_api_interna_snapshot_extremo_a_extremo - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n10_plan_xlsx_vistas - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n10_excel_coordinador_ciclo_completo - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n0_rectificacion_replay_preserva_original_y_version - ValueError: borrador obsoleto o aprobación K4 inválida
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n9_reconstruye_modelo_si_falla_adaptador - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_cierre_s4.py::test_n5_balance_generico_conciliado_con_optimo - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_instancia_d_actividades - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_instancia_e_prestamo - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_instancia_g_contradiccion - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_instancia_a_ir - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_instancia_b_igv - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_dominancia_pequena - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n9_programacion_cercana - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_instancia_c_reconstruida - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_n1_n11.py::test_n8_instancia_f_reconstruida - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_matriz_certifica[pulp] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_marbell_politica_y_dominancia[pulp] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_integrado_respeta_fino_y_caja[pulp] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_cotas_derivadas_y_terminales[pulp] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_comparacion_enumeracion[pulp] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_coordinador_persistencia_aprobacion_y_obsolescencia - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_coordinador_conserva_hecho_sin_solver - AssertionError: assert 'bloqueada' == 'Infeasible'
+  
+  - Infeasible
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_n2_n10_intercambio_generico - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_robustez_sesion3.py::test_rechazo_hecho_invalida_borrador - assert None
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_oraculo_multinivel_coproductos - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_fundicion_cruza_periodos_sin_duplicar - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[aluminio] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[cobro] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[plazo] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[doble_consumo] - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_reprograma_sin_mover_iniciadas - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_diagnostico_red_identifica_grupo - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s10.py::test_c39_carro_completo_desde_componentes_publicados - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s11.py::test_nucleo_y_deficit_sin_mutar_modelo - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s11.py::test_conflicto_con_otras_causas_no_inventa_cero - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s11.py::test_diagnostico_matriz_real_agregada - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s5_reprogramacion.py::test_c8_reprogramacion_20_ot_3_recursos_48_turnos_cbc - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s5_reprogramacion.py::test_c10_camion_no_llega - AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': 'dbea9a7b9840aeec8e0deb9788c85ac9d658b54fd80f98d4d85aa3400bc41a6e', ...}
+assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s5_reprogramacion.py::test_c10_clausura_dos_dias - AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': 'fa98d52aa0aaca9b79065a5b35e5f4ba8aefbe71fe42f74da882fd26e3a8fe51', ...}
+assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s5_reprogramacion.py::test_c10_cancelacion_pedido_grande - AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': '04d527e16323cf371f0b8a29a820da72dfecf2faee1924d28112dc93cf4aa61d', ...}
+assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s5_reprogramacion.py::test_c10_falla_maquina - AssertionError: {'estado': 'bloqueada', 'evento': None, 'huella_estado': 'dbe0d2bfa8134824569b7e1f51b31ab7d2b3346189e6aa4bc5b516e14ff72966', 'huella_modelo': 'a989a1a4e567a67269db01596c5a30b6712c82c9038ad1dfc582fedf85724a74', ...}
+assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_cierre.py::test_k4_cbc_auto_total_y_umbral_igual_a_dos - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[camion] - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[clausura] - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[cancelacion] - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_k4_vistas.py::test_c10_k4_siempre_evento_propuesta_aprobacion[falla] - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_k4_vistas.py::test_k4_auto_si_menos_de_dos_y_limite - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_k4_vistas.py::test_k4_rechazar_y_ajustar - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s6_parametros.py::test_arrastre_cbc_respeta_politica_de_plan - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s7_integracion.py::test_reserva_cbc_no_anticipa_material_ni_caja - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s7_integracion.py::test_c39_desagregado_cbc_respeta_capacidad_mensual - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s7_integracion.py::test_eventos_combinados_cbc_cas_k4 - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s7_integracion.py::test_puente_cbc_c39_rectificar_y_exportar - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s7_integracion.py::test_comercio_cbc_oraculo_independiente - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s7_integracion.py::test_servicio_cbc_oraculo_independiente - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s8.py::test_temporal_cbc_factible_y_saldos - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s8.py::test_ensambladora_cbc_oraculo_financiero_y_capacidad - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s8.py::test_servidor_b_ensayo_e2e_cbc - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s8.py::test_dos_eventos_combinados_no_anticipan_y_protegen_k4_cbc - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s8.py::test_evento_caja_insuficiente_no_publica_instruccion_cbc - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+FAILED docs/planeamiento/tests/planeamiento/test_s9.py::test_diagnostico_cbc_sin_stock - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s9.py::test_ensambladora_carro_sin_componentes_no_inventa_transferencias_cbc - ModuleNotFoundError: No module named 'pulp'
+FAILED docs/planeamiento/tests/planeamiento/test_s9.py::test_eventos_sucesivos_publicacion_obsoleta_y_rectificacion_cbc - AssertionError: assert 'bloqueada' == 'Optimal'
+  
+  - Optimal
+  + bloqueada
+ERROR docs/planeamiento/tests/planeamiento/legado/test_calculadora.py
+ERROR docs/planeamiento/tests/planeamiento/legado/test_lineas.py
+67 failed, 246 passed, 2 errors in 4.94s

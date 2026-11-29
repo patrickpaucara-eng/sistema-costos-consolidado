@@ -1,0 +1,23 @@
+{
+  "anteriores": 69,
+  "actuales": 85,
+  "anteriores_ausentes": [],
+  "nuevos": [
+    "FAILED docs/planeamiento/tests/planeamiento/test_s13_s14.py::test_carro_fisico_y_financiero",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s13_s14.py::test_elige_atrasar_o_financiar_segun_prioridad_v3",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s13_s14.py::test_frontera_producto_para_venta_lejana",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s13_s14.py::test_no_duplica_capacidad_materiales_pago",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s13_s14.py::test_prestamo_habilita_red_y_frontera",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s13b_cedulas.py::test_v3_sin_desglose_no_inventa_cedula",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_capas_con_misma_corrida_v3",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_cli_evento_sin_A",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_cli_sin_A_excel",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_equivalencia_v3_por_defecto_tres_proveedores",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_k4_multinivel_c10[camion]",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_k4_multinivel_c10[cancelacion]",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_k4_multinivel_c10[clausura]",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_k4_multinivel_c10[falla]",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_s18_rendimiento_reprogramacion_20_ot",
+    "FAILED docs/planeamiento/tests/planeamiento/test_s15_s18.py::test_tres_proveedores_mismo_optimo"
+  ]
+}

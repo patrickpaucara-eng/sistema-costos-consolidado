@@ -1,0 +1,429 @@
+{
+  "utilidad_correcto_b": 1166325.6181511276,
+  "utilidad_pdf_reconstruida": 1258843.6181511276,
+  "utilidad_pdf_impresa": 1258843,
+  "desembolsos": [
+    38000,
+    228000,
+    80000,
+    0,
+    109000,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cajas": [
+    18966.666666666668,
+    20433.333333333354,
+    23786.666666666704,
+    18000.0,
+    21412.666666666668,
+    18000.0,
+    18000.0,
+    18000.0,
+    186140.4385526914,
+    444590.43855269137,
+    704210.4385526914,
+    768950.4385526914
+  ],
+  "desembolsos_auto": [
+    38000,
+    226000,
+    77000,
+    0,
+    106000,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "cajas_auto": [
+    18966.666666666668,
+    18446.666666666686,
+    18833.333333333412,
+    18000.0,
+    18433.2,
+    18000.0,
+    18000.0,
+    18000.0,
+    186263.94273078523,
+    444713.94273078535,
+    704333.9427307853,
+    769073.9427307853
+  ],
+  "mod": 3887500.0,
+  "hh": 7775000.0,
+  "cif_aplicado": 1555000.0,
+  "cif_incurrido": 1473050.0,
+  "m1": {
+    "sobreaplicado": 81950.0,
+    "pt": 7378.135048231511,
+    "cv": 74571.86495176848,
+    "efecto_utilidad": 52200
+  },
+  "m2": {
+    "incobrable": 206740.0,
+    "efecto_utilidad": -144718
+  },
+  "m3": {
+    "aceptada": false,
+    "motivo": "Ajuste de un solo lado; el asiento completo concilia PT, CV, IR, CxP y superávit"
+  },
+  "max_diferencia_balance": 9.313225746154785e-10,
+  "superiora": {
+    "deuda": [
+      {
+        "periodo": 1,
+        "amortizacion": 119256.8624481849,
+        "interes": 75000.0,
+        "cuota": 194256.8624481849,
+        "saldo": 1380743.137551815
+      },
+      {
+        "periodo": 2,
+        "amortizacion": 125219.70557059415,
+        "interes": 69037.15687759075,
+        "cuota": 194256.8624481849,
+        "saldo": 1255523.4319812208
+      },
+      {
+        "periodo": 3,
+        "amortizacion": 131480.69084912384,
+        "interes": 62776.17159906105,
+        "cuota": 194256.8624481849,
+        "saldo": 1124042.741132097
+      },
+      {
+        "periodo": 4,
+        "amortizacion": 138054.72539158002,
+        "interes": 56202.13705660486,
+        "cuota": 194256.86244818487,
+        "saldo": 985988.0157405171
+      },
+      {
+        "periodo": 5,
+        "amortizacion": 144957.46166115903,
+        "interes": 49299.40078702586,
+        "cuota": 194256.8624481849,
+        "saldo": 841030.554079358
+      },
+      {
+        "periodo": 6,
+        "amortizacion": 152205.334744217,
+        "interes": 42051.527703967906,
+        "cuota": 194256.8624481849,
+        "saldo": 688825.219335141
+      },
+      {
+        "periodo": 7,
+        "amortizacion": 159815.60148142785,
+        "interes": 34441.26096675705,
+        "cuota": 194256.8624481849,
+        "saldo": 529009.6178537132
+      },
+      {
+        "periodo": 8,
+        "amortizacion": 167806.38155549922,
+        "interes": 26450.480892685664,
+        "cuota": 194256.86244818487,
+        "saldo": 361203.236298214
+      },
+      {
+        "periodo": 9,
+        "amortizacion": 176196.7006332742,
+        "interes": 18060.1618149107,
+        "cuota": 194256.8624481849,
+        "saldo": 185006.53566493982
+      },
+      {
+        "periodo": 10,
+        "amortizacion": 185006.53566493982,
+        "interes": 9250.326783246992,
+        "cuota": 194256.86244818682,
+        "saldo": 0.0
+      }
+    ],
+    "netos_deuda": [
+      171756.8624481849,
+      173545.71538490767,
+      175424.01096846658,
+      177396.22133120341,
+      179467.04221207713,
+      181641.40413699453,
+      183924.48415815778,
+      186321.7181803792,
+      188838.81390371168,
+      191481.76441321272
+    ],
+    "kd": 0.07122499999999987,
+    "ke": 0.08,
+    "cppc": 0.07341874999999991,
+    "flujo_e": [
+      -2000000,
+      539000.0,
+      574000.0,
+      595000.0,
+      609000.0,
+      574000.0,
+      550000.0,
+      550000.0,
+      550000.0,
+      490000.0,
+      525000.0
+    ],
+    "flujo_f": [
+      -500000,
+      193697.42216690743,
+      221179.76770032992,
+      233891.5536509283,
+      238753.7976614631,
+      193679.42168307566,
+      550000.0,
+      550000.0,
+      550000.0,
+      490000.0,
+      525000.0
+    ],
+    "filas": [
+      {
+        "ano": 1,
+        "interes": 144037.15687759075,
+        "amortizacion": 244476.56801877904,
+        "impuesto_e": 111000.0,
+        "impuesto_f": 67788.85293672277,
+        "flujo_e": 539000.0,
+        "flujo_f": 193697.42216690743
+      },
+      {
+        "ano": 2,
+        "interes": 118978.3086556659,
+        "amortizacion": 269535.4162407039,
+        "impuesto_e": 126000.0,
+        "impuesto_f": 90306.50740330023,
+        "flujo_e": 574000.0,
+        "flujo_f": 221179.76770032992
+      },
+      {
+        "ano": 3,
+        "interes": 91350.92849099377,
+        "amortizacion": 297162.79640537605,
+        "impuesto_e": 135000.0,
+        "impuesto_f": 107594.72145270185,
+        "flujo_e": 595000.0,
+        "flujo_f": 233891.5536509283
+      },
+      {
+        "ano": 4,
+        "interes": 60891.741859442714,
+        "amortizacion": 327621.98303692706,
+        "impuesto_e": 141000.0,
+        "impuesto_f": 122732.47744216718,
+        "flujo_e": 609000.0,
+        "flujo_f": 238753.7976614631
+      },
+      {
+        "ano": 5,
+        "interes": 27310.488598157695,
+        "amortizacion": 361203.236298214,
+        "impuesto_e": 126000.0,
+        "impuesto_f": 117806.85342055268,
+        "flujo_e": 574000.0,
+        "flujo_f": 193679.42168307566
+      },
+      {
+        "ano": 6,
+        "interes": 0,
+        "amortizacion": 0,
+        "impuesto_e": 150000.0,
+        "impuesto_f": 150000.0,
+        "flujo_e": 550000.0,
+        "flujo_f": 550000.0
+      },
+      {
+        "ano": 7,
+        "interes": 0,
+        "amortizacion": 0,
+        "impuesto_e": 150000.0,
+        "impuesto_f": 150000.0,
+        "flujo_e": 550000.0,
+        "flujo_f": 550000.0
+      },
+      {
+        "ano": 8,
+        "interes": 0,
+        "amortizacion": 0,
+        "impuesto_e": 150000.0,
+        "impuesto_f": 150000.0,
+        "flujo_e": 550000.0,
+        "flujo_f": 550000.0
+      },
+      {
+        "ano": 9,
+        "interes": 0,
+        "amortizacion": 0,
+        "impuesto_e": 210000.0,
+        "impuesto_f": 210000.0,
+        "flujo_e": 490000.0,
+        "flujo_f": 490000.0
+      },
+      {
+        "ano": 10,
+        "interes": 0,
+        "amortizacion": 0,
+        "impuesto_e": 225000.0,
+        "impuesto_f": 225000.0,
+        "flujo_e": 525000.0,
+        "flujo_f": 525000.0
+      }
+    ],
+    "tire": 0.2524329204722163,
+    "tirf": 0.4942055610385302,
+    "vane": 1866878.2999115826,
+    "vanf": 1901271.5241317947,
+    "tasa_van": 0.07341874999999991,
+    "vanf_ke": 1814911.7248278449,
+    "tasa_usuario": null,
+    "vane_usuario": null,
+    "vanf_usuario": null,
+    "recuperacion_e": 3.4794745484400655,
+    "recuperacion_f": 2.3639413600193713,
+    "nota_van": "CPPC por decisión S6; VAN a Ke como referencia histórica; tasa original del caso no publicada"
+  },
+  "ensambladora": {
+    "backend": "pulp",
+    "huella": "71c4538e46843209ee84054cdbd0c27930b2dd7fd02cd6a28a34ce672b535170",
+    "plan_fuente": "[SUPUESTO: ensayo compartido MN02; no son pedidos ni ofertas reales]",
+    "comparacion": {
+      "A": {
+        "estado": "Optimal",
+        "programacion": {
+          "PRUEBA-CARRO_D1": 0,
+          "PRUEBA-CARRO_D2": 0,
+          "PRUEBA-MOTOTAXI_D1": 0
+        },
+        "utilidad": 21578.708977000002,
+        "caja": [
+          87939.162
+        ],
+        "inventario": {
+          "CMP_CARROCERIA_C:0": 0.0,
+          "CMP_CARROCERIA_M:0": 0.0,
+          "CMP_ELECTRICO_C:0": 0.0,
+          "CMP_ELECTRICO_M:0": 0.0,
+          "CMP_MOTOR_D1:0": 0.0,
+          "CMP_MOTOR_D2:0": 0.0,
+          "KIT_ACC_M:0": 4.19,
+          "KIT_INTERIOR:0": 2.65
+        },
+        "compras": {
+          "CMP_CARROCERIA_C:0": 2.0,
+          "CMP_CARROCERIA_M:0": 1.0,
+          "CMP_ELECTRICO_C:0": 2.0,
+          "CMP_ELECTRICO_M:0": 1.0,
+          "CMP_MOTOR_D1:0": 2.0,
+          "CMP_MOTOR_D2:0": 1.0,
+          "KIT_ACC_M:0": 0.0,
+          "KIT_INTERIOR:0": 0.0
+        },
+        "niveles": [
+          0.0,
+          0.0,
+          -21578.708977000002
+        ],
+        "ventas": 76000.0,
+        "costo": 54421.291023
+      },
+      "excel": {
+        "estado": "Optimal",
+        "programacion": {
+          "PRUEBA-CARRO_D1": 0,
+          "PRUEBA-CARRO_D2": 0,
+          "PRUEBA-MOTOTAXI_D1": 0
+        },
+        "utilidad": 21578.708977000002,
+        "caja": [
+          87939.162
+        ],
+        "inventario": {
+          "CMP_CARROCERIA_C:0": 0.0,
+          "CMP_CARROCERIA_M:0": 0.0,
+          "CMP_ELECTRICO_C:0": 0.0,
+          "CMP_ELECTRICO_M:0": 0.0,
+          "CMP_MOTOR_D1:0": 0.0,
+          "CMP_MOTOR_D2:0": 0.0,
+          "KIT_ACC_M:0": 4.19,
+          "KIT_INTERIOR:0": 2.65
+        },
+        "compras": {
+          "CMP_CARROCERIA_C:0": 2.0,
+          "CMP_CARROCERIA_M:0": 1.0,
+          "CMP_ELECTRICO_C:0": 2.0,
+          "CMP_ELECTRICO_M:0": 1.0,
+          "CMP_MOTOR_D1:0": 2.0,
+          "CMP_MOTOR_D2:0": 1.0,
+          "KIT_ACC_M:0": 0.0,
+          "KIT_INTERIOR:0": 0.0
+        },
+        "niveles": [
+          0.0,
+          0.0,
+          -21578.708977000002
+        ],
+        "ventas": 76000.0,
+        "costo": 54421.291023
+      },
+      "json": {
+        "estado": "Optimal",
+        "programacion": {
+          "PRUEBA-CARRO_D1": 0,
+          "PRUEBA-CARRO_D2": 0,
+          "PRUEBA-MOTOTAXI_D1": 0
+        },
+        "utilidad": 21578.708977000002,
+        "caja": [
+          87939.162
+        ],
+        "inventario": {
+          "CMP_CARROCERIA_C:0": 0.0,
+          "CMP_CARROCERIA_M:0": 0.0,
+          "CMP_ELECTRICO_C:0": 0.0,
+          "CMP_ELECTRICO_M:0": 0.0,
+          "CMP_MOTOR_D1:0": 0.0,
+          "CMP_MOTOR_D2:0": 0.0,
+          "KIT_ACC_M:0": 4.19,
+          "KIT_INTERIOR:0": 2.65
+        },
+        "compras": {
+          "CMP_CARROCERIA_C:0": 2.0,
+          "CMP_CARROCERIA_M:0": 1.0,
+          "CMP_ELECTRICO_C:0": 2.0,
+          "CMP_ELECTRICO_M:0": 1.0,
+          "CMP_MOTOR_D1:0": 2.0,
+          "CMP_MOTOR_D2:0": 1.0,
+          "KIT_ACC_M:0": 0.0,
+          "KIT_INTERIOR:0": 0.0
+        },
+        "niveles": [
+          0.0,
+          0.0,
+          -21578.708977000002
+        ],
+        "ventas": 76000.0,
+        "costo": 54421.291023
+      }
+    },
+    "equivalentes": true,
+    "elementos_real": {},
+    "faltantes": [
+      "MD/MOD/CIF: requiere objetos REAL del período base C39"
+    ],
+    "sha256_publicacion": "546b4e02799298984c69052548bead9d22bd135153d385c4bb14595c80f511da"
+  }
+}

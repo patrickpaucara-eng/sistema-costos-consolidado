@@ -183,7 +183,12 @@ class Coordinador:
             modelo['fecha_corte'] = hecho['fecha']
         from .confirmacion import aplicar_comunicado
         from .politicas_vigencia import preparar_modelo
-        return aplicar_comunicado(preparar_modelo(modelo), s['vigente'])
+        modelo = aplicar_comunicado(preparar_modelo(modelo), s['vigente'])
+        if 'red_cercana' in modelo and s['vigente']:
+            from .reprogramacion_red import aplicar_red_vigente
+            previa = next((x['modelo_resuelto'] for x in s['corridas'] if x['id']==s['vigente']['corrida']),None)
+            modelo = aplicar_red_vigente(modelo, previa, s['vigente'])
+        return modelo
 
     def _resolver_pendiente(self, hecho, tiempo):
         """Resuelve la corrida pendiente y propone una versión verificable."""
@@ -372,6 +377,11 @@ class Coordinador:
         b['operacion_c39_real'] = bool(modelo.get('fuente_c39') and not modelo.get('fixture_c39'))
         previa_corrida = next((x for x in s['corridas'] if x['id'] == (s['vigente'] or {}).get('corrida')), None)
         b['requiere_revision_economica'] = b['operacion_c39_real'] and revision_economica(modelo, sol, previa_corrida)
+        if 'red_cercana' in modelo:
+            from .reprogramacion_red import tareas_red, cambio_economico_red
+            b['red_integrada'] = True
+            b['tareas'] = tareas_red(modelo)
+            b['requiere_revision_economica'] = revision_economica(modelo, sol, previa_corrida) or cambio_economico_red(modelo, sol, previa_corrida)
         b['cambios'] = diferencias(s['vigente'], b)
         return b
 

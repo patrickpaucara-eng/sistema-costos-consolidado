@@ -150,6 +150,19 @@ def _texto_tarea(tarea, orden):
     return f'Realiza {actividad}{detalle} de la orden {ot}'
 
 
+def _impedimento_red(estado, modelo, recurso, turno, fin):
+    """Red pendiente o fuera de disponibilidad: no emite instrucciones antiguas."""
+    if 'red_cercana' not in modelo:
+        return None
+    vigente = estado.get('vigente') or {}
+    if estado.get('borrador') or vigente.get('revision') != estado.get('revision'):
+        return 'Red multinivel pendiente de nueva aprobación; consulta al gerente'
+    capacidad = modelo['red_cercana']['capacidad'].get(recurso,[])
+    if fin>len(capacidad) or not all(capacidad[turno:fin]):
+        return 'Recurso de red no disponible'
+    return None
+
+
 def _impedimento(estado, tarea, recurso, turno, fin):
     """Un hecho no se deshace por mantener una versión pendiente de sustitución.
     Se retiene una tarea invalidada, pero jamás se emite la propuesta como instrucción.
@@ -160,6 +173,9 @@ def _impedimento(estado, tarea, recurso, turno, fin):
            for x in estado.get('hechos_pendientes', {}).values()):
         return 'Hay hechos por conciliar; consulta al gerente'
     modelo = estado.get('modelo') or {}
+    impedimento = _impedimento_red(estado, modelo, recurso, turno, fin)
+    if impedimento:
+        return impedimento
     cercano = modelo.get('cercano')
     if cercano is not None:
         vigente = estado.get('vigente') or {}

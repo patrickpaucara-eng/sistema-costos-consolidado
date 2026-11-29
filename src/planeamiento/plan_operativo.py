@@ -228,6 +228,7 @@ def exportar_version(snapshot, salida, *, borrador=False):
     _tabla(w, 'VERSION', ('Campo', 'Valor'),
         [(k, v.get(k)) for k in ('id', 'estado', 'revision', 'anterior', 'version_a', 'corrida',
         'huella_resultado', 'aprobador')] + [('Condición', _condicion_exportacion(snapshot, v, c))])
+    _cedulas_excel(w, c.get('modelo_resuelto'), r)
     _tabla(w, 'PROGRAMACION', ('OT', 'Período'), list(r['programacion'].items()))
     _tabla(w, 'ACTIVIDADES', ('OT', 'Actividad', 'Recurso', 'Período'), r['asignacion'])
     _tabla(w, 'TURNOS', ('Tarea', 'Recurso', 'Slot'),
@@ -276,6 +277,7 @@ def _estados_excel(w, r):
 
 def _exportar_optimo(w, d, r):
     """Emite las hojas operativas y financieras de una corrida óptima."""
+    _cedulas_excel(w, d, r)
     _tabla(w, 'PROGRAMACION', ('OT', 'Período'), list(r['programacion'].items()))
     _tabla(w, 'ACTIVIDADES', ('OT', 'Actividad', 'Recurso', 'Período'), r['asignacion'])
     _tabla(w, 'TURNOS', ('Tarea', 'Recurso', 'Slot'),
@@ -301,3 +303,13 @@ def _exportar_saldos(w, r):
     _tabla(w, 'SALDOS', ('Concepto', 'Importe'),
         [(k, v) for k, v in r.items() if k.endswith('_terminal') or k == 'utilidad'])
 
+
+
+def _cedulas_excel(w,d,r):
+    """Primera salida de B; el detalle inexistente queda explícito."""
+    if not d or not {'T','caja_inicial'} <= d.keys():
+        _tabla(w, 'CED_CONDICION', ('Estado',), [('Versión histórica sin modelo completo; no se reconstruyen cédulas',)])
+        return
+    from .cedulas import agregar_cedulas, cedulas_optimo
+    periodos = d.get('periodos_c39', d.get('fechas_periodos', list(range(d['T']))))
+    agregar_cedulas(w, cedulas_optimo(d,r), [f'{t+1}: {p}' for t,p in enumerate(periodos)])

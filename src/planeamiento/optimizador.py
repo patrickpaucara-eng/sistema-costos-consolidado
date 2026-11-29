@@ -52,9 +52,12 @@ class Modelo:
         rechazaba como solución inválida (S5, Marbell con PuLP/CBC)."""
         if x is None or len(x) != len(self.nombres):
             return False
-        if any((not isfinite(v) or v < l - tol or v > u + tol or (e and abs(v - round(v)) > tol) for v, l, u,
-            e in zip(x, self.lb, self.ub, self.ent))):
-            return False
+        for v, l, u, e in zip(x, self.lb, self.ub, self.ent):
+            # Las cotas también admiten la escala: en el paso lexicográfico la utilidad óptima
+            # (p. ej. 21,578.708977) se fija como cota y CBC devuelve 21,578.709 (S18, RA-S18-1).
+            holgura = tol + tol_rel * max([1.0] + [abs(b) for b in (l, u) if isfinite(b)])
+            if not isfinite(v) or v < l - holgura or v > u + holgura or (e and abs(v - round(v)) > tol):
+                return False
         for a, l, u in self.filas:
             coef = self._coef(a)
             escala = max([1.0] + [abs(b) for b in (l, u) if isfinite(b)] + [abs(k * x[j]) for j, k in coef.items()])
@@ -197,13 +200,14 @@ def _agregar_ordenes(d, m, P, T, ordenes, vec, add, z, x, ventas, cost, pag, cob
                 cambio[j] = int(t != o['comunicado']) * d.get('penalizacion_cambio', 0)
             if 'en_curso' in o:
                 m.restr(term(j), int(t == o['en_curso']), int(t == o['en_curso']))
-            _asignacion_actividades(o, d, m, x, i, t, j)
+            if not (t==0 and d.get('red_cercana') and o.get('cercana_red')):
+                _asignacion_actividades(o, d, m, x, i, t, j)
             cobros_fuera = _flujos_orden(ventas, cost, pag, cob, add, t, j, precio, costo, pago, desc, inc, mul, destinos_cobro(d, t, plazos, por_dias), T, d, cobros_fuera)
         m.restr({z[i, t]: 1 for t in P}, 1 if o.get('comprometida', True) else 0, 1)
     return cobros_fuera
 
 
-def _agregar_capacidad(d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost):
+def _agregar_capacidad(d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost, red=None):
     """Agrega inversiones, límites de capacidad y restricciones de desfase."""
     for k in d.get('inversiones', []):
         j = y[k['id']] = m.var('inv:' + k['id'], 0, 1, True)
@@ -216,10 +220,12 @@ def _agregar_capacidad(d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost)
     for r, cap in d.get('capacidad', {}).items():
         for t, c in enumerate(vec(cap)):
             a = {x[o['id'], act, r, t]: o['cantidad'] * rh[r] for o in ordenes for act,
-                rh in o.get('actividades', {}).items() if r in rh}
+                rh in o.get('actividades', {}).items() if r in rh and (o['id'],act,r,t) in x}
             for k in d.get('inversiones', []):
                 if k['inicio'] <= t < k['inicio'] + k['vida']:
                     a[y[k['id']]] = -k.get('capacidad', {}).get(r, 0)
+            if red and t == 0:
+                a = sumar(a, red['horas'].get(r, {}))
             m.restr(a, u=c)
     for o in ordenes:
         if set(o.get('receta', {})) - set(d.get('materiales', {})):
@@ -235,7 +241,14 @@ def _agregar_capacidad(d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost)
                     m.restr({j: 1, jj: 1}, u=1)
 
 
-def _agregar_materiales(d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag):
+def _receta_periodo(d,o,t):
+    """En red cercana la venta retira PT; en lejos aplica receta agregada V3."""
+    if t==0 and 'red_cercana' in d and o.get('cercana_red'):
+        return {o['producto']:1}
+    return o.get('receta',{})
+
+
+def _agregar_materiales(d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag, red=None):
     """Equilibra unidades de material y programa pagos sin recalcular el costo de A."""
     cxp_fuera = {}
     for mat, v in d.get('materiales', {}).items():
@@ -243,9 +256,12 @@ def _agregar_materiales(d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag
             limite = vec(v['limite_compra'])[t]
             j = b[mat, t] = m.var(f'compra:{mat}:{t}', 0, limite)
             s = stock[mat, t] = m.var(f'stock:{mat}:{t}', 0, inf)
-            uso = {z[o['id'], t]: o['cantidad'] * o.get('receta', {}).get(mat, 0) for o in ordenes}
+            uso = {z[o['id'], t]: o['cantidad'] * _receta_periodo(d,o,t).get(mat, 0) for o in ordenes}
             a = sumar(term(s), term(j, -1), uso, term(stock[mat, t - 1], -1) if t else {})
             rhs = vec(v.get('llegadas', 0))[t] + (v['inicial'] if t == 0 else 0)
+            if red and t == 0:
+                a = sumar(a, esc(red['netos'][mat], -1))
+                rhs -= sum(d['red_cercana']['entregas'][mat])
             m.restr(a, rhs, rhs)
             precio = vec(v['precio_compra_a'])[t]
             add(compras, t, term(j, precio))
@@ -406,6 +422,8 @@ def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijacio
     from .politicas_vigencia import preparar_modelo
     d = preparar_modelo(d)
     validar_datos(d)
+    if 'red_cercana' in d and d.get('activar_s14') is not True:
+        raise ValueError('S14 experimental desactivada: usar PLAN V3 o activar_s14=True')
     from .calendario import validar_slots_fechados
     validar_slots_fechados(d)
     ctx = _componentes_modelo(d)
@@ -420,10 +438,24 @@ def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijacio
     if criterio not in ('lexicografico', 'neto_con_multa'):
         raise ValueError('criterio inválido')
     objetivos = [tarde, multa, utilidad] if criterio == 'lexicografico' else [utilidad]
+    if ctx['red']:
+        objetivos.append(ctx['red']['fin'])
     status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
     if sol is None:
         return _resultado_no_optimo(d, status, backend, criterio)
-    return _resultado_optimo(d, ctx, sol, utilidad, niveles, backend, criterio)
+    resultado = _resultado_optimo(d, ctx, sol, utilidad, niveles, backend, criterio)
+    return _completar_resultado(d,ctx,sol,resultado)
+
+
+def _completar_resultado(d,ctx,sol,resultado):
+    """Certifica vistas nuevas solo cuando se declararon sus datos."""
+    if ctx['red']:
+        from .acople_red import extraer_red
+        extraer_red(d, ctx, sol, resultado)
+    if 'capas_proyectadas' in d:
+        from .capas_proyectadas import proyectar_capas
+        resultado['capas_proyectadas'] = proyectar_capas(d['bloque_c39_capas'],resultado,**d['capas_proyectadas'])
+    return resultado
 
 
 
@@ -574,8 +606,12 @@ def _armar_matriz(d, ctx):
         raise ValueError('OT duplicada')
     cobros_fuera = _grupo(ctx, "ordenes", _agregar_ordenes, d, m, P, T, ordenes, vec, add, z, x, ventas, cost,
                                      pag, cob, tarde, multa, cambio)
-    _grupo(ctx, "capacidad", _agregar_capacidad, d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost)
-    cxp_fuera = _grupo(ctx, "materiales", _agregar_materiales, d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag)
+    red = None
+    if 'red_cercana' in d:
+        from .acople_red import agregar_red
+        red = _grupo(ctx, "red", agregar_red, d, ctx)
+    _grupo(ctx, "capacidad", _agregar_capacidad, d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost, red)
+    cxp_fuera = _grupo(ctx, "materiales", _agregar_materiales, d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag, red)
     deuda_fuera = _grupo(ctx, "prestamos", _agregar_prestamos, d, m, P, T, vec, add, L, cob, amort, inter, cost)
     favor, igv_fuera = _grupo(ctx, "igv", _agregar_igv, d, m, P, T, add, ventas, compras, igvp)
     ejercicios, impuestos, gastos, ingresos_ext, ir_fuera = _grupo(ctx, "ir", _agregar_ir, 
@@ -588,7 +624,11 @@ def _armar_matriz(d, ctx):
         from .reserva_slots import agregar_reservas
         _grupo(ctx, "reservas", agregar_reservas, d, ctx, fino)
         cambio = sumar(cambio, esc(fino['cambio'], d.get('penalizacion_cambio', 0)))
-    ctx.update(cobros_fuera=cobros_fuera, cxp_fuera=cxp_fuera, deuda_fuera=deuda_fuera, favor=favor, igv_fuera=igv_fuera, ejercicios=ejercicios, impuestos=impuestos, gastos=gastos, ingresos_ext=ingresos_ext, ir_fuera=ir_fuera, fino=fino, cambio=cambio)
+    if red:
+        from .acople_red import caja_red
+        _grupo(ctx, 'caja_red', caja_red, d, ctx, red)
+        cambio = sumar(cambio, esc(red['cambio'], d.get('penalizacion_cambio', 0)))
+    ctx.update(red=red, cobros_fuera=cobros_fuera, cxp_fuera=cxp_fuera, deuda_fuera=deuda_fuera, favor=favor, igv_fuera=igv_fuera, ejercicios=ejercicios, impuestos=impuestos, gastos=gastos, ingresos_ext=ingresos_ext, ir_fuera=ir_fuera, fino=fino, cambio=cambio)
 
 
 def _resultado_optimo(d, ctx, sol, utilidad, niveles, backend, criterio):
