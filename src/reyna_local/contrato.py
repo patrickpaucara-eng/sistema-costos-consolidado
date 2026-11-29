@@ -12,6 +12,8 @@ CAMPOS = {
 KPI = ("ventas", "costo_total", "margen_operativo", "rentabilidad", "costo_unitario_prom")
 OBJ = ("codigo", "producto", "cantidad", "md", "mod", "cif", "admin", "gasto_venta", "financiero",
        "costo_total", "costo_unitario", "ingreso", "margen")
+# Opcionales del objeto: perdida, ocio, ineficiencia (K8), tipo = COMPONENTE y transferido (K1: costo que pasó a existencias).
+# Opcionales del resultado: componentes (K1), estandar (K8); en trazas, heredada/componente/orden_componente (K2).
 
 
 def validar(r):
@@ -24,7 +26,8 @@ def validar(r):
     for o in r["objetos"]:
         e += [f"objeto {o.get('codigo')}: falta {k}" for k in OBJ if k not in o]
         if all(k in o for k in OBJ):
-            suma = sum(o[k] for k in ("md", "mod", "cif", "admin", "gasto_venta", "financiero")) + o.get("perdida", 0) + o.get("ocio", 0)
+            suma = sum(o[k] for k in ("md", "mod", "cif", "admin", "gasto_venta", "financiero")) + o.get("perdida", 0) + o.get("ocio", 0) \
+                + o.get("ineficiencia", 0)                    # K8 (M31): opcional; real − estándar × tasa
             if abs(suma - o["costo_total"]) > 0.01: e.append(f"objeto {o['codigo']}: elementos ≠ costo_total")
     for s in r["serie"]:
         if s.get("tipo") not in TIPOS_SERIE: e.append(f"serie {s.get('periodo')}: tipo inválido")
@@ -58,7 +61,22 @@ def validar(r):
     if 'estrategico' in r:
         data = r['estrategico']
         if not isinstance(data, dict) or not isinstance(data.get('coq'), dict) or not isinstance(data.get('gobierno_dato'), dict): e.append('estrategico: estructura incompleta')
+    if 'componentes' in r:                               # K1: opcional; órdenes de componente, consumos y existencias
+        c_ = r['componentes']
+        if not isinstance(c_, dict) or any(not isinstance(c_.get(k), list) for k in ('ordenes', 'consumos', 'existencias', 'avisos')):
+            e.append('componentes: estructura incompleta')
+        else:
+            for x in c_['ordenes']:
+                if any(k not in x for k in ('orden', 'recurso', 'cantidad', 'costo', 'costo_unitario', 'md', 'mod', 'cif', 'nivel')):
+                    e.append(f"componentes: orden {x.get('orden')} incompleta")
+                elif abs(x['md'] + x['mod'] + x['cif'] - x['costo']) > 0.05: e.append(f"componentes: orden {x['orden']}: MD + MOD + CIF ≠ costo")
+    if 'estandar' in r:                                  # K8: opcional; estándar, ineficiencia e identidad por actividad
+        s_ = r['estandar']
+        if not isinstance(s_, dict) or not isinstance(s_.get('ordenes'), list) or not isinstance(s_.get('identidad'), list):
+            e.append('estandar: estructura incompleta')
+        elif any(x.get('nivel') not in ('EST', 'EST_E') for x in s_['ordenes']): e.append('estandar: nivel distinto de EST o EST_E')
     if r["sintesis"] == "CONTABLE":
         if any(o["financiero"] for o in r["objetos"]): e.append("CONTABLE: gasto financiero en el costo del objeto (NIC 2 lo prohíbe)")
-        if any(o.get("perdida") or o.get("ocio") for o in r["objetos"]): e.append("CONTABLE: pérdida u ocio en el costo del objeto (NIC 2 §13, §16 a)")
+        if any(o.get("perdida") or o.get("ocio") or o.get("ineficiencia") for o in r["objetos"]):
+            e.append("CONTABLE: pérdida, ocio o ineficiencia en el costo del objeto (NIC 2 §13, §16 a)")
     return e

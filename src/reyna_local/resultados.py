@@ -27,7 +27,8 @@ def previos(libro):
             raise R.Rechazo(f"{donde}: exceso mayor que lo consumido (LIN_EXC = {x:g}, LIN_CAN = {q:g})" if x > 0 else
                             f"{donde}: LIN_EXC = {x:g} es negativo")
         if x > 0: exc[R._clave(l["LIN_EVE"], l["LIN_NUM"])] = x
-    return {"VALUACION_PROMEDIO": valuacion_alg01(libro), "EXCESO": exc}
+    from reyna_local import niveles as NIV                # K1/K8: componentes por niveles y causas registradas (sin ellos, igual que antes)
+    return NIV.aplicar(libro, {"VALUACION_PROMEDIO": valuacion_alg01(libro), "EXCESO": exc})
 
 
 def calcular_periodos(libro, emp):
@@ -89,18 +90,20 @@ PROD = ("MD", "PD", "SD", "CIF"); OPER = ("GAD", "GVT"); FIN = ("GFI",)
 #   REAL     orden: mod 800 + ocio 200 + admin 500 → 1,500      ER: costo de ventas 800, ocio 200, administración 500
 #   CONTABLE orden: mod 800 (inventario)                         ER: costo de ventas 800, ocio 200, administración 500
 #   El resultado operativo es el mismo; solo cambia qué se carga al costo del objeto.
-POLITICA_NATURALEZA = {"REAL": {"NORMAL", "PERDIDA", "OCIO"}, "CONTABLE": {"NORMAL"}, "ESTIMADO": {"NORMAL"}}
+# K8 (M31): la ineficiencia (real − estándar) viaja como la pérdida: REAL la muestra en su columna; CONTABLE la saca del inventario.
+POLITICA_NATURALEZA = {"REAL": {"NORMAL", "PERDIDA", "OCIO", "INEF"}, "CONTABLE": {"NORMAL"}, "ESTIMADO": {"NORMAL"}}
 
 
 def _por_naturaleza(v):
-    """{clave del motor: monto} → ({elemento base: monto normal}, pérdida de producción, ocio de producción)."""
-    norm, perd, ocio = {}, 0.0, 0.0
+    """{clave del motor: monto} → ({elemento base: monto normal}, pérdida, ocio e ineficiencia (K8) de producción)."""
+    norm, perd, ocio, inef = {}, 0.0, 0.0, 0.0
     for k, x in v.items():
         b, n = R.separar(k); x = _f(x)                     # céntimos por clave, como siempre se publicó
         if n == "NORMAL" or b not in PROD: norm[b] = norm.get(b, 0.0) + x
         elif n == "PERDIDA": perd += x
+        elif n == "INEF": inef += x
         else: ocio += x
-    return norm, perd, ocio
+    return norm, perd, ocio, inef
 
 
 def _incluidos(sintesis):
@@ -120,6 +123,9 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     por_per, h = _cache or calcular_periodos(libro, emp)
     pers = sorted(por_per); periodo = periodo or pers[-1]
     objs = P.leer(libro, ["OBJETO"])["OBJETO"]
+    prev = previos(libro)                                 # K1: con componentes, el kardex ya valuado por niveles
+    comp = prev.get("COMPONENTES") or {}
+    productoras = {x["orden"] for x in (comp.get("ENTRADAS") or {}).values()}   # órdenes que producen componentes (no se venden)
     can = {r["OBJ_NUM"]: float(r["OBJ_CAN"] or 0) for r in objs}; pro = {r["OBJ_NUM"]: str(r["OBJ_PRO"] or r["OBJ_NUM"]) for r in objs}
     # ingresos: tabla VENTA del DBD (periodo, producto, ingreso neto); se reparten entre las órdenes del producto por cantidad
     ventas, ventas_q, devol = {}, {}, {}
@@ -138,24 +144,28 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     objetos = []
     nats = POLITICA_NATURALEZA[sintesis]
     for o, v in sorted(por_per[periodo].items()):
-        norm, perd, ocio = _por_naturaleza(v)
+        norm, perd, ocio, inef = _por_naturaleza(v)
         el = {e: round(norm.get(e, 0.0), 2) for e in PROD + OPER + FIN}
         if sintesis == "ESTIMADO" and pro.get(o) in est:
             el = {e: round(est[pro[o]]["cu_elementos"][e] * can[o], 2) for e in el}
         el = {e: (x if e in inc else 0.0) for e, x in el.items()}
         perd = round(perd, 2) if "PERDIDA" in nats else 0.0; ocio = round(ocio, 2) if "OCIO" in nats else 0.0
-        ct = round(sum(el.values()) + perd + ocio, 2); ing = ingreso(periodo, o)
+        inef = round(inef, 2) if "INEF" in nats else 0.0
+        ct = round(sum(el.values()) + perd + ocio + inef, 2); ing = ingreso(periodo, o)
         objetos.append(dict(codigo=o, producto=pro.get(o, o), cantidad=can.get(o, 0), md=el["MD"], mod=round(el["PD"] + el["SD"], 2), cif=el["CIF"],
-                            admin=el["GAD"], gasto_venta=el["GVT"], financiero=el["GFI"], perdida=perd, ocio=ocio, costo_total=ct,
+                            admin=el["GAD"], gasto_venta=el["GVT"], financiero=el["GFI"], perdida=perd, ocio=ocio, ineficiencia=inef, costo_total=ct,
                             costo_unitario=round(ct / can[o], 4) if can.get(o) else 0, ingreso=ing, margen=round(ing - ct, 2)))
+        if o in productoras:                              # K1: su costo de producción pasó a existencias del componente
+            objetos[-1].update(tipo="COMPONENTE", transferido=round(sum(float(x_.get("valor") or 0) for x_ in (comp.get("ENTRADAS") or {}).values()
+                                                                     if x_["orden"] == o and x_["periodo"] == periodo), 2))
     def tot_per(p):
-        t = {e: 0.0 for e in PROD + OPER + FIN}; t["PERDIDA"] = t["OCIO"] = 0.0
+        t = {e: 0.0 for e in PROD + OPER + FIN}; t["PERDIDA"] = t["OCIO"] = t["INEF"] = 0.0
         for v in por_per[p].values():
-            norm, pe, oc = _por_naturaleza(v)
+            norm, pe, oc, ie = _por_naturaleza(v)
             for e in PROD + OPER + FIN: t[e] += norm.get(e, 0.0)
-            t["PERDIDA"] += pe; t["OCIO"] += oc
+            t["PERDIDA"] += pe; t["OCIO"] += oc; t["INEF"] += ie
         return {k: round(x, 2) for k, x in t.items()}
-    extra = [k for k in ("PERDIDA", "OCIO") if k in nats]       # naturalezas que la síntesis suma al costo
+    extra = [k for k in ("PERDIDA", "OCIO", "INEF") if k in nats]       # naturalezas que la síntesis suma al costo
     def vta_per(p): return round(sum(ingreso(p, o) for o in por_per[p]), 2)
     serie = []
     for p in [x for x in pers if x <= periodo]:
@@ -167,7 +177,10 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     from reyna_local import inventarios as INV
     sal18 = _salidas_t18(libro)
     precios = {k: ventas[k] / q for k, q in ventas_q.items() if q and ventas.get(k, 0) > 0}
-    inv = INV.calcular(por_per, {r["OBJ_NUM"]: r for r in objs}, pro, can, ventas_q, periodo, salidas=sal18, precios=precios,
+    if productoras:                                       # K1: la salida de una orden de componente va al kardex del componente, no a PT
+        sal18 = {o: v for o, v in sal18.items() if o not in productoras}
+    por_inv = {p: {o: v for o, v in x.items() if o not in productoras} for p, x in por_per.items()} if productoras else por_per
+    inv = INV.calcular(por_inv, {r["OBJ_NUM"]: r for r in objs if r["OBJ_NUM"] not in productoras}, pro, can, ventas_q, periodo, salidas=sal18, precios=precios,
                        base="VVR" if sintesis == "CONTABLE" else "FISICA", devoluciones=devol) if any(ventas_q.values()) or sal18 else None
     # costo de ventas: salidas del producto terminado (NIC 2). Sin cantidades vendidas se asume vendido lo producido.
     cventas = inv["costo_ventas"] if inv else round(sum(t[e] for e in PROD), 2)
@@ -177,7 +190,8 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
           dict(categoria="OPERACION", concepto="Gastos de ventas", importe=-t["GVT"]),
           dict(categoria="FINANCIACION", concepto="Gastos financieros", importe=-t["GFI"])]
     perd = _perdidas(libro, periodo)
-    _, ar_, res_ = R.correr(h, dict(PER=periodo, EMP=emp), previos(libro))
+    corrida = R.correr(h, dict(PER=periodo, EMP=emp), prev)    # una sola corrida del periodo: la usan ocio, trazas y controles
+    _, ar_, res_ = corrida
     # revisión R01-4: el ocio de administración, ventas o financieros ya está en su propio gasto; la línea «capacidad ociosa»
     # del estado de resultados lleva solo el ocio de PRODUCCIÓN (el que NIC 2 §13 saca del inventario)
     ocio = [dict(origen=g["origen"], etapa=g["etapa"], criterio=g["criterio"], capacidad_no_usada=float(g["capacidad"] - g["usado"]),
@@ -193,14 +207,16 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     if tr: er.insert(4, dict(categoria="OPERACION", concepto="Pérdidas anormales: rechazos sin reproceso (falla interna)", importe=-tr))
     ajg = _ajustes_gasto(libro, periodo); ta = round(sum(x["importe"] for x in ajg), 2)
     if ta: er.insert(4, dict(categoria="OPERACION", concepto="Ajustes de compra de material ya consumido (T14.2)", importe=-ta))
-    r_oper = round(vt - cventas - t["GAD"] - t["GVT"] - tp - tr - to - ta, 2)
+    ti = round(t["INEF"], 2)                             # K8 (M31): trabajo sobre el estándar sustentado o con causa registrada
+    if ti: er.insert(4, dict(categoria="OPERACION", concepto="Ineficiencia: trabajo sobre el estándar (M31, NIC 2 §16)", importe=-ti))
+    r_oper = round(vt - cventas - t["GAD"] - t["GVT"] - tp - tr - to - ta - ti, 2)
     hall = A.diagnostico(series, periodo)
     rel = A.relevancia({e: t[e] for e in inc})
     esc = A.escenarios(dict(ventas=vt, **t), historia=[(x["periodo"], x["ventas"], x["costo_total"]) for x in serie if x["tipo"] in ("HISTORICO", "ACTUAL")])
     prop = A.propuestas(series, periodo, hall, rel)
-    prev = previos(libro); val = prev["VALUACION_PROMEDIO"]; par = dict(PER=periodo, EMP=emp)
+    val = prev["VALUACION_PROMEDIO"]; par = dict(PER=periodo, EMP=emp)
     nom = _nombres(libro)
-    _, aristas, resumen_reparto = R.correr(h, par, prev)
+    _, aristas, resumen_reparto = corrida
     acts, ind = [], {}
     for a in aristas:                                   # inductor de cada actividad hacia los objetos (P4C)
         if a["etapa"] in ("P4C", "P4E"): ind[a["origen"]] = (a["criterio"], a["total"])
@@ -219,12 +235,20 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     if inv: r["inventarios"] = inv
     fr = {x["orden"]: x["fraccion"] for x in getattr(por_per, "rechazos", ()) if x["periodo"] == periodo}
     r["trazas"] = _trazas(h, par, prev, objetos, list(inc) + sorted({k for v in por_per[periodo].values() for k in v
-                                                              if "|" in k and R.separar(k)[0] in inc and (R.separar(k)[1] in nats or R.separar(k)[0] not in PROD)}), nom, fr) \
+                                                              if "|" in k and R.separar(k)[0] in inc and (R.separar(k)[1] in nats or R.separar(k)[0] not in PROD)}), nom, fr,
+                          corrida=corrida) \
         if sintesis != "ESTIMADO" else []
-    r["kardex"] = _kardex(libro, val, periodo, nom)
+    r["kardex"] = _kardex(libro, val, periodo, nom, {x["linea"]: x["valor"] for x in (comp.get("ENTRADAS") or {}).values() if x.get("valor") is not None})
+    if comp:                                             # K1: órdenes de componente, consumos abiertos y existencias
+        from reyna_local import niveles as NIV
+        r["componentes"] = NIV.publicar(prev, periodo, corrida, r["kardex"], nom, {x["OBJ_NUM"]: x for x in objs})
+    if resumen_reparto.get("estandar"):                  # K8: estándar, ineficiencia e identidad por actividad
+        from reyna_local import niveles as NIV
+        r["estandar"] = dict(ordenes=NIV.estandar(corrida), identidad=NIV.identidad_estandar(corrida))
     r["modelo"] = _modelo(libro)
     if resumen_reparto.get("reciproco"): r["reciproco"] = resumen_reparto["reciproco"]     # C38-11 (E46): recíproco publicado
-    r["control"] = _control(aristas, r, nom, _registrado(libro, periodo, emp))
+    rc_ = set(comp.get("RECURSOS") or ())
+    r["control"] = _control(aristas, r, nom, _registrado(libro, periodo, emp, rc_), rc_)
     r["datos_libro"] = _datos_libro(libro, periodo, nom)
     from reyna_local import normal as N
     cn = N.costeo_normal(por_per, periodo, libro, P)
@@ -289,14 +313,16 @@ def _propuesta_por_causa(propuestas, variaciones, pro):
             x["causa"] = "SIN_VARIACION_DEL_MES"
 
 
-def _trazas(h, par, prev, objetos, inc, nom, rechazo=None):
+def _trazas(h, par, prev, objetos, inc, nom, rechazo=None, corrida=None):
     """Ruta del costo (ALG-11): por objeto y elemento, cada tramo recurso → centro/actividad → objeto con su inductor,
-    tasa y monto atribuido. Los tramos raíz (desde un recurso) suman exactamente el elemento del objeto."""
-    out = []
+    tasa y monto atribuido. Los tramos raíz (desde un recurso) suman exactamente el elemento del objeto.
+    K2: el tramo que viene de un componente se abre en los tramos de la orden que lo produjo (traza heredada)."""
+    from reyna_local import niveles as NIV
+    out = []; corrida = corrida or R.correr(h, par, prev); corridas = {par["PER"]: corrida}
     for o in objetos:
         for e in inc:
             f = (rechazo or {}).get(o["codigo"]) if e in PROD else None
-            for l in R.trazar(h, par, prev, "OBJETO", o["codigo"], e):
+            for l in NIV.heredar(R.trazar(h, par, prev, "OBJETO", o["codigo"], e, corrida=corrida), prev, h, par["EMP"], par["PER"], corridas):
                 if f:                                   # rechazo sin reproceso: el mismo tramo se parte en normal y pérdida
                     k = R.D(repr(f)); out.append(_tramo(o, R.etiqueta(e, "PERDIDA"), l, nom, k)); out.append(_tramo(o, e, l, nom, 1 - k))
                 else: out.append(_tramo(o, e, l, nom, 1))
@@ -309,11 +335,13 @@ def _tramo(o, e, l, nom, k):
                                 criterio_nombre=nom.get(l["criterio"], l["criterio"]), cantidad_destino=float(l["cantidad_destino"]),
                                 total_criterio=float(l["total_criterio"]), tasa=round(float(l["tasa"]), 6),
                 monto=round(float(l["monto_atribuido"] * k), 2), raiz=bool(l["raiz"]),
-                monto_tramo=round(float(l["tasa"] * l["cantidad_destino"]), 2))   # E21: lo que fluye por el tramo completo (todas las órdenes)
+                monto_tramo=round(float(l["tasa"] * l["cantidad_destino"]), 2),   # E21: lo que fluye por el tramo completo (todas las órdenes)
+                **{x: l[x] for x in ("heredada", "componente", "orden_componente", "periodo_componente", "consumido_en") if x in l})   # K2
 
 
-def _kardex(libro, val, periodo, nom):
-    """Kardex continuo (promedio ponderado, ALG-01) de los materiales; filas del periodo con saldo corrido."""
+def _kardex(libro, val, periodo, nom, entradas_comp=None):
+    """Kardex continuo (promedio ponderado, ALG-01) de los materiales; filas del periodo con saldo corrido.
+    entradas_comp (K1): {«evento-línea»: valor} de las entradas de producción de componentes, ya costeadas por niveles."""
     cu = {(k[1], k[2]): v for k in val for v in [k[3]]} if val and len(val[0]) == 4 else {}
     rows = sorted(P.leer(libro, ["KARDEX"]).get("KARDEX", []), key=lambda r: (r["KDX_FEC"], r["KDX_EVE"], r["KDX_LIN"]))
     saldo, out = {}, []
@@ -323,7 +351,10 @@ def _kardex(libro, val, periodo, nom):
         if can == 0 and r["KDX_VAL"] is not None:
             monto = float(r["KDX_VAL"]) if q > 0 else 0.0; c = 0.0; mov = "AJUSTE DE VALOR"
         elif can >= 0 and r["KDX_VAL"] is not None:
-            monto = float(r["KDX_VAL"]); c = monto / can if can else 0.0; mov = "ENTRADA" if r["KDX_CPB"] != "SALDO" else "SALDO INICIAL"
+            monto = float(r["KDX_VAL"]); mov = "ENTRADA" if r["KDX_CPB"] != "SALDO" else "SALDO INICIAL"
+            if entradas_comp and R._clave(r["KDX_EVE"], r["KDX_LIN"]) in entradas_comp:
+                monto = float(entradas_comp[R._clave(r["KDX_EVE"], r["KDX_LIN"])]); mov = "ENTRADA DE PRODUCCIÓN (componente)"
+            c = monto / can if can else 0.0
         else:
             monto = -float(cu.get((clave, "MONTO"), 0.0)); c = float(cu.get((clave, "CU"), 0.0))
             mov = "DEVOLUCION" if r["KDX_TRX"] == "T14.1" else "SALIDA"
@@ -350,7 +381,7 @@ def _modelo(libro):
                      inductor=r["RRE_CRIT"], fuente=r.get("RRE_FUENTE")) for r in t.get("REGLA_REPARTO", [])])
 
 
-def _registrado(libro, periodo, emp):
+def _registrado(libro, periodo, emp, componentes=()):
     """C38-5: lo REGISTRADO en el libro por elemento, calculado sin pasar por el reparto. MD = salidas a órdenes valorizadas
     con un kardex cuyas entradas se valúan desde LINEA (valor_linea), no desde la hoja KARDEX; PD, SD, IND y cualquier otro
     elemento (incluso uno que el motor no reconozca) = Σ valor_linea de las líneas del periodo. No cuentan CAP (va al
@@ -378,6 +409,7 @@ def _registrado(libro, periodo, emp):
     for l in t.get("LINEA", []):
         e = ev.get(R._clave(l["LIN_EVE"], 0).split("-")[0])
         if not e or l.get("LIN_REC") not in ele: continue
+        if l.get("LIN_REC") in componentes: continue     # K1: el componente no es un hecho nuevo; su costo ya está en sus recursos
         crudo = ele[l["LIN_REC"]]; base = R.ELEM.get(crudo, crudo or "SIN ELEMENTO")
         if base in ("CAP", "PT"): continue
         if base == "MD":
@@ -389,7 +421,7 @@ def _registrado(libro, periodo, emp):
     return out
 
 
-def _control(aristas, r, nom, registrado=None):
+def _control(aristas, r, nom, registrado=None, componentes=()):
     """Panel de calidad: verificaciones calculadas sobre el propio resultado (no declaraciones)."""
     from reyna_local.contrato import validar
     chk = []
@@ -400,7 +432,7 @@ def _control(aristas, r, nom, registrado=None):
     if registrado is not None:
         entrado = {}
         for a in aristas:
-            if a["org_tipo"] == "REC":
+            if a["org_tipo"] == "REC" and a["origen"] not in componentes:
                 b = R.separar(a.get("org_ele") or a["elemento"])[0]; entrado[b] = entrado.get(b, 0.0) + float(a["monto"])
         for b in sorted(set(registrado) | set(entrado)):
             add(f"Registrado en el libro = entrado al reparto ({dict(ELEMENTO_NOMBRE, IND='Recursos indirectos').get(b, b)})", registrado.get(b, 0.0), entrado.get(b, 0.0),
@@ -431,11 +463,27 @@ def _control(aristas, r, nom, registrado=None):
         chk.append(dict(control=f"Kardex {nom.get(mat, mat)}: sin saldos negativos", esperado=0, obtenido=round(neg, 4), diferencia=0, ok=neg >= -1e-6, detalle=""))
     # 3b. Lo que salió del almacén hacia órdenes = material de las órdenes + merma en exceso (pérdida del periodo)
     if k:
-        sal = -sum(x["importe"] for x in k if x["movimiento"] == "SALIDA")
+        sal = -sum(x["importe"] for x in k if x["movimiento"] == "SALIDA" and x["material"] not in componentes)
         md = sum(o["md"] for o in r["objetos"]) if r["sintesis"] != "ESTIMADO" else None
         if md is not None:
-            add("Salidas del kardex = material de las órdenes + merma en exceso", sal, md + sum(p["importe"] for p in r.get("perdidas") or []),
-                tol=0.05 * max(1, len(k)), detalle="La merma que excede el estándar (COMPONENTE) se separa como pérdida del periodo (NIC 2 §16 a).")
+            if componentes:                              # K1: el MD de los componentes llega abierto al padre y sale de la orden productora
+                md -= sum(float(a["monto"]) for a in aristas if a["etapa"] == "P1" and a["org_tipo"] == "REC" and a["origen"] in componentes
+                          and a["nivel"] == "OBJ" and a["elemento"] == "MD")
+                md += sum(float(a["monto"]) for a in aristas if a["etapa"] == "K1" and a["elemento"] == "MD")
+            add("Salidas del kardex = material de las órdenes + merma en exceso", sal,
+                md + sum(p["importe"] for p in r.get("perdidas") or [] if p.get("recurso") not in componentes),
+                tol=0.05 * max(1, len(k)), detalle="La merma que excede el estándar (COMPONENTE) se separa como pérdida del periodo (NIC 2 §16 a)."
+                + (" El material de los componentes cuenta en la orden que los produjo (K1)." if componentes else ""))
+    if componentes and r["sintesis"] == "REAL":          # K1: recursos = órdenes + lo que entró a existencias de componentes − lo consumido de ellas
+        raw = sum(float(a["monto"]) for a in aristas if a["org_tipo"] == "REC" and a["origen"] not in componentes)
+        cons = sum(float(a["monto"]) for a in aristas if a["org_tipo"] == "REC" and a["origen"] in componentes)
+        k1 = sum(float(a["monto"]) for a in aristas if a["etapa"] == "K1")
+        add("Componentes (K1): recursos del periodo = costo de las órdenes + entrada a existencias de componentes − consumo de componentes",
+            raw, sum(o["costo_total"] for o in r["objetos"]) + k1 - cons, tol=0.05 * max(1, len(r["objetos"])),
+            detalle="La orden del componente se costea completa; su costo de producción entra a existencias y el padre lo consume del kardex.")
+    for g in (r.get("estandar") or {}).get("identidad") or []:   # K8 · M31
+        add(f"Estándar (K8) {nom.get(g['origen'], g['origen'])}: tasa × capacidad = producto + ineficiencia + ocio", g["tasa_x_capacidad"],
+            g["producto"] + g["ineficiencia"] + g["ocio"], detalle="M31: el inductor mide trabajo efectivo; lo que pasa del estándar es ineficiencia.")
     # 4. Inductores en % deben sumar 100 %
     tot = {}
     for a in aristas:

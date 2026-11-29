@@ -97,7 +97,7 @@ def proyectar_hechos(hechos, previos, empresa, periodo_base, objetos, recursos, 
     for row in hechos['(sin MCD) MEDIDA']:
         if str(row.get('PERIODO')) != periodo_base or row.get('EMPRESA') != empresa: continue
         new=deepcopy(row);new['PERIODO']=future;level=str(row.get('NIVEL')); dest=str(row.get('DESTINO'))
-        if level=='OBJ':
+        if level in ('OBJ',)+R.NIVELES_ESTANDAR:          # K8: el estándar de la orden se proyecta con ella
             if dest not in ids: continue
             new['DESTINO']=ids[dest];new['CANTIDAD']=float(row['CANTIDAD'])*vol(products[dest])
         elif level != 'CAP' and '%' not in units.get(str(row.get('CRITERIO')),''):
@@ -143,6 +143,23 @@ def proyectar_hechos(hechos, previos, empresa, periodo_base, objetos, recursos, 
         block_info.append({'recurso':rec,'requerido':required,'bloques':count,'monto':round(target,2)})
     source['(sin MCD) LINEA'].extend(clone_lines)
     previous['VALUACION_PROMEDIO']=list(previos.get('VALUACION_PROMEDIO',[]))+cloned_valuation
+    comp=previous.get('COMPONENTES')
+    if comp:    # K1: la orden del componente y su consumo se proyectan como en el mes base (el consumo, al costo unitario del mes base)
+        comp['LINEAS_ENTRADA']=sorted(set(comp.get('LINEAS_ENTRADA') or ())|{R._clave(eid[old],num) for (old,num) in factors_line
+                                                                           if R._clave(old,num) in set(comp.get('LINEAS_ENTRADA') or ())})
+        for clave in ('SALIDAS','ORIGEN_SALIDA'):
+            extra={}
+            for key,v in (comp.get(clave) or {}).items():
+                for (old,num) in factors_line:
+                    prefix=f'{old}-{num}-'
+                    if str(key).startswith(prefix): extra[f'{eid[old]}-{num}-'+str(key)[len(prefix):]]=v; break
+            comp[clave]={**(comp.get(clave) or {}),**extra}
+        base_prod=(comp.get('PRODUCTORES') or {}).get(periodo_base) or {}
+        comp['PRODUCTORES']={**(comp.get('PRODUCTORES') or {})}
+        comp.setdefault('PRODUCTORES',{})[future]={ids[o]:v for o,v in base_prod.items() if o in ids}
+    if previous.get('CAUSAS'):    # K8 · M33: las paradas con causa de la orden base se proyectan con su volumen
+        previous['CAUSAS']={**previous['CAUSAS'],**{(future,c,ids[o]):v*vol(products[o]) for (p_,c,o),v in previos['CAUSAS'].items()
+                                                    if p_==periodo_base and o in ids}}
     # La merma en exceso pasada no se proyecta.
     result, aristas, estado = R.correr(source, {'PER':future,'EMP':empresa}, previous)
     output={}
