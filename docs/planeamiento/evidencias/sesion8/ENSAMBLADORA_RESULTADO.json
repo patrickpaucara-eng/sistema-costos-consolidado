@@ -1,0 +1,897 @@
+{
+  "estado": "Optimal",
+  "backend": "scipy",
+  "criterio": "lexicografico",
+  "flujos": [
+    {
+      "periodo": 0,
+      "cobros": 31000.0,
+      "desembolsos": 0,
+      "aportes": 0,
+      "pagos": 2900.0,
+      "amortizacion": 0.0,
+      "interes": 0.0,
+      "igv": 0.0,
+      "ir": 0.0,
+      "dividendos": 0,
+      "caja_final": 33100.0,
+      "ventas": 31000.0,
+      "ingresos_externos": 0,
+      "costos_y_gastos": 24482.253867,
+      "depreciacion": 0,
+      "interes_devengado": 0.0,
+      "ir_devengado": 0.0
+    }
+  ],
+  "programacion_fina": [
+    {
+      "id": "ENSAYO-D1:MECANIZAR",
+      "recurso": "MECANIZAR",
+      "inicio": 5
+    },
+    {
+      "id": "ENSAYO-D1:ARMAR_MOT",
+      "recurso": "ARMAR_MOT",
+      "inicio": 11
+    },
+    {
+      "id": "ENSAYO-D1:PROBAR_MOT",
+      "recurso": "PROBAR_MOT",
+      "inicio": 15
+    },
+    {
+      "id": "ENSAYO-D2:MECANIZAR",
+      "recurso": "MECANIZAR",
+      "inicio": 0
+    },
+    {
+      "id": "ENSAYO-D2:ARMAR_MOT",
+      "recurso": "ARMAR_MOT",
+      "inicio": 7
+    },
+    {
+      "id": "ENSAYO-D2:PROBAR_MOT",
+      "recurso": "PROBAR_MOT",
+      "inicio": 11
+    },
+    {
+      "id": "ENSAYO-E1:BOBINAR",
+      "recurso": "BOBINAR",
+      "inicio": 0
+    },
+    {
+      "id": "ENSAYO-E1:ARMAR_MOT",
+      "recurso": "ARMAR_MOT",
+      "inicio": 4
+    },
+    {
+      "id": "ENSAYO-E1:PROBAR_MOT",
+      "recurso": "PROBAR_MOT",
+      "inicio": 7
+    }
+  ],
+  "programacion": {
+    "ENSAYO-D1": 0,
+    "ENSAYO-D2": 0,
+    "ENSAYO-E1": 0
+  },
+  "asignacion": [
+    [
+      "ENSAYO-D1",
+      "ARMAR_MOT",
+      "ARMAR_MOT",
+      0
+    ],
+    [
+      "ENSAYO-D1",
+      "MECANIZAR",
+      "MECANIZAR",
+      0
+    ],
+    [
+      "ENSAYO-D1",
+      "PROBAR_MOT",
+      "PROBAR_MOT",
+      0
+    ],
+    [
+      "ENSAYO-D2",
+      "ARMAR_MOT",
+      "ARMAR_MOT",
+      0
+    ],
+    [
+      "ENSAYO-D2",
+      "MECANIZAR",
+      "MECANIZAR",
+      0
+    ],
+    [
+      "ENSAYO-D2",
+      "PROBAR_MOT",
+      "PROBAR_MOT",
+      0
+    ],
+    [
+      "ENSAYO-E1",
+      "ARMAR_MOT",
+      "ARMAR_MOT",
+      0
+    ],
+    [
+      "ENSAYO-E1",
+      "BOBINAR",
+      "BOBINAR",
+      0
+    ],
+    [
+      "ENSAYO-E1",
+      "PROBAR_MOT",
+      "PROBAR_MOT",
+      0
+    ]
+  ],
+  "caja": [
+    33100.0
+  ],
+  "impuesto": [
+    0.0
+  ],
+  "cxc_terminal": 0.0,
+  "cxp_terminal": 0.0,
+  "igv_por_pagar_terminal": 0.0,
+  "igv_favor_terminal": 0.0,
+  "ir_por_pagar_terminal": 0.0,
+  "deuda_terminal": 0.0,
+  "inventario": {
+    "BATERIA:0": 0.26,
+    "CMP_BLOQUE_ALU:0": 22.0,
+    "CMP_CULATA_ALU:0": 22.0,
+    "KIT_ELEC:0": 0.26,
+    "KIT_MEC:0": 6.58
+  },
+  "prestamos": {},
+  "compras": {
+    "BATERIA:0": 0.0,
+    "CMP_BLOQUE_ALU:0": 0.0,
+    "CMP_CULATA_ALU:0": 0.0,
+    "KIT_ELEC:0": 0.0,
+    "KIT_MEC:0": 0.0
+  },
+  "utilidad": 6517.746133000001,
+  "niveles": [
+    0.0,
+    0.0,
+    -6517.746133000001,
+    91.0
+  ],
+  "advertencia": "[SUPUESTO: fixture B]; requiere K4; caja y materiales por período, no por slot; no certifica operación",
+  "valor_actividades_a": [
+    {
+      "ot": "ENSAYO-D1",
+      "actividad": "ARMAR_MOT",
+      "recurso": "ARMAR_MOT",
+      "periodo": "2025-03",
+      "horas": 4.0,
+      "tasa": 63.5726,
+      "base": "REAL",
+      "valor": 254.2904,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-D1",
+      "actividad": "MECANIZAR",
+      "recurso": "MECANIZAR",
+      "periodo": "2025-03",
+      "horas": 5.0,
+      "tasa": 61.140667,
+      "base": "REAL",
+      "valor": 305.703335,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-D1",
+      "actividad": "PROBAR_MOT",
+      "recurso": "PROBAR_MOT",
+      "periodo": "2025-03",
+      "horas": 1.5,
+      "tasa": 39.79075,
+      "base": "REAL",
+      "valor": 59.686125000000004,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-D2",
+      "actividad": "ARMAR_MOT",
+      "recurso": "ARMAR_MOT",
+      "periodo": "2025-03",
+      "horas": 4.0,
+      "tasa": 63.5726,
+      "base": "REAL",
+      "valor": 254.2904,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-D2",
+      "actividad": "MECANIZAR",
+      "recurso": "MECANIZAR",
+      "periodo": "2025-03",
+      "horas": 5.0,
+      "tasa": 61.140667,
+      "base": "REAL",
+      "valor": 305.703335,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-D2",
+      "actividad": "PROBAR_MOT",
+      "recurso": "PROBAR_MOT",
+      "periodo": "2025-03",
+      "horas": 1.5,
+      "tasa": 39.79075,
+      "base": "REAL",
+      "valor": 59.686125000000004,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-E1",
+      "actividad": "ARMAR_MOT",
+      "recurso": "ARMAR_MOT",
+      "periodo": "2025-03",
+      "horas": 2.45083333,
+      "tasa": 63.5726,
+      "base": "REAL",
+      "valor": 155.805846954758,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-E1",
+      "actividad": "BOBINAR",
+      "recurso": "BOBINAR",
+      "periodo": "2025-03",
+      "horas": 3.26666667,
+      "tasa": 33.1185,
+      "base": "REAL",
+      "valor": 108.187100110395,
+      "aviso": null
+    },
+    {
+      "ot": "ENSAYO-E1",
+      "actividad": "PROBAR_MOT",
+      "recurso": "PROBAR_MOT",
+      "periodo": "2025-03",
+      "horas": 1.00833333,
+      "tasa": 39.79075,
+      "base": "REAL",
+      "valor": 40.1223394506975,
+      "aviso": null
+    }
+  ],
+  "saldos_slots": [
+    {
+      "slot": 0,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CULATA_ALU": 23.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 7.58
+      },
+      "caja_minima_certificada": 3100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 1,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CULATA_ALU": 23.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 7.58
+      },
+      "caja_minima_certificada": 3100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 2,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CULATA_ALU": 23.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 7.58
+      },
+      "caja_minima_certificada": 3100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 3,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CULATA_ALU": 23.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 7.58
+      },
+      "caja_minima_certificada": 3100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 4,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CULATA_ALU": 23.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 7.58
+      },
+      "caja_minima_certificada": 3100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 5,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 6,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 7,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 8,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 9,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 10,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 11,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 12,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 13,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 14,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 15,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 16,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 17,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 18,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 19,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 20,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 21,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 22,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 23,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 24,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 25,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 26,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 27,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 28,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 29,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 30,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 31,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 32,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 33,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 34,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 35,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 36,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 37,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 38,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 39,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 40,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 41,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 42,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 43,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 44,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 45,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 46,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    },
+    {
+      "slot": 47,
+      "periodo": 0,
+      "stock_minimo": {
+        "BATERIA": 0.26,
+        "CMP_BLOQUE_ALU": 22.0,
+        "CMP_CULATA_ALU": 22.0,
+        "KIT_ELEC": 0.26,
+        "KIT_MEC": 6.58
+      },
+      "caja_minima_certificada": 2100.0,
+      "colchon": 500
+    }
+  ],
+  "reserva_intraperiodo": "Certificada para política POR_ACTIVIDAD declarada; no equivale a hechos reales"
+}

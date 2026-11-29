@@ -1,0 +1,438 @@
+FFFFFF.....F.F...F.....FF..F.......                                      [100%]
+=================================== FAILURES ===================================
+_____________________ test_oraculo_multinivel_coproductos ______________________
+
+    def test_oraculo_multinivel_coproductos():
+        """Enumeración directa de precedencias F+2<=M, M+1<=C, C+1<=5."""
+        d=escenario()
+        factibles=[(f,m,c) for f,m,c in product(range(4),range(5),range(5))
+                   if f+2<=m and m+1<=c and c+1<=5 and m>=2]
+        mejor=min(factibles,key=lambda p:p[0]+2+p[1]+1+p[2]+1)
+        assert mejor==(0,2,3)
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31ab7d160>, c = {}
+tiempo = 9.99999945899981
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+__________________ test_fundicion_cruza_periodos_sin_duplicar __________________
+
+    def test_fundicion_cruza_periodos_sin_duplicar():
+        """Una parada fuerza F en 1..3; sus dos horas se imputan una por período."""
+        d=escenario()
+        d['capacidad']['R1'][0]=0
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31ac4f610>, c = {}
+tiempo = 9.999999459000719
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+___________________ test_no_inventar_stock_o_caja[aluminio] ____________________
+
+causa = 'aluminio'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31ac4f890>, c = {}
+tiempo = 9.999999589999788
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_no_inventar_stock_o_caja[cobro] _____________________
+
+causa = 'cobro'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31ab255b0>, c = {}
+tiempo = 9.999999629999365
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_no_inventar_stock_o_caja[plazo] _____________________
+
+causa = 'plazo'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31ab25940>, c = {}
+tiempo = 9.999999630000275
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_________________ test_no_inventar_stock_o_caja[doble_consumo] _________________
+
+causa = 'doble_consumo'
+
+    @pytest.mark.parametrize('causa',['aluminio','cobro','plazo','doble_consumo'])
+    def test_no_inventar_stock_o_caja(causa):
+        d=escenario()
+        if causa=='aluminio':
+            d['stock']['AL']=1
+        elif causa=='cobro':
+            d['cobros'][2]=0
+        elif causa=='plazo':
+            d['entregas']['CARRO']=[0,0,0,1,0,0]
+        else:
+            d['entregas']['BLOQUE'][-1]=1
+>       r=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31aabdc70>, c = {}
+tiempo = 9.999999459000719
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________________ test_reprograma_sin_mover_iniciadas ______________________
+
+    def test_reprograma_sin_mover_iniciadas():
+        d=escenario()
+>       a=planificar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:93: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31aa757b0>, c = {}
+tiempo = 9.999999429000127
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________________ test_diagnostico_red_identifica_grupo _____________________
+
+    def test_diagnostico_red_identifica_grupo():
+        d=escenario()
+        d['stock']['AL']=0
+>       r=diagnosticar_red(d,backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_productiva.py:450: in diagnosticar_red
+    return nucleo_conflicto(m,grupos,backend=backend,tiempo=tiempo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:49: in nucleo_conflicto
+    estado = _probar(modelo,grupos,activos,limite,backend)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:34: in _probar
+    estado,_ = _submodelo(modelo,filas).resolver({},backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31aa54850>, c = {}
+tiempo = 9.999999009000021
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_____________ test_c39_carro_completo_desde_componentes_publicados _____________
+
+    def test_c39_carro_completo_desde_componentes_publicados():
+        """Un carro: cuatro componentes internos, 9 actividades y bloque/culata en stock."""
+        from planeamiento.red_c39 import ensayar_red_c39
+        b,d,k=_real_red()
+>       r=ensayar_red_c39(b,d,**k,backend='pulp',tiempo=30)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s10.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/red_c39.py:124: in ensayar_red_c39
+    return planificar_red(d,backend=backend,tiempo=tiempo) | {'origen_c39':origen}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:372: in planificar_red
+    estado,x = _resolver_lexico(m,objetivos,backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/red_productiva.py:244: in _resolver_lexico
+    estado,x = m.resolver(obj,backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31aa54e50>, c = {}
+tiempo = 29.999998838000465
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________________ test_nucleo_y_deficit_sin_mutar_modelo ____________________
+
+    def test_nucleo_y_deficit_sin_mutar_modelo():
+        """x>=5 y x<=3: falta capacidad 2; la fila x<=10 es redundante."""
+        m=Modelo()
+        x=m.var('horas',0,20)
+        m.restr({x:1},l=5)
+        m.restr({x:1},u=3)
+        m.restr({x:1},u=10)
+        original=deepcopy(m.filas)
+>       r=nucleo_conflicto(m,{'demanda':[0],'capacidad':[1],'otra':[2]},backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s11.py:26: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/conflictos.py:49: in nucleo_conflicto
+    estado = _probar(modelo,grupos,activos,limite,backend)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:34: in _probar
+    estado,_ = _submodelo(modelo,filas).resolver({},backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31ab87980>, c = {}
+tiempo = 9.999998528000106
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+_______________ test_conflicto_con_otras_causas_no_inventa_cero ________________
+
+    def test_conflicto_con_otras_causas_no_inventa_cero():
+        m=Modelo()
+        x=m.var('x',0,10)
+        y=m.var('y',0,10)
+        m.restr({x:1},l=5)
+        m.restr({x:1},u=3)
+        m.restr({y:1},l=5)
+        m.restr({y:1},u=3)
+>       assert deficit_fila(m,1,'superior',backend='pulp')['deficit'] is None
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s11.py:41: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/conflictos.py:82: in deficit_fila
+    estado,x = m.resolver(term(j,1),backend,tiempo)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31aa8b690>, c = {2: 1}
+tiempo = 10
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+____________________ test_diagnostico_matriz_real_agregada _____________________
+
+    def test_diagnostico_matriz_real_agregada():
+        b=bloque()
+        b['stock'][0].update(cantidad=1,valor=10)
+        b['huella']=huella(b)
+>       r=diagnosticar_modelo(armar_modelo(b,plan()),backend='pulp')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/planeamiento/test_s11.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/planeamiento/diagnostico.py:91: in diagnosticar_modelo
+    resultado = nucleo_conflicto(m,grupos,backend=backend,tiempo=tiempo)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:49: in nucleo_conflicto
+    estado = _probar(modelo,grupos,activos,limite,backend)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/conflictos.py:34: in _probar
+    estado,_ = _submodelo(modelo,filas).resolver({},backend,restante)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/planeamiento/optimizador.py:84: in resolver
+    status, sol = self._resolver_pulp(c, tiempo)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <planeamiento.optimizador.Modelo object at 0x7fc31a8d14f0>, c = {}
+tiempo = 9.999999478999598
+
+    def _resolver_pulp(self, c, tiempo):
+        """Traduce la matriz a PuLP y exige prueba de optimalidad de CBC."""
+>       import pulp
+E       ModuleNotFoundError: No module named 'pulp'
+
+src/planeamiento/optimizador.py:95: ModuleNotFoundError
+=========================== short test summary info ============================
+FAILED tests/planeamiento/test_s10.py::test_oraculo_multinivel_coproductos - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_fundicion_cruza_periodos_sin_duplicar - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[aluminio] - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[cobro] - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[plazo] - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_no_inventar_stock_o_caja[doble_consumo] - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_reprograma_sin_mover_iniciadas - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_diagnostico_red_identifica_grupo - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s10.py::test_c39_carro_completo_desde_componentes_publicados - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s11.py::test_nucleo_y_deficit_sin_mutar_modelo - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s11.py::test_conflicto_con_otras_causas_no_inventa_cero - ModuleNotFoundError: No module named 'pulp'
+FAILED tests/planeamiento/test_s11.py::test_diagnostico_matriz_real_agregada - ModuleNotFoundError: No module named 'pulp'
+12 failed, 23 passed in 2.39s

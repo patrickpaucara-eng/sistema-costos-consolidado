@@ -63,45 +63,79 @@ def _atrasos(estado, version, modelo):
 
 
 def vista_gerente(estado):
-    """Resumen accionable: caja, atrasos y decisión K4 pendiente.
-    Las acciones son metadatos para el servidor anfitrión, no llamadas ejecutadas.
-    """
+    """Resumen accionable y metadatos K4 para el anfitrión, sin ejecutar acciones."""
     vigente = estado.get('vigente')
     borrador = estado.get('borrador')
     version = borrador or vigente
     corrida = _corrida(estado, version)
     modelo = corrida.get('modelo_resuelto', {})
     minimo, riesgos, dias = _riesgo(version, modelo)
-    propuesta = None
-    if borrador:
-        propuesta = dict(id=borrador['id'], revision=borrador['revision'],
-                         motivo=_json_dato(borrador.get('motivo')), cambios=_json_dato(borrador.get('cambios', [])),
-                         politica=_json_dato(borrador.get('politica_confirmacion')),
-                         acciones=[dict(accion=a, etiqueta=a.capitalize(), id=borrador['id'], revision=borrador['revision']) for a in ('aprobar', 'rechazar', 'ajustar')])
+    propuesta = _propuesta_gerente(borrador)
     ultima = estado.get('corridas', [])
     pendientes = sum(x.get('estado', 'pendiente') == 'pendiente'
                      for x in estado.get('hechos_pendientes', {}).values())
-    desactualizada = bool(pendientes or estado.get('modelo_desactualizado')
-                          or (ultima and ultima[-1]['estado'] != 'Optimal'))
-    motivo = ultima[-1].get('motivo') if ultima else None
-    if ultima and ultima[-1]['estado'] == 'bloqueada':
-        motivo = 'No se pudo certificar una nueva programación; revisar datos y capacidad de resolución'
-    if pendientes:
-        motivo = 'Existen hechos por conciliar antes de autorizar instrucciones'
-    elif estado.get('modelo_desactualizado'):
-        motivo = 'Modelo pendiente de conciliación'
-    return dict(version_vigente=vigente['id'] if vigente else None,
+    desactualizada, motivo = _estado_proyeccion(estado, version, ultima, pendientes)
+    indicadores = _indicadores(version, corrida, modelo)
+    fuente_actual = (estado.get('modelo') or {}).get('fuente_c39', {})
+    return dict(indicadores=indicadores,
+                revision_actual=estado.get('revision'),
+                huella_publicacion_actual=fuente_actual.get('huella_publicacion'),
+                huella_a_actual=estado.get('version_a'), version_vigente=vigente['id'] if vigente else None,
                 version_proyectada=version['id'] if version else None,
                 caja_minima=_json_dato(minimo), periodos_en_riesgo=riesgos, dias_en_riesgo=dias,
                 compromisos_atrasados=_atrasos(estado, version, modelo), propuesta=propuesta,
                 estado_corrida=ultima[-1]['estado'] if ultima else None,
                 motivo_bloqueo=motivo, hechos_por_conciliar=pendientes,
                 proyeccion_desactualizada=desactualizada,
-                solo_prueba=bool(modelo.get('fixture_c39')),
+                solo_prueba=bool(modelo.get('fixture_c39') or (estado.get('modelo') or {}).get('fixture_c39')),
                 huella_a=version.get('version_a') if version else estado.get('version_a'),
                 requiere_revision_temporal=bool(borrador and borrador.get('requiere_revision_temporal')),
                 requiere_revision_economica=bool(borrador and borrador.get('requiere_revision_economica')),
                 faltantes_c39=_json_dato(modelo.get('faltantes_c39', [])))
+
+
+def _propuesta_gerente(borrador):
+    """Controles K4 únicamente para una propuesta existente."""
+    if borrador is None:
+        return None
+    return dict(id=borrador['id'], revision=borrador['revision'],
+                motivo=_json_dato(borrador.get('motivo')), cambios=_json_dato(borrador.get('cambios', [])),
+                politica=_json_dato(borrador.get('politica_confirmacion')),
+                acciones=[dict(accion=a, etiqueta=a.capitalize(), id=borrador['id'],
+                               revision=borrador['revision']) for a in ('aprobar', 'rechazar', 'ajustar')])
+
+
+def _estado_proyeccion(estado, version, ultima, pendientes):
+    """Distingue el estado de la corrida del estado de la versión mostrada."""
+    desactualizada = bool(pendientes or estado.get('modelo_desactualizado')
+                          or (ultima and ultima[-1]['estado'] != 'Optimal')
+                          or (version and version.get('revision') != estado.get('revision')))
+    motivo = ultima[-1].get('motivo') if ultima else None
+    if ultima and ultima[-1]['estado'] == 'bloqueada':
+        motivo = 'No se pudo certificar una nueva programación; revisar datos y capacidad de resolución'
+    if version and version.get('revision') != estado.get('revision') and not motivo:
+        motivo = 'La proyección corresponde a una revisión anterior; no es el plan actualizado'
+    if pendientes:
+        motivo = 'Existen hechos por conciliar antes de autorizar instrucciones'
+    elif estado.get('modelo_desactualizado'):
+        motivo = 'Modelo pendiente de conciliación'
+    return desactualizada, motivo
+
+
+def _indicadores(version, corrida, modelo):
+    """Indicadores de una sola versión, no de otra corrida ni de un borrador ajeno."""
+    r = corrida.get('resultado', {})
+    programacion = r.get('programacion', {})
+    pendientes = [o['id'] for o in modelo.get('ordenes', []) if o['id'] not in programacion]
+    slots = r.get('saldos_slots', [])
+    caja = r.get('caja', [])
+    return dict(utilidad_proyectada=r.get('utilidad'),
+                caja_final=caja[-1] if caja else None,
+                caja_minima_proyectada=min(caja) if caja else None,
+                caja_minima_certificada=min(x['caja_minima_certificada'] for x in slots) if slots else None,
+                ordenes_programadas=len(programacion), ordenes_no_programadas=pendientes,
+                recurso_fisico_no_identificado=modelo.get('recursos_sin_identidad', []),
+                moneda=(modelo.get('fuente_c39') or {}).get('moneda'))
 
 
 def _texto_tarea(tarea, orden):

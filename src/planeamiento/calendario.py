@@ -186,3 +186,20 @@ def _validar_horas_slots(modelo, cercano, horas):
         for r in tarea['recursos']:
             if tarea['duracion'] * horas + 1e-8 < o['cantidad'] * o['actividades'][tarea['actividad']][r]:
                 raise ValueError('Duración de slots insuficiente para horas pendientes: ' + tarea['id'])
+
+
+def validar_corte_operativo(modelo, corte):
+    """Un plan real no emite slots anteriores a su día de corte.
+
+    El saldo de apertura corresponde al corte; no se reconstruye historia
+    desplazando los índices. Mes parcial permitido si slots futuros explícitos.
+    """
+    dia = date.fromisoformat(corte)
+    if any(p < corte[:7] for p in modelo.get('periodos_c39', [])):
+        raise ValueError('Período operativo anterior al corte')
+    calendario = modelo.get('calendario_horizonte')
+    if calendario and _intervalos(calendario)[0][0].date() < dia:
+        raise ValueError('Calendario operativo anterior al corte')
+    slots = modelo.get('cercano', {}).get('fechas_slots') or []
+    if any(_instante(s).date() < dia for s in slots):
+        raise ValueError('Slot operativo anterior al corte')

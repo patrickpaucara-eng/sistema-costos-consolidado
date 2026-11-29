@@ -77,3 +77,6 @@ fecha,inicio,termino,actividad,etapa,responsable,resultado
 2026-11-29,14:19,14:39,"S6-0 a S6-5: parámetros, K4, C39, vistas, legibilidad",MN 02,Codex,"17 nuevas sin solver; 146 passed, 40 failed, 2 errors en suite continuada; CBC no disponible; entrega parcial"
 2026-11-29,14:44,14:57,"S6 cierre: refactorización completa, robustez y auditoría",MN 02,Codex,"Inicio aproximado; 157 passed, 41 failed, 2 errors; 105 matrices idénticas; PuLP ausente"
 2026-11-29,15:02,15:23,"S7 auditoría, frontera A–B, calendarios, reserva, K4 y API",MN 02,Codex,"Inicio y término aproximados; 177 passed, 47 failed, 2 errors; 20 nuevas aprobadas; CBC ausente"
+2026-11-29,15:40 aprox.,15:58 aprox.,"S8 reserva por actividad, C39 real, API, auditoría",MN02,ChatGPT,241 diagnósticas aprobadas; CBC pendiente; horario estimado a partir de conversación
+2026-11-29,16:13:34,16:18:53,S9 tramo medido desde copia de trabajo; excluye inspección inicial,MN02,ChatGPT,278 diagnósticas; 34 de 37 nuevas sin solver; CBC y compuerta pendientes
+2026-11-29,16:23 aprox.,16:36:51,"S10–S12 red productiva, conflictos, riesgo, recuperación y documentación (inicio aproximado)",MN02,ChatGPT,"313 diagnóstico; 35 nuevas, 23 sin solver; CBC y aceptación pendientes"

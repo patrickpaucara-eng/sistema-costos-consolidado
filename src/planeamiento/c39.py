@@ -261,8 +261,6 @@ def _orden(r, config, periodos, actividades, recetas, costos, tasas, calendario=
     receta = {k: v for k, v in receta.items() if v > 0}
     from .calendario import entrega_periodo
     entrega = entrega_periodo(r['fecha_compromiso'], periodos, calendario)
-    # Una fecha anterior al horizonte no se puede representar como entrega negativa en V3;
-    # se conserva la fecha publicada y se marca vencida al inicio.
     out = dict(id=ot, producto=r['producto'], cantidad=cantidad, entrega=max(0, entrega),
                fecha_compromiso=r['fecha_compromiso'], vencida_al_inicio=entrega < 0,
                actividades=acts, receta=receta, valor_en_proceso=r['valor_en_proceso'],
@@ -270,6 +268,12 @@ def _orden(r, config, periodos, actividades, recetas, costos, tasas, calendario=
                precio_total=config['precio_total'], pago_operativo=config['pago_operativo'],
                multa=config['multa'], comprometida=True)
     _politica_cobranza(config, out, ot)
+    if 'fecha_origen' in r:
+        out['fecha_origen'] = r['fecha_origen']
+        out['fecha_evidencia'] = deepcopy(r['fecha_evidencia'])
+    if r.get('ensayo'):
+        out['comprometida'] = False
+        out['ensayo'] = True
     return out
 
 
@@ -304,21 +308,43 @@ def armar_modelo(bloque, plan):
         raise ValueError('PLAN: períodos, caja inicial/mínima, cota y datos por OT requeridos')
     periodos = _periodos_publicados(plan, b)
     cap, acts = _capacidad(b, periodos)
+    from .preparacion_c39 import capacidad_reprogramable
+    cap = capacidad_reprogramable(b, periodos, plan, cap)
     from .calendario import desagregar_c39
     cap, periodos, calendario = desagregar_c39(cap, periodos, plan)
     costos = {x['producto']: x for x in b['costos_unitarios']}
-    if set(plan['ordenes']) != {r['ot'] for r in b['ordenes_abiertas']}:
+    from .preparacion_c39 import preparar_ordenes
+    filas = preparar_ordenes(b, plan)
+    if set(plan['ordenes']) != {r['ot'] for r in filas}:
         raise ValueError('PLAN: datos de OT no coinciden con C39')
-    ordenes = [_orden(r, plan['ordenes'][r['ot']], periodos, acts, b['recetas'], costos, b['tasas'], calendario) for r in b['ordenes_abiertas']]
+    from .preparacion_c39 import verificar_horas_pendientes, verificar_consumo_ensayo
+    verificar_horas_pendientes(b, filas)
+    verificar_consumo_ensayo(b, filas, plan)
+    ordenes = [_orden(r, plan['ordenes'][r['ot']], periodos, acts, b['recetas'], costos, b['tasas'], calendario) for r in filas]
     d = dict(T=len(periodos), M=plan['M'], caja_inicial=plan['caja_inicial'], caja_min=plan['caja_min'],
              capacidad=cap, materiales=_materiales(b, plan, ordenes), ordenes=ordenes,
              periodos_c39=periodos, c39_huella=b['huella'], tasas_a=b['tasas'], costos_unitarios_a=b['costos_unitarios'],
              faltantes_c39=b['faltantes'], estado_c39='C39-1 validado; requiere K4',
-             fixture_c39=any('[SUPUESTO: fixture B]' in f for f in b['faltantes']))
+             fixture_c39=bool(plan.get('propuestas_ensayo')) or any('[SUPUESTO: fixture B]' in f for f in b['faltantes']))
+    _metadatos_plan(b, plan, d)
     if calendario is not None:
         d['calendario_horizonte'] = calendario
         d['desagregacion_c39'] = True
-    # Solo políticas explícitas; no permitir que PLAN reemplace datos publicados.
+    return _validar_modelo_plan(d, plan)
+
+
+def _metadatos_plan(b, plan, d):
+    """Conserva el origen de reservas e identidad de recursos."""
+    if plan.get('reservas_a_reprogramables'):
+        d['reservas_a_reprogramables'] = deepcopy(plan['reservas_a_reprogramables'])
+    d['recursos_sin_identidad'] = sorted({r['actividad'] for r in b['capacidad'] if r['recurso'] is None})
+    if 'inductores_horas' in plan:
+        from .preparacion_c39 import validar_inductores_horas
+        d['inductores_horas'] = validar_inductores_horas(b, plan['inductores_horas'])
+
+
+def _validar_modelo_plan(d, plan):
+    """Aplica políticas explícitas sin reemplazar valores de A."""
     for k in ('parametros_vigencia', 'fecha_corte', 'ir', 'igv', 'igv_plazo', 'igv_plazo_dias', 'arrastre', 'ejercicios', 'ir_pago', 'cobros_externos', 'pagos_externos', 'aportes', 'dividendos', 'perfiles', 'penalizacion_cambio', 'cercano', 'fechas_periodos', 'centro_pres', 'recurso_pres', 'contabilidad_proyectada'):
         if k in plan:
             d[k] = deepcopy(plan[k])
@@ -343,7 +369,7 @@ def valorizar_actividades(modelo, asignacion):
         o = ordenes[ot]
         horas = o['cantidad'] * o['actividades'][act][recurso]
         candidatas = [r for r in tasas if r['actividad'] == act and r['periodo'] == periodos[t]
-                      and r['inductor'] == 'HORAS']
+                      and r['inductor'] == modelo.get('inductores_horas', {}).get(act, 'HORAS')]
         candidatas.sort(key=lambda r: r['base'] != 'PROYECTADA')
         tasa = candidatas[0] if candidatas else None
         out.append(dict(ot=ot, actividad=act, recurso=recurso, periodo=periodos[t], horas=horas,

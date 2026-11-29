@@ -1,0 +1,8 @@
+S8 permisos cadena: {'codigo': 200, 'mensaje': None, 'datos': {'ejecutada': True}}
+S8 política ir_pago: False
+S8 proyección obsoleta detectada: False
+S8 actividad desaparece: {}
+S8 ensayo sin kit: {'CMP_BLOQUE_ALU': 1.0, 'CMP_CULATA_ALU': 1.0}
+S8 semilla depende orden: True
+S8 colchon NaN: 0.0
+S8 acepta preimagen C39 obsoleta con PLAN cambiado: 200

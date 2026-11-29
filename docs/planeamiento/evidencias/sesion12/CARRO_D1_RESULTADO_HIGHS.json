@@ -1,0 +1,1170 @@
+{
+  "estado": "Optimal",
+  "programacion": [
+    {
+      "id": "REC:RECUBRIR",
+      "recurso": "RECUBRIR",
+      "inicio": 0
+    },
+    {
+      "id": "CAR:ARMAR_CAR",
+      "recurso": "ARMAR_CAR",
+      "inicio": 7
+    },
+    {
+      "id": "CAR:SOLDAR",
+      "recurso": "SOLDAR",
+      "inicio": 14
+    },
+    {
+      "id": "ELE:CABLEAR",
+      "recurso": "CABLEAR",
+      "inicio": 0
+    },
+    {
+      "id": "MOT:MECANIZAR",
+      "recurso": "MECANIZAR",
+      "inicio": 0
+    },
+    {
+      "id": "MOT:ARMAR_MOT",
+      "recurso": "ARMAR_MOT",
+      "inicio": 5
+    },
+    {
+      "id": "MOT:PROBAR_MOT",
+      "recurso": "PROBAR_MOT",
+      "inicio": 9
+    },
+    {
+      "id": "FIN:ENSAMBLAR",
+      "recurso": "ENSAMBLAR",
+      "inicio": 20
+    },
+    {
+      "id": "FIN:INSPECCION",
+      "recurso": "INSPECCION",
+      "inicio": 29
+    }
+  ],
+  "saldos": [
+    {
+      "frontera": 0,
+      "stock": {
+        "ACERO": 3875.197,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 70
+    },
+    {
+      "frontera": 1,
+      "stock": {
+        "ACERO": 3875.197,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 70
+    },
+    {
+      "frontera": 2,
+      "stock": {
+        "ACERO": 3875.197,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 70
+    },
+    {
+      "frontera": 3,
+      "stock": {
+        "ACERO": 3875.197,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 70
+    },
+    {
+      "frontera": 4,
+      "stock": {
+        "ACERO": 3875.197,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 70
+    },
+    {
+      "frontera": 5,
+      "stock": {
+        "ACERO": 3875.197,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 60
+    },
+    {
+      "frontera": 6,
+      "stock": {
+        "ACERO": 3875.197,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 60
+    },
+    {
+      "frontera": 7,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 50
+    },
+    {
+      "frontera": 8,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 50
+    },
+    {
+      "frontera": 9,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 40
+    },
+    {
+      "frontera": 10,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 40
+    },
+    {
+      "frontera": 11,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 40
+    },
+    {
+      "frontera": 12,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 40
+    },
+    {
+      "frontera": 13,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 40
+    },
+    {
+      "frontera": 14,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 30
+    },
+    {
+      "frontera": 15,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 30
+    },
+    {
+      "frontera": 16,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 30
+    },
+    {
+      "frontera": 17,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 30
+    },
+    {
+      "frontera": 18,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 30
+    },
+    {
+      "frontera": 19,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 1.0,
+        "CMP_MOTOR_D1": 1.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 4.65,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 30
+    },
+    {
+      "frontera": 20,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 21,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 22,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 23,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 24,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 25,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 26,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 27,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 28,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 20
+    },
+    {
+      "frontera": 29,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 30,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 31,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 32,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 33,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 34,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 35,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 36,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 37,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 38,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 39,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 40,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 41,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 42,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 43,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 44,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 45,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 46,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 47,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 1.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    },
+    {
+      "frontera": 48,
+      "stock": {
+        "ACERO": 3230.397,
+        "CABLE": 517.111,
+        "CARRO_D1": 0.0,
+        "CMP_BLOQUE_ALU": 23.0,
+        "CMP_CARROCERIA_C": 0.0,
+        "CMP_CULATA_ALU": 23.0,
+        "CMP_ELECTRICO_C": 0.0,
+        "CMP_MOTOR_D1": 0.0,
+        "CMP_RECUBRIMIENTO": 0.0,
+        "KIT_INTERIOR": 3.6500000000000004,
+        "KIT_MEC": 7.58,
+        "PINTURA": 31.284999999999997
+      },
+      "caja": 10
+    }
+  ],
+  "operativo": false,
+  "cambios": 0,
+  "costo_incremental": 135.0,
+  "movimientos": [
+    {
+      "frontera": 0,
+      "lote": "ELE:CABLEAR",
+      "recurso": "CABLE",
+      "tipo": "CONSUMO",
+      "cantidad": 99.75
+    },
+    {
+      "frontera": 0,
+      "lote": "MOT:MECANIZAR",
+      "recurso": "CMP_BLOQUE_ALU",
+      "tipo": "CONSUMO",
+      "cantidad": 1.0
+    },
+    {
+      "frontera": 0,
+      "lote": "MOT:MECANIZAR",
+      "recurso": "CMP_CULATA_ALU",
+      "tipo": "CONSUMO",
+      "cantidad": 1.0
+    },
+    {
+      "frontera": 0,
+      "lote": "MOT:MECANIZAR",
+      "recurso": "KIT_MEC",
+      "tipo": "CONSUMO",
+      "cantidad": 1.0
+    },
+    {
+      "frontera": 0,
+      "lote": "REC:RECUBRIR",
+      "recurso": "PINTURA",
+      "tipo": "CONSUMO",
+      "cantidad": 5.832
+    },
+    {
+      "frontera": 4,
+      "lote": "ELE:CABLEAR",
+      "recurso": "CMP_ELECTRICO_C",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 7,
+      "lote": "CAR:ARMAR_CAR",
+      "recurso": "ACERO",
+      "tipo": "CONSUMO",
+      "cantidad": 644.8000000000001
+    },
+    {
+      "frontera": 7,
+      "lote": "CAR:ARMAR_CAR",
+      "recurso": "CMP_RECUBRIMIENTO",
+      "tipo": "CONSUMO",
+      "cantidad": 18.0
+    },
+    {
+      "frontera": 7,
+      "lote": "REC:RECUBRIR",
+      "recurso": "CMP_RECUBRIMIENTO",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 18
+    },
+    {
+      "frontera": 11,
+      "lote": "MOT:PROBAR_MOT",
+      "recurso": "CMP_MOTOR_D1",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 20,
+      "lote": "FIN:ENSAMBLAR",
+      "recurso": "CMP_CARROCERIA_C",
+      "tipo": "CONSUMO",
+      "cantidad": 1.0
+    },
+    {
+      "frontera": 20,
+      "lote": "FIN:ENSAMBLAR",
+      "recurso": "CMP_ELECTRICO_C",
+      "tipo": "CONSUMO",
+      "cantidad": 1.0
+    },
+    {
+      "frontera": 20,
+      "lote": "FIN:ENSAMBLAR",
+      "recurso": "CMP_MOTOR_D1",
+      "tipo": "CONSUMO",
+      "cantidad": 1.0
+    },
+    {
+      "frontera": 20,
+      "lote": "FIN:ENSAMBLAR",
+      "recurso": "KIT_INTERIOR",
+      "tipo": "CONSUMO",
+      "cantidad": 1.0
+    },
+    {
+      "frontera": 20,
+      "lote": "CAR:SOLDAR",
+      "recurso": "CMP_CARROCERIA_C",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 31,
+      "lote": "FIN:INSPECCION",
+      "recurso": "CARRO_D1",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 48,
+      "lote": null,
+      "recurso": "CARRO_D1",
+      "tipo": "ENTREGA_EXTERNA",
+      "cantidad": 1
+    }
+  ],
+  "periodos": [
+    {
+      "periodo": {
+        "nivel": "DIA",
+        "desde": "2025-03-01T00:00:00",
+        "hasta": "2025-03-02T00:00:00"
+      },
+      "horas": {
+        "RECUBRIR": 7.0,
+        "ARMAR_CAR": 7.0,
+        "SOLDAR": 6.0,
+        "CABLEAR": 4.0,
+        "MECANIZAR": 5.0,
+        "ARMAR_MOT": 4.0,
+        "PROBAR_MOT": 2.0,
+        "ENSAMBLAR": 4.0
+      },
+      "apertura_frontera": {
+        "frontera": 0,
+        "stock": {
+          "ACERO": 3875.197,
+          "CABLE": 517.111,
+          "CARRO_D1": 0.0,
+          "CMP_BLOQUE_ALU": 23.0,
+          "CMP_CARROCERIA_C": 0.0,
+          "CMP_CULATA_ALU": 23.0,
+          "CMP_ELECTRICO_C": 0.0,
+          "CMP_MOTOR_D1": 0.0,
+          "CMP_RECUBRIMIENTO": 0.0,
+          "KIT_INTERIOR": 4.65,
+          "KIT_MEC": 7.58,
+          "PINTURA": 31.284999999999997
+        },
+        "caja": 70
+      },
+      "cierre_frontera": {
+        "frontera": 24,
+        "stock": {
+          "ACERO": 3230.397,
+          "CABLE": 517.111,
+          "CARRO_D1": 0.0,
+          "CMP_BLOQUE_ALU": 23.0,
+          "CMP_CARROCERIA_C": 0.0,
+          "CMP_CULATA_ALU": 23.0,
+          "CMP_ELECTRICO_C": 0.0,
+          "CMP_MOTOR_D1": 0.0,
+          "CMP_RECUBRIMIENTO": 0.0,
+          "KIT_INTERIOR": 3.6500000000000004,
+          "KIT_MEC": 7.58,
+          "PINTURA": 31.284999999999997
+        },
+        "caja": 20
+      }
+    },
+    {
+      "periodo": {
+        "nivel": "DIA",
+        "desde": "2025-03-02T00:00:00",
+        "hasta": "2025-03-03T00:00:00"
+      },
+      "horas": {
+        "ENSAMBLAR": 5.0,
+        "INSPECCION": 2.0
+      },
+      "apertura_frontera": {
+        "frontera": 24,
+        "stock": {
+          "ACERO": 3230.397,
+          "CABLE": 517.111,
+          "CARRO_D1": 0.0,
+          "CMP_BLOQUE_ALU": 23.0,
+          "CMP_CARROCERIA_C": 0.0,
+          "CMP_CULATA_ALU": 23.0,
+          "CMP_ELECTRICO_C": 0.0,
+          "CMP_MOTOR_D1": 0.0,
+          "CMP_RECUBRIMIENTO": 0.0,
+          "KIT_INTERIOR": 3.6500000000000004,
+          "KIT_MEC": 7.58,
+          "PINTURA": 31.284999999999997
+        },
+        "caja": 20
+      },
+      "cierre_frontera": {
+        "frontera": 48,
+        "stock": {
+          "ACERO": 3230.397,
+          "CABLE": 517.111,
+          "CARRO_D1": 0.0,
+          "CMP_BLOQUE_ALU": 23.0,
+          "CMP_CARROCERIA_C": 0.0,
+          "CMP_CULATA_ALU": 23.0,
+          "CMP_ELECTRICO_C": 0.0,
+          "CMP_MOTOR_D1": 0.0,
+          "CMP_RECUBRIMIENTO": 0.0,
+          "KIT_INTERIOR": 3.6500000000000004,
+          "KIT_MEC": 7.58,
+          "PINTURA": 31.284999999999997
+        },
+        "caja": 10
+      }
+    }
+  ],
+  "aviso": "Ensayo físico: K4 y conciliación A/PLAN requeridos antes de operación",
+  "origen_c39": {
+    "huella": "71c4538e46843209ee84054cdbd0c27930b2dd7fd02cd6a28a34ce672b535170",
+    "faltantes": [
+      "FUNDICION: coproductos CMP_BLOQUE_ALU, CMP_CULATA_ALU; no hay receta independiente de cada salida",
+      "fecha_compromiso: no registrada en el libro"
+    ],
+    "operativo": false,
+    "advertencia": "No permite fabricar coproductos sin receta/rendimientos publicados; precios y pagos no certificados"
+  }
+}

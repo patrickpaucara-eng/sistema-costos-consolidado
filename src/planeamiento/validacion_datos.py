@@ -45,6 +45,8 @@ def _validar_ordenes(d, T, num, vector, entero, ids):
     os = d.get('ordenes', [])
     ids(os, 'ordenes')
     for o in os:
+        if 'comprometida' in o and type(o['comprometida']) is not bool:
+            raise ValueError('comprometida debe ser booleano')
         for k in ('cantidad', 'multa'):
             num(o[k], k, 1e-12 if k == 'cantidad' else 0)
         for k in ('precio_total', 'costo_venta_a', 'pago_operativo'):

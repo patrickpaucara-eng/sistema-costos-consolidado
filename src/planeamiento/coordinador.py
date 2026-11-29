@@ -227,7 +227,8 @@ class Coordinador:
         with self._lock:
             s = self.estado()
             if not s['corridas'] or s['corridas'][-1]['estado'] not in ('pendiente', 'bloqueada', 'Límite',
-                'Infeasible', 'Sin certificado', 'Solución inválida', 'Error', 'Unbounded'):
+                'Infeasible', 'Sin certificado', 'Solución inválida', 'Error', 'Unbounded',
+                'Factible no óptima', 'Not Solved', 'Undefined'):
                 raise ValueError('no hay corrida pendiente para reintentar')
             c = s['corridas'][-1]
             hecho = s['estado']['hechos'].get(c['evento'])

@@ -144,13 +144,16 @@ def revision_economica(modelo, sol, previa):
     resultado = previa.get('resultado', {})
     claves = ('materiales', 'caja_inicial', 'caja_min', 'perfiles', 'ir', 'igv',
               'arrastre', 'aportes', 'dividendos', 'pagos_externos', 'cobros_externos',
-              'tasas_a', 'costos_unitarios_a', 'parametros_vigencia')
+              'tasas_a', 'costos_unitarios_a', 'parametros_vigencia',
+              'ir_pago', 'ejercicios', 'igv_plazo', 'igv_plazo_dias',
+              'igv_favor_inicial', 'perdidas_iniciales', 'gasto_devengado',
+              'ingreso_devengado_externo', 'inversiones', 'contabilidad_proyectada')
     if any(anterior.get(k) != modelo.get(k) for k in claves):
         return True
-    if any(resultado.get(k) != sol.get(k) for k in ('compras', 'prestamos')):
+    if any(resultado.get(k) != sol.get(k) for k in ('compras', 'prestamos', 'inversiones', 'flujos', 'utilidad')):
         return True
     def economia(d):
         return {o['id']: {k: v for k, v in o.items() if k not in (
-            'comunicado', 'en_curso', 'entrega', 'ventana', 'fecha_compromiso', 'vencida_al_inicio')}
+            'comunicado', 'en_curso', 'ventana')}
                 for o in d.get('ordenes', [])}
     return economia(anterior) != economia(modelo)

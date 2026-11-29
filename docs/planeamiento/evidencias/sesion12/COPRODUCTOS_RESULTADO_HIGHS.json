@@ -1,0 +1,224 @@
+{
+  "estado": "Optimal",
+  "programacion": [
+    {
+      "id": "F",
+      "recurso": "R1",
+      "inicio": 0
+    },
+    {
+      "id": "M",
+      "recurso": "R2",
+      "inicio": 2
+    },
+    {
+      "id": "C",
+      "recurso": "R3",
+      "inicio": 3
+    }
+  ],
+  "saldos": [
+    {
+      "frontera": 0,
+      "stock": {
+        "AL": 0,
+        "BLOQUE": 0,
+        "CULATA": 0,
+        "MOTOR": 0,
+        "CARRO": 0
+      },
+      "caja": 0
+    },
+    {
+      "frontera": 1,
+      "stock": {
+        "AL": 0,
+        "BLOQUE": 0,
+        "CULATA": 0,
+        "MOTOR": 0,
+        "CARRO": 0
+      },
+      "caja": 0
+    },
+    {
+      "frontera": 2,
+      "stock": {
+        "AL": 0,
+        "BLOQUE": 0,
+        "CULATA": 0,
+        "MOTOR": 0,
+        "CARRO": 0
+      },
+      "caja": 5
+    },
+    {
+      "frontera": 3,
+      "stock": {
+        "AL": 0,
+        "BLOQUE": 0,
+        "CULATA": 0,
+        "MOTOR": 0,
+        "CARRO": 0
+      },
+      "caja": 0
+    },
+    {
+      "frontera": 4,
+      "stock": {
+        "AL": 0,
+        "BLOQUE": 0,
+        "CULATA": 0,
+        "MOTOR": 0,
+        "CARRO": 1
+      },
+      "caja": 0
+    },
+    {
+      "frontera": 5,
+      "stock": {
+        "AL": 0,
+        "BLOQUE": 0,
+        "CULATA": 0,
+        "MOTOR": 0,
+        "CARRO": 0
+      },
+      "caja": 100
+    }
+  ],
+  "operativo": false,
+  "cambios": 0,
+  "costo_incremental": 52.0,
+  "movimientos": [
+    {
+      "frontera": 0,
+      "lote": "F",
+      "recurso": "AL",
+      "tipo": "CONSUMO",
+      "cantidad": 2
+    },
+    {
+      "frontera": 2,
+      "lote": "M",
+      "recurso": "BLOQUE",
+      "tipo": "CONSUMO",
+      "cantidad": 1
+    },
+    {
+      "frontera": 2,
+      "lote": "M",
+      "recurso": "CULATA",
+      "tipo": "CONSUMO",
+      "cantidad": 1
+    },
+    {
+      "frontera": 2,
+      "lote": "F",
+      "recurso": "BLOQUE",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 2,
+      "lote": "F",
+      "recurso": "CULATA",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 3,
+      "lote": "C",
+      "recurso": "MOTOR",
+      "tipo": "CONSUMO",
+      "cantidad": 1
+    },
+    {
+      "frontera": 3,
+      "lote": "M",
+      "recurso": "MOTOR",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 4,
+      "lote": "C",
+      "recurso": "CARRO",
+      "tipo": "SALIDA_INTERNA",
+      "cantidad": 1
+    },
+    {
+      "frontera": 5,
+      "lote": null,
+      "recurso": "CARRO",
+      "tipo": "ENTREGA_EXTERNA",
+      "cantidad": 1
+    }
+  ],
+  "periodos": [
+    {
+      "periodo": {
+        "nivel": "DIA",
+        "desde": "2026-03-31T22:00:00",
+        "hasta": "2026-04-01T00:00:00"
+      },
+      "horas": {
+        "R1": 2.0
+      },
+      "apertura_frontera": {
+        "frontera": 0,
+        "stock": {
+          "AL": 0,
+          "BLOQUE": 0,
+          "CULATA": 0,
+          "MOTOR": 0,
+          "CARRO": 0
+        },
+        "caja": 0
+      },
+      "cierre_frontera": {
+        "frontera": 2,
+        "stock": {
+          "AL": 0,
+          "BLOQUE": 0,
+          "CULATA": 0,
+          "MOTOR": 0,
+          "CARRO": 0
+        },
+        "caja": 5
+      }
+    },
+    {
+      "periodo": {
+        "nivel": "SEMANA",
+        "desde": "2026-04-01T00:00:00",
+        "hasta": "2026-04-01T03:00:00"
+      },
+      "horas": {
+        "R2": 1.0,
+        "R3": 1.0
+      },
+      "apertura_frontera": {
+        "frontera": 2,
+        "stock": {
+          "AL": 0,
+          "BLOQUE": 0,
+          "CULATA": 0,
+          "MOTOR": 0,
+          "CARRO": 0
+        },
+        "caja": 5
+      },
+      "cierre_frontera": {
+        "frontera": 5,
+        "stock": {
+          "AL": 0,
+          "BLOQUE": 0,
+          "CULATA": 0,
+          "MOTOR": 0,
+          "CARRO": 0
+        },
+        "caja": 100
+      }
+    }
+  ],
+  "aviso": "Ensayo físico: K4 y conciliación A/PLAN requeridos antes de operación"
+}

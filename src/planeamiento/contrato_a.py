@@ -2,19 +2,25 @@
 import json
 import hashlib
 import importlib.util
+from importlib import import_module
 from math import isfinite
 from pathlib import Path
 
 def _validar_c38(r):
-    """Valida el contrato C38 publicado sin invocar el motor de A."""
-    # Validador publicado de A: se importa exclusivamente el archivo incluido en el ZIP.
-    from .rutas import fuentes
-    contrato = fuentes() / 'contrato_A' / 'contrato.py'
-    if not contrato.is_file():
-        raise ValueError('no se encuentra validador C38 publicado')
-    sp = importlib.util.spec_from_file_location('contrato_a_publicado', contrato)
-    mod = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(mod)
+    """Usa el validador vigente del anfitrión; copia congelada solo para C38 autónomo."""
+    if importlib.util.find_spec('reyna_local') is not None:
+        mod = import_module('reyna_local.contrato')
+        contrato = Path(mod.__file__)
+    else:
+        if 'planeamiento' in r:
+            raise ValueError('Contrato completo C39 requiere validador vigente de A')
+        from .rutas import fuentes
+        contrato = fuentes() / 'contrato_A' / 'contrato.py'
+        if not contrato.is_file():
+            raise ValueError('no se encuentra validador C38 publicado')
+        sp = importlib.util.spec_from_file_location('contrato_a_publicado', contrato)
+        mod = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(mod)
     errores = mod.validar(r)
     if errores:
         raise ValueError('contrato A inválido: ' + '; '.join(errores))

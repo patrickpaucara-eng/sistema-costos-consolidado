@@ -113,6 +113,11 @@ def agregar_reservas(d, ctx, fino):
         return
     if not isinstance(politica, dict):
         raise ValueError('Reserva slots: política explícita inválida')
+    if politica.get('modo') == 'POR_ACTIVIDAD':
+        from .reserva_temporal import agregar_temporales
+        return agregar_temporales(d, ctx, fino, politica)
+    if politica.get('modo', 'CONSERVADORA') != 'CONSERVADORA':
+        raise ValueError('Modo de reserva desconocido')
     _validar_series(d, ctx, cercano, politica)
     primera = _primeras(cercano, politica)
     ps = cercano['periodos']

@@ -112,11 +112,13 @@ class Modelo:
         # PuLP puede devolver status Optimal con incumbente sin prueba; comprobar sol_status.
         p.solve(pulp.PULP_CBC_CMD(msg=False, timeLimit=tiempo, gapRel=0, gapAbs=0))
         status = pulp.LpStatus[p.status]
+        candidato = [pulp.value(x) if pulp.value(x) is not None else max(self.lb[j], min(0, self.ub[j]))
+                     for j, x in enumerate(v)]
+        if p.sol_status == pulp.LpSolutionIntegerFeasible:
+            return ('Factible no óptima' if self.verificar(candidato) else 'Límite', None)
         if status == 'Optimal' and p.sol_status != pulp.LpSolutionOptimal:
             status = 'Límite'
-        sol = [pulp.value(x) if pulp.value(x) is not None else max(self.lb[j], min(0, self.ub[j])) for j,
-            x in enumerate(v)] if status == 'Optimal' else None
-        return status, sol
+        return status, candidato if status == 'Optimal' else None
 
     def _resolver_scipy(self, c, tiempo):
         """Traduce la misma matriz a HiGHS para comparación opcional."""
@@ -142,6 +144,8 @@ class Modelo:
         r = milp(obj, integrality=self.ent, bounds=Bounds(self.lb, self.ub),
             constraints=LinearConstraint(mat, l, u), options={'time_limit': tiempo, 'mip_rel_gap': 0.0})
         status = {0: 'Optimal', 1: 'Límite', 2: 'Infeasible', 3: 'Unbounded'}.get(r.status, 'Error')
+        if r.status == 1 and r.x is not None and self.verificar(r.x):
+            return 'Factible no óptima', None
         sol = r.x if r.status == 0 else None
         return status, sol
 
@@ -418,9 +422,18 @@ def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijacio
     objetivos = [tarde, multa, utilidad] if criterio == 'lexicografico' else [utilidad]
     status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
     if sol is None:
-        return dict(estado=status, backend=backend, criterio=criterio)
+        return _resultado_no_optimo(d, status, backend, criterio)
     return _resultado_optimo(d, ctx, sol, utilidad, niveles, backend, criterio)
 
+
+
+def _resultado_no_optimo(d, status, backend, criterio):
+    """No emite instrucciones; adjunta cotas suficientes si la instancia es infactible."""
+    r = dict(estado=status, backend=backend, criterio=criterio)
+    if status == 'Infeasible':
+        from .diagnostico import diagnosticar_infactibilidad
+        r['diagnostico'] = diagnosticar_infactibilidad(d)
+    return r
 
 
 def _asignacion_actividades(o, d, m, x, i, t, j):
@@ -540,6 +553,14 @@ def _componentes_modelo(d):
     )
 
 
+def _grupo(ctx, nombre, construir, *args, **kwargs):
+    """Registra filas por familia para diagnóstico, sin modificar la matriz."""
+    a = len(ctx['m'].filas)
+    r = construir(*args, **kwargs)
+    ctx.setdefault('grupos_restricciones', {})[nombre] = list(range(a, len(ctx['m'].filas)))
+    return r
+
+
 def _armar_matriz(d, ctx):
     """Agrega las restricciones financieras, operativas y del horizonte cercano."""
     T, P, m, z, x, b = (ctx['T'], ctx['P'], ctx['m'], ctx['z'], ctx['x'], ctx['b'])
@@ -551,21 +572,21 @@ def _armar_matriz(d, ctx):
     ids = [o['id'] for o in ordenes]
     if len(set(ids)) != len(ids):
         raise ValueError('OT duplicada')
-    cobros_fuera = _agregar_ordenes(d, m, P, T, ordenes, vec, add, z, x, ventas, cost,
+    cobros_fuera = _grupo(ctx, "ordenes", _agregar_ordenes, d, m, P, T, ordenes, vec, add, z, x, ventas, cost,
                                      pag, cob, tarde, multa, cambio)
-    _agregar_capacidad(d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost)
-    cxp_fuera = _agregar_materiales(d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag)
-    deuda_fuera = _agregar_prestamos(d, m, P, T, vec, add, L, cob, amort, inter, cost)
-    favor, igv_fuera = _agregar_igv(d, m, P, T, add, ventas, compras, igvp)
-    ejercicios, impuestos, gastos, ingresos_ext, ir_fuera = _agregar_ir(
+    _grupo(ctx, "capacidad", _agregar_capacidad, d, m, P, ordenes, vec, add, z, x, y, terminal, pag, cost)
+    cxp_fuera = _grupo(ctx, "materiales", _agregar_materiales, d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag)
+    deuda_fuera = _grupo(ctx, "prestamos", _agregar_prestamos, d, m, P, T, vec, add, L, cob, amort, inter, cost)
+    favor, igv_fuera = _grupo(ctx, "igv", _agregar_igv, d, m, P, T, add, ventas, compras, igvp)
+    ejercicios, impuestos, gastos, ingresos_ext, ir_fuera = _grupo(ctx, "ir", _agregar_ir, 
         d, m, P, T, add, ext, ventas, cost, irc)
-    _agregar_caja(d, m, P, vec, ext, caja, cob, pag, amort, inter, igvp, irc)
+    _grupo(ctx, "caja", _agregar_caja, d, m, P, vec, ext, caja, cob, pag, amort, inter, igvp, irc)
     fino = None
     if 'cercano' in d:
         from .programacion import agregar_cercano
-        fino = agregar_cercano(m, d['cercano'], z, T, asignacion=x, ordenes=ordenes)
+        fino = _grupo(ctx, "cercano", agregar_cercano, m, d['cercano'], z, T, asignacion=x, ordenes=ordenes)
         from .reserva_slots import agregar_reservas
-        agregar_reservas(d, ctx, fino)
+        _grupo(ctx, "reservas", agregar_reservas, d, ctx, fino)
         cambio = sumar(cambio, esc(fino['cambio'], d.get('penalizacion_cambio', 0)))
     ctx.update(cobros_fuera=cobros_fuera, cxp_fuera=cxp_fuera, deuda_fuera=deuda_fuera, favor=favor, igv_fuera=igv_fuera, ejercicios=ejercicios, impuestos=impuestos, gastos=gastos, ingresos_ext=ingresos_ext, ir_fuera=ir_fuera, fino=fino, cambio=cambio)
 
@@ -604,5 +625,8 @@ def _resultado_optimo(d, ctx, sol, utilidad, niveles, backend, criterio):
         resultado['valor_actividades_a'] = valorizar_actividades(d, resultado['asignacion'])
         resultado['advertencia'] = ('[SUPUESTO: fixture B]; ' if d.get('fixture_c39') else 'C39 validado localmente; ') + 'requiere K4; caja y materiales por período, no por slot; no certifica operación'
     if d.get('cercano', {}).get('reserva_intraperiodo') is not None:
-        resultado['reserva_intraperiodo'] = 'Certificada para política conservadora declarada; no equivale a hechos reales'
+        modo = d['cercano']['reserva_intraperiodo'].get('modo', 'CONSERVADORA')
+        from .auditoria_slots import auditar_slots
+        resultado['saldos_slots'] = auditar_slots(d, resultado)
+        resultado['reserva_intraperiodo'] = f'Certificada para política {modo} declarada; no equivale a hechos reales'
     return resultado

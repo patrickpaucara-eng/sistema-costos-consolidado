@@ -5,6 +5,7 @@ from copy import deepcopy
 from datetime import date
 from io import BytesIO
 import json
+from hashlib import sha256
 from pathlib import Path
 from .contrato_a import leer_a_contenido
 from .coordinador import Coordinador
@@ -29,7 +30,7 @@ def preparar_publicacion(contenido, plan, *, modo_prueba=False):
     lectura = leer_a_contenido(contenido, plan=plan)
     if not isinstance(lectura.get('modelo'), dict):
         raise ValueError('[SUPUESTO: falta C39] — no habilita planificación')
-    if lectura['fixture'] and not modo_prueba:
+    if lectura['modelo'].get('fixture_c39') and not modo_prueba:
         raise ValueError('Fixture C39 solo permitido en modo de prueba')
     empresa = lectura.get('empresa', {})
     identidad = empresa.get('codigo') if isinstance(empresa, dict) else None
@@ -39,22 +40,39 @@ def preparar_publicacion(contenido, plan, *, modo_prueba=False):
     if not modo_prueba and lectura['periodo'] != lectura['planeamiento']['periodo_base']:
         raise ValueError('Período de resultados A distinto del período base C39')
     modelo = lectura['modelo']
+    if not modo_prueba:
+        from .calendario import validar_corte_operativo
+        validar_corte_operativo(modelo, plan['fecha_corte'])
     modelo['fuente_c39'] = dict(empresa=identidad, moneda=moneda,
+        huella_publicacion=_huella_publicacion(lectura['sha256_archivo'], plan),
+        cadena_publicacion=True,
         sha256_archivo=lectura['sha256_archivo'], corte=plan['fecha_corte'],
         modo_prueba=modo_prueba)
     # Una planificación de prueba no se transforma en producción al abrirla otra vez.
-    modelo['fixture_c39'] = modo_prueba or lectura['fixture']
+    modelo['fixture_c39'] = modo_prueba or modelo['fixture_c39']
     return modelo
 
 
-def paquete_publicacion(contenido, plan, anterior):
+def _huella_publicacion(huella_archivo, plan):
+    """Identifica la pareja A+PLAN, incluso si A no cambió su huella C39."""
+    datos = json.dumps([huella_archivo, plan], sort_keys=True, ensure_ascii=False,
+                       separators=(',', ':'), allow_nan=False).encode('utf-8')
+    return sha256(datos).hexdigest()
+
+
+def paquete_publicacion(contenido, plan, anterior, *, anterior_publicacion=None):
     """Evidencia JSON inmutable asociada al hecho; no modifica el esquema C39."""
     if not isinstance(contenido, bytes):
         raise ValueError('Publicación en bytes requerida')
     if not isinstance(anterior, str) or not anterior:
         raise ValueError('Huella C39 anterior requerida')
-    return dict(contrato_json=contenido.decode('utf-8'),
-                plan=json.loads(json.dumps(plan, allow_nan=False)), anterior=anterior)
+    paquete = dict(contrato_json=contenido.decode('utf-8'),
+                   plan=json.loads(json.dumps(plan, allow_nan=False)), anterior=anterior)
+    if anterior_publicacion is not None:
+        if not isinstance(anterior_publicacion, str) or len(anterior_publicacion) != 64:
+            raise ValueError('Huella anterior A+PLAN inválida')
+        paquete['anterior_publicacion'] = anterior_publicacion
+    return paquete
 
 
 def adaptar_publicacion(modelo, estado, hecho):
@@ -71,9 +89,17 @@ def adaptar_publicacion(modelo, estado, hecho):
     if datos.get('anterior') != modelo['c39_huella']:
         raise ValueError('Publicación desfasada respecto a la última huella C39')
     fuente = modelo['fuente_c39']
+    anterior = datos.get('anterior_publicacion')
+    esperada = fuente.get('huella_publicacion')
+    # Compatibilidad de replay S7/S8: snapshots previos no tenían esta huella.
+    # En operación nueva la preimagen A+PLAN es obligatoria aunque C39 no cambie.
+    if (anterior is not None and anterior != esperada) or (
+            fuente.get('cadena_publicacion') and not fuente['modo_prueba'] and anterior != esperada):
+        raise ValueError('Publicación A+PLAN desfasada o sin preimagen completa')
     nuevo = preparar_publicacion(datos['contrato_json'].encode('utf-8'), datos['plan'],
                                 modo_prueba=fuente['modo_prueba'])
     actual = nuevo['fuente_c39']
+    actual['cadena_publicacion'] = bool(fuente.get('cadena_publicacion') or anterior is not None)
     if (actual['empresa'], actual['moneda']) != (fuente['empresa'], fuente['moneda']):
         raise ValueError('Cambio de empresa o moneda en la misma sesión')
     if _fecha(hecho['fecha']) != actual['corte'] or actual['corte'] < fuente['corte']:
@@ -102,7 +128,8 @@ class PuenteB:
                         version_a=modelo['c39_huella'], adaptador=adaptar_publicacion,
                         backend='pulp', crear_exclusivo=True)
         return dict(version_a=modelo['c39_huella'], modo_prueba=modo_prueba,
-                    revision=c.estado()['revision'])
+                    revision=c.estado()['revision'],
+                    huella_publicacion=modelo['fuente_c39']['huella_publicacion'])
 
     def inicial(self, *, tiempo=10):
         return _resumen_corrida(self._abrir().planificar_inicial(tiempo=tiempo))
@@ -158,6 +185,9 @@ class PuenteB:
         if vista.get('solo_prueba'):
             vista['instrucciones'] = []
             vista['texto'] = 'Datos de prueba: no ejecutar instrucciones'
+        elif vista['instrucciones'] and recurso in (estado.get('modelo') or {}).get('recursos_sin_identidad', []):
+            vista['instrucciones'] = []
+            vista['texto'] = 'Falta identificar recurso físico; consulta al gerente'
         elif vista['instrucciones'] and not _reserva_certificada(estado):
             vista['instrucciones'] = []
             vista['texto'] = 'Disponibilidad por turno sin certificar; consulta al gerente'
@@ -176,6 +206,8 @@ class PuenteB:
 def _resumen_corrida(c):
     """No retorna matrices, publicaciones completas ni trazas del optimizador al UI."""
     salida = {k: c.get(k) for k in ('id', 'revision', 'estado', 'version_a')}
+    if c.get('estado') == 'Infeasible':
+        salida['diagnostico'] = c.get('resultado', {}).get('diagnostico')
     if c.get('estado') != 'Optimal':
         salida['aviso'] = 'Programación no certificada. Revisar datos y disponibilidad de resolución.'
     return salida

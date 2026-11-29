@@ -11,16 +11,16 @@ section{background:white;border:1px solid #cbd5e1;border-radius:8px;padding:1rem
 </head>
 <body>
 <h1>Programación de recursos</h1>
-<section><h2>Gerente</h2><dl id="indicadores"></dl><p id="estado" role="status"></p><h3>Propuesta</h3><p id="motivo"></p><ul id="cambios"></ul><div id="acciones"></div><small>Acciones estructurales: el servidor único las conectará. No se ejecutan en esta plantilla.</small></section>
+<section><h2>Gerente</h2><dl id="indicadores"></dl><p id="estado" role="status"></p><h3>Propuesta</h3><p id="motivo"></p><ul id="cambios"></ul><div id="acciones"></div><small>Las acciones requieren autorización y conexión del servidor único.</small></section>
 <section><h2>Operario</h2><p id="instruccion"></p><p id="aviso"></p><ul id="retenidas"></ul></section>
 <script>
 // API de presentación pura. No servidor, fetch, ni cambios de estado.
-function pintarB(gerente, operario) {
+function pintarB(gerente, operario, solicitarDecision) {
   const el = id => document.getElementById(id);
   const texto = v => v == null ? 'No disponible' : typeof v === 'object' ? JSON.stringify(v) : String(v);
   function nodo(tag, value) { const n = document.createElement(tag); n.textContent = texto(value); return n; }
   el('indicadores').replaceChildren();
-  for (const [titulo, valor] of Object.entries({'Versión vigente':gerente.version_vigente,'Caja mínima':gerente.caja_minima,'Días en riesgo':gerente.dias_en_riesgo,'Períodos en riesgo':gerente.periodos_en_riesgo,'Compromisos atrasados':gerente.compromisos_atrasados})) {
+  for (const [titulo, valor] of Object.entries({'Versión vigente':gerente.version_vigente,'Caja mínima':gerente.caja_minima,'Días en riesgo':gerente.dias_en_riesgo,'Períodos en riesgo':gerente.periodos_en_riesgo,'Compromisos atrasados':gerente.compromisos_atrasados,'Utilidad proyectada':gerente.indicadores?.utilidad_proyectada,'Caja final':gerente.indicadores?.caja_final,'Órdenes programadas':gerente.indicadores?.ordenes_programadas,'Versión de los indicadores':gerente.version_proyectada})) {
     el('indicadores').append(nodo('dt',titulo),nodo('dd',valor));
   }
   function posicion(v) {
@@ -40,7 +40,7 @@ function pintarB(gerente, operario) {
   el('cambios').replaceChildren(); el('acciones').replaceChildren();
   if (p) {
     for (const c of p.cambios) el('cambios').append(nodo('li', `${posicion(c.antes)} → ${posicion(c.despues)}`));
-    for (const a of p.acciones) { const b=nodo('button',a.etiqueta); b.disabled=true; b.dataset.accion=a.accion; b.dataset.version=a.id; b.dataset.revision=a.revision; el('acciones').append(b); }
+    for (const a of p.acciones) { const b=nodo('button',a.etiqueta); b.disabled=typeof solicitarDecision !== 'function'; if (!b.disabled) b.addEventListener('click', () => solicitarDecision({accion:a.accion,id:a.id,revision:a.revision})); b.dataset.accion=a.accion; b.dataset.version=a.id; b.dataset.revision=a.revision; el('acciones').append(b); }
   }
   el('instruccion').textContent=operario.texto;
   el('aviso').textContent = [operario.solo_prueba && 'Datos de prueba; no usar para operar.', operario.aviso].filter(Boolean).join(' ');

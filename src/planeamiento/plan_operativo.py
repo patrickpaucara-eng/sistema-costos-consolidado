@@ -253,6 +253,10 @@ def _condicion_exportacion(snapshot, version, corrida):
         condicion = 'C39 validado localmente'
     if version['revision'] != snapshot.get('revision'):
         condicion += '; versión anterior al último hecho/decisión'
+    if snapshot.get('modelo_desactualizado') or any(
+            x.get('estado', 'pendiente') == 'pendiente'
+            for x in snapshot.get('hechos_pendientes', {}).values()):
+        condicion += '; hechos pendientes de conciliación; proyección no actualizada'
     return condicion + '; proyección; no es instrucción de ejecución'
 
 
