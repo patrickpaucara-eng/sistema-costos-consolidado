@@ -74,12 +74,51 @@ def _plazo(cargas, pedido):
                                       pedido.get("dias_solicitados"))
 
 
-def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido):
+def _lineas_atributos(estimacion, resultado, base, costo_abc):
+    """Desglose por inductor: cantidad, origen (ingeniería/historia), R², relevancia y avisos."""
+    from .atributos import recomendar
+    lineas_base = base.get("lineas") or []
+    importe_por_codigo = {}
+    cantidad_por_codigo = {}
+    for fila in lineas_base:
+        codigo = str(fila.get("codigo"))
+        importe_por_codigo[codigo] = importe_por_codigo.get(codigo, 0.0) + float(fila.get("importe") or 0)
+        cantidad_por_codigo[codigo] = cantidad_por_codigo.get(codigo, 0.0) + float(fila.get("cantidad") or 0)
+    salida = []
+    for ind, linea in estimacion["lineas"].items():
+        act, mat = _mapear_inductores({ind: linea["cantidad"]}, resultado)
+        destino = next(iter(act or mat))
+        importe = None
+        if destino in importe_por_codigo and cantidad_por_codigo.get(destino):
+            importe = round(importe_por_codigo[destino] * linea["cantidad"] / cantidad_por_codigo[destino], 2)
+        relevancia = (importe / costo_abc) if importe is not None and costo_abc > 0 else None
+        historia = linea.get("historia") or {}
+        salida.append({
+            "inductor": ind, "costea_en": destino, "tipo": "actividad" if act else "material",
+            "cantidad": round(linea["cantidad"], 4), "importe": importe,
+            "relevancia": None if relevancia is None else round(relevancia, 4),
+            "origen": linea["origen"], "w_historia": round(linea["w"], 4), "n": linea["n"], "k": linea["k"],
+            "cantidad_ingenieria": None if linea["ingenieria"] is None else round(linea["ingenieria"]["cantidad"], 4),
+            "cantidad_historia": None if not historia else round(historia["cantidad"], 4),
+            "r2": historia.get("r2"), "r2_ajustado": historia.get("r2_ajustado"),
+            "regla_ingenieria": linea["ingenieria"], "regla_historia": linea.get("historia"),
+            "comparacion": linea.get("comparacion"), "recomendacion": recomendar(linea, relevancia),
+            "extrapolacion": linea["extrapolacion"], "avisos": linea["avisos"], "notas": linea.get("notas", []),
+        })
+    return salida
+
+
+def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido, estimacion=None):
     """Calcula el pedido completo y conserva separados el costo y sus supuestos.
 
     Las cantidades de la receta son por unidad de producto; se multiplican por
     la cantidad solicitada. P05/P95 se estiman por inductor mediante OLS t y se
     suman como aproximación independiente de recursos.
+
+    Con ``estimacion`` (costeo por atributos, ``atributos.estimar``) las
+    cantidades ya son del pedido completo (atributos aditivos) y cada línea
+    lleva su origen ingeniería/historia; no hay P05–P95 porque la regla de
+    ingeniería no tiene error medido.
     """
     if not isinstance(pedido, dict):
         raise ValueError("El pedido debe ser un mapa")
@@ -109,8 +148,11 @@ def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido):
     curva = str(pedido.get("curva") or "s")
     if meses and curva not in {"pareja", "inicio", "final", "s"}:
         raise ValueError("Curva de proyección inválida")
-    cantidades_unidad = calcular_cantidades(modelo, pedido.get("parametros") or {})
-    cantidades = {codigo: valor * cantidad for codigo, valor in cantidades_unidad.items()}
+    if estimacion is None:
+        cantidades_unidad = calcular_cantidades(modelo, pedido.get("parametros") or {})
+        cantidades = {codigo: valor * cantidad for codigo, valor in cantidades_unidad.items()}
+    else:
+        cantidades = {codigo: float(valor) for codigo, valor in estimacion["cantidades"].items()}
     actividades, materiales = _mapear_inductores(cantidades, resultado)
     base = _cotizar_base(libro, empresa, resultado, medidas, actividades, materiales,
                          precio, margen, meses, intervalo, curva, contrato, producto)
@@ -127,8 +169,9 @@ def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido):
             costo_abc / cantidad, pedido.get("conceptos_adicionales") or [],
         )
 
-    intervalos = {codigo: intervalo_prediccion(modelo, codigo, pedido.get("parametros") or {})
-                  for codigo in modelo.get("inductores", {})}
+    intervalos = ({} if estimacion is not None else
+                  {codigo: intervalo_prediccion(modelo, codigo, pedido.get("parametros") or {})
+                   for codigo in modelo.get("inductores", {})})
     rango = None
     if intervalos and all(x.get("estimable") for x in intervalos.values()):
         totales = []
@@ -152,11 +195,16 @@ def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido):
     else:
         recomendacion = "Con reajuste: el contrato debe definir cómo se actualizan los cambios de costo."
     avisos = list(base.get("avisos") or [])
-    if rango is None:
+    if estimacion is not None:
+        avisos.extend(estimacion["avisos"])
+        for linea in estimacion["lineas"].values():
+            avisos.extend(linea["avisos"])
+        avisos.append("P05–P95 no estimable: la regla de ingeniería no tiene error medido; la cotización queda preliminar.")
+    elif rango is None:
         avisos.append("P05–P95 no estimable: faltan OTs reales suficientes para medir la variación.")
     if plazo.get("estado") == "NO_DISPONIBLE":
         avisos.append(plazo["motivo"])
-    return {
+    salida = {
         "producto": producto, "cliente": cliente, "fecha_requerida": fecha_requerida,
         "familia": modelo.get("familia"), "parametros": pedido.get("parametros"), "cantidad": cantidad,
         "costo_esperado": costo["costo_pedido"], "costo_pedido": costo["costo_pedido"],
@@ -175,3 +223,17 @@ def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido):
         },
         "recomendacion_precio": recomendacion,
     }
+    if estimacion is not None:
+        salida["metodo_cantidades"] = "ATRIBUTOS"
+        salida["atributos"] = estimacion["atributos"]
+        salida["lineas_atributos"] = _lineas_atributos(estimacion, resultado, base, costo_abc)
+        salida["credibilidad"] = {"k": estimacion["k"], "n_historia": estimacion["n_historia"],
+                                  "formula": "cantidad = w·historia + (1−w)·ingeniería; w = n/(n+k)",
+                                  "supuesto": "k es un parámetro de política (M21), no un dato medido."}
+        salida["fundamento"] = {
+            "formula": "Cantidad por inductor = w·historia + (1−w)·ingeniería, w = n/(n+k); costo = tarifa REAL × cantidad + adicionales; precio sugerido = costo / (1 − margen).",
+            "supuesto": f"Reglas de ingeniería declaradas en FAMILIA_REGLA; k = {estimacion['k']:g} (política). Atributos aditivos del pedido.",
+            "dato_usado": f"Familia {modelo.get('familia')}; atributos {estimacion['atributos']}; {estimacion['n_historia']} OT históricas.",
+            "limite": "Sin P05–P95: la regla de ingeniería no tiene error medido. Fuera del rango de la historia la regla aprendida extrapola.",
+        }
+    return salida
