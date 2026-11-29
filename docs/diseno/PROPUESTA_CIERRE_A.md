@@ -67,7 +67,7 @@ También se arregla E52: sin familias, la cotización por actividades recorre lo
   - Hoy los gráficos de abajo (evolución, composición, relevancia, hallazgos) **no** cambian con el bloque elegido. Solo dependen de empresa, síntesis y período, aunque parecen enlazados.
   - Corrección: separar dos zonas con su título, «Explorar el costo (tu selección)» y «Resumen del mes (cambia con empresa, síntesis y período)».
   - Además, al elegir una **orden**, se resaltan su barra en «Composición» y sus hallazgos.
-  - Regla de Tino: cada elemento de la pantalla declara qué consulta responde. Nada parece interactivo si no lo es.
+  - Principio de usabilidad (propio, no citado de Tino): cada elemento de la pantalla declara qué consulta responde. Nada parece interactivo si no lo es.
 
 ## 5. Módulo «Operación» (diseñado, sin construir)
 
