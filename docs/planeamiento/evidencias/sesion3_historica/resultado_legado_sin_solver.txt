@@ -1,0 +1,49 @@
+F.................................                                       [100%]
+=================================== FAILURES ===================================
+___________ NombresDeSpec.test_eventos_y_tickets_coinciden_con_spec ____________
+
+self = <test_eventos.NombresDeSpec testMethod=test_eventos_y_tickets_coinciden_con_spec>
+
+    def test_eventos_y_tickets_coinciden_con_spec(self):
+        spec = cargar_spec()
+        if spec is None:
+            self.skipTest("spec.py no encontrado (defina SPEC_B)")
+>       self.assertEqual([e[0] for e in spec.EVENTOS], list(TIPOS_EVENTO))
+E       AssertionError: Lists differ: ['Pedido aceptado (nace en el Cotizador de A)', 'L[106 chars]tro'] != ['Pedido entra o se cancela', 'Llega material', 'S[91 chars]tro']
+E       
+E       First differing element 0:
+E       'Pedido aceptado (nace en el Cotizador de A)'
+E       'Pedido entra o se cancela'
+E       
+E       - ['Pedido aceptado (nace en el Cotizador de A)',
+E       + ['Pedido entra o se cancela',
+E          'Llega material',
+E          'Se para / reinicia una planta',
+E          'Se cobra o se paga',
+E          'No conformidad',
+E       -  'Cambia un parámetro']
+E       ?             ^ ^^
+E       
+E       +  'Cambia un dato maestro']
+E       ?             ^ ^^^ + +
+
+tests/planeamiento/legado/test_eventos.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED tests/planeamiento/legado/test_eventos.py::NombresDeSpec::test_eventos_y_tickets_coinciden_con_spec - AssertionError: Lists differ: ['Pedido aceptado (nace en el Cotizador de A)', 'L[106 chars]tro'] != ['Pedido entra o se cancela', 'Llega material', 'S[91 chars]tro']
+
+First differing element 0:
+'Pedido aceptado (nace en el Cotizador de A)'
+'Pedido entra o se cancela'
+
+- ['Pedido aceptado (nace en el Cotizador de A)',
++ ['Pedido entra o se cancela',
+   'Llega material',
+   'Se para / reinicia una planta',
+   'Se cobra o se paga',
+   'No conformidad',
+-  'Cambia un parámetro']
+?             ^ ^^
+
++  'Cambia un dato maestro']
+?             ^ ^^^ + +
+1 failed, 33 passed, 1 skipped in 0.11s

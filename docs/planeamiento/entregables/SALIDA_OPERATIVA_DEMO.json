@@ -1,0 +1,58 @@
+{
+  "estado": "Optimal",
+  "backend": "cbc_casadi",
+  "criterio": "lexicografico",
+  "programacion_fina": [
+    {
+      "id": "a",
+      "recurso": "S",
+      "inicio": 2
+    },
+    {
+      "id": "b",
+      "recurso": "R",
+      "inicio": 3
+    }
+  ],
+  "programacion": {
+    "OT-DEMO": 1
+  },
+  "asignacion": [
+    [
+      "OT-DEMO",
+      "a",
+      "S",
+      1
+    ],
+    [
+      "OT-DEMO",
+      "b",
+      "R",
+      1
+    ]
+  ],
+  "caja": [
+    100.0,
+    179.0
+  ],
+  "impuesto": [
+    0.0
+  ],
+  "cxc_terminal": 0.0,
+  "cxp_terminal": 0.0,
+  "igv_por_pagar_terminal": 0.0,
+  "igv_favor_terminal": 0.0,
+  "ir_por_pagar_terminal": 0.0,
+  "deuda_terminal": 0.0,
+  "inventario": {},
+  "prestamos": {},
+  "compras": {},
+  "utilidad": 79.0,
+  "niveles": [
+    1.0,
+    1.0,
+    -79.0,
+    7.0
+  ],
+  "advertencia": "No certifica C39; caja y materiales por período, no por slot; deuda terminal no valora interés futuro"
+}

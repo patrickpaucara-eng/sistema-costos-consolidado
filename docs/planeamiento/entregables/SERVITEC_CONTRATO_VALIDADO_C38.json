@@ -1,0 +1,108 @@
+{
+  "empresa": {
+    "codigo": "SRV",
+    "nombre": "SERVITEC SAC"
+  },
+  "periodo": "2025-08",
+  "moneda": "PEN",
+  "sintesis": "REAL",
+  "version": "978f7d362aeab194885e287c80d2bac33ae8c2c772535934b67e4bbd15ff847f",
+  "sha256_archivo": "b7867268e0bfc474146577b968834c26ec423ea2b0ac2fe2abb855c9df70ff93",
+  "c38_validado": true,
+  "huella_declarada_no_autenticada": true,
+  "actividades": [
+    {
+      "codigo": "BOB",
+      "nombre": "Bobinado",
+      "costo": 9500.0,
+      "inductor": "BOB_OT",
+      "tasa": 17.272727
+    },
+    {
+      "codigo": "DES",
+      "nombre": "Desarmado",
+      "costo": 5700.0,
+      "inductor": "DES_OT",
+      "tasa": 17.272727
+    },
+    {
+      "codigo": "PRU",
+      "nombre": "Pruebas",
+      "costo": 3800.0,
+      "inductor": "PRU_OT",
+      "tasa": 21.590909
+    }
+  ],
+  "objetos": [
+    {
+      "codigo": "OT-SRV-MPR-2025-08",
+      "producto": "MPR",
+      "cantidad": 11.0,
+      "md": 944.0,
+      "mod": 1992.0,
+      "cif": 1162.0,
+      "admin": 1000.0,
+      "gasto_venta": 0.0,
+      "financiero": 0.0,
+      "perdida": 0.0,
+      "ocio": 171.0,
+      "costo_total": 5269.0,
+      "costo_unitario": 479.0,
+      "ingreso": 8800.0,
+      "margen": 3531.0
+    },
+    {
+      "codigo": "OT-SRV-REB-2025-08",
+      "producto": "REB",
+      "cantidad": 11.0,
+      "md": 6938.4,
+      "mod": 9720.0,
+      "cif": 5670.0,
+      "admin": 1000.0,
+      "gasto_venta": 0.0,
+      "financiero": 0.0,
+      "perdida": 0.0,
+      "ocio": 285.0,
+      "costo_total": 23613.4,
+      "costo_unitario": 2146.6727,
+      "ingreso": 33000.0,
+      "margen": 9386.6
+    }
+  ],
+  "compras": [
+    {
+      "evento": "58-1",
+      "fecha": "2025-08-05",
+      "material": "MAT_COBRE",
+      "material_nombre": "Cobre",
+      "movimiento": "ENTRADA",
+      "comprobante": "COMPRA",
+      "cantidad": 200.0,
+      "costo_unitario": 43.5,
+      "importe": 8700.0,
+      "saldo_cantidad": 330.0,
+      "saldo_importe": 14160.0
+    }
+  ],
+  "saldos_pt": [
+    {
+      "producto": "MPR",
+      "cantidad": 0.0,
+      "importe": 0.0
+    },
+    {
+      "producto": "REB",
+      "cantidad": 0.0,
+      "importe": 0.0
+    }
+  ],
+  "fundamento": null,
+  "faltantes": [
+    "receta por actividad/material",
+    "tasas futuras por componente",
+    "stock inicial certificado",
+    "contrato C39",
+    "ficha R1"
+  ],
+  "estado": "[SUPUESTO: falta C39] — no habilita planificación"
+}

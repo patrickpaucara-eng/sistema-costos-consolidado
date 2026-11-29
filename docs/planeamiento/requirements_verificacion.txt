@@ -1,0 +1,5 @@
+# Alternativas de verificación; no sustituye requirements.txt oficial.
+openpyxl
+pytest
+scipy
+casadi
