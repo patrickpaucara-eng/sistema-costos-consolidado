@@ -1,0 +1,1164 @@
+{
+  "atr": {
+    "libro": "segundo.xlsx",
+    "sha256": "f699af62e800dd5db1c337d3ea026123f0ae827f4c8a9a7cb975bd3f3de52895",
+    "metodo": "Corte al mes anterior, OT de evaluación no incluidas en ajuste; atributos SUPUESTOS; métricas por inductor, no por costo ni agregado de unidades heterogéneas.",
+    "cobertura": [
+      {
+        "periodo": "2025-01",
+        "familia": "MPR",
+        "entrenamiento": 0,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-01",
+        "familia": "REB",
+        "entrenamiento": 0,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "MPR",
+        "entrenamiento": 1,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "REB",
+        "entrenamiento": 1,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "MPR",
+        "entrenamiento": 2,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "REB",
+        "entrenamiento": 2,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "MPR",
+        "entrenamiento": 3,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "REB",
+        "entrenamiento": 3,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "MPR",
+        "entrenamiento": 4,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "REB",
+        "entrenamiento": 4,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "MPR",
+        "entrenamiento": 5,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "REB",
+        "entrenamiento": 5,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "MPR",
+        "entrenamiento": 6,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "REB",
+        "entrenamiento": 6,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "MPR",
+        "entrenamiento": 7,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "REB",
+        "entrenamiento": 7,
+        "evaluacion": 1
+      },
+      {
+        "periodo": "2025-09",
+        "familia": "MPR",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      },
+      {
+        "periodo": "2025-09",
+        "familia": "REB",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      },
+      {
+        "periodo": "2025-10",
+        "familia": "MPR",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      },
+      {
+        "periodo": "2025-10",
+        "familia": "REB",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      },
+      {
+        "periodo": "2025-11",
+        "familia": "MPR",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      },
+      {
+        "periodo": "2025-11",
+        "familia": "REB",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      },
+      {
+        "periodo": "2025-12",
+        "familia": "MPR",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      },
+      {
+        "periodo": "2025-12",
+        "familia": "REB",
+        "entrenamiento": 8,
+        "evaluacion": 0
+      }
+    ],
+    "filas": [
+      {
+        "periodo": "2025-01",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-01",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 0,
+        "w": 0.0,
+        "observado": 80.0,
+        "atr": 80.0,
+        "ingenieria": 80.0
+      },
+      {
+        "periodo": "2025-01",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-01",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 0,
+        "w": 0.0,
+        "observado": 16.0,
+        "atr": 17.584,
+        "ingenieria": 17.584
+      },
+      {
+        "periodo": "2025-01",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-01",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 0,
+        "w": 0.0,
+        "observado": 48.0,
+        "atr": 48.980000000000004,
+        "ingenieria": 48.980000000000004
+      },
+      {
+        "periodo": "2025-01",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-01",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 0,
+        "w": 0.0,
+        "observado": 400.0,
+        "atr": 399.85,
+        "ingenieria": 399.85
+      },
+      {
+        "periodo": "2025-01",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-01",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 0,
+        "w": 0.0,
+        "observado": 160.0,
+        "atr": 154.01999999999998,
+        "ingenieria": 154.01999999999998
+      },
+      {
+        "periodo": "2025-01",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-01",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 0,
+        "w": 0.0,
+        "observado": 117.6,
+        "atr": 115.97000000000001,
+        "ingenieria": 115.97000000000001
+      },
+      {
+        "periodo": "2025-01",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-01",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 0,
+        "w": 0.0,
+        "observado": 80.0,
+        "atr": 76.50999999999999,
+        "ingenieria": 76.50999999999999
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-02",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 1,
+        "w": 0.0,
+        "observado": 90.0,
+        "atr": 91.2,
+        "ingenieria": 91.2
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-02",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 1,
+        "w": 0.0,
+        "observado": 18.0,
+        "atr": 19.404,
+        "ingenieria": 19.404
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-02",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 1,
+        "w": 0.0,
+        "observado": 54.0,
+        "atr": 54.629999999999995,
+        "ingenieria": 54.629999999999995
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-02",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 1,
+        "w": 0.0,
+        "observado": 450.0,
+        "atr": 439.5,
+        "ingenieria": 439.5
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-02",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 1,
+        "w": 0.0,
+        "observado": 180.0,
+        "atr": 165.0,
+        "ingenieria": 165.0
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-02",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 1,
+        "w": 0.0,
+        "observado": 132.3,
+        "atr": 115.30000000000001,
+        "ingenieria": 115.30000000000001
+      },
+      {
+        "periodo": "2025-02",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-02",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 1,
+        "w": 0.0,
+        "observado": 90.0,
+        "atr": 84.0,
+        "ingenieria": 84.0
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-03",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 2,
+        "w": 0.0,
+        "observado": 90.0,
+        "atr": 91.2,
+        "ingenieria": 91.2
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-03",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 2,
+        "w": 0.0,
+        "observado": 18.0,
+        "atr": 19.404,
+        "ingenieria": 19.404
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-03",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 2,
+        "w": 0.0,
+        "observado": 54.0,
+        "atr": 54.629999999999995,
+        "ingenieria": 54.629999999999995
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-03",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 2,
+        "w": 0.0,
+        "observado": 450.0,
+        "atr": 416.85,
+        "ingenieria": 416.85
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-03",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 2,
+        "w": 0.0,
+        "observado": 180.0,
+        "atr": 164.82,
+        "ingenieria": 164.82
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-03",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 2,
+        "w": 0.0,
+        "observado": 132.3,
+        "atr": 114.97000000000001,
+        "ingenieria": 114.97000000000001
+      },
+      {
+        "periodo": "2025-03",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-03",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 2,
+        "w": 0.0,
+        "observado": 90.0,
+        "atr": 83.91,
+        "ingenieria": 83.91
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-04",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 3,
+        "w": 0.0,
+        "observado": 100.0,
+        "atr": 102.0,
+        "ingenieria": 102.0
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-04",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 3,
+        "w": 0.0,
+        "observado": 20.0,
+        "atr": 23.503999999999998,
+        "ingenieria": 23.503999999999998
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-04",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 3,
+        "w": 0.0,
+        "observado": 60.0,
+        "atr": 63.129999999999995,
+        "ingenieria": 63.129999999999995
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-04",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 3,
+        "w": 0.0,
+        "observado": 500.0,
+        "atr": 481.1,
+        "ingenieria": 481.1
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-04",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 3,
+        "w": 0.0,
+        "observado": 200.0,
+        "atr": 187.92000000000002,
+        "ingenieria": 187.92000000000002
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-04",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 3,
+        "w": 0.0,
+        "observado": 147.0,
+        "atr": 136.52,
+        "ingenieria": 136.52
+      },
+      {
+        "periodo": "2025-04",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-04",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 3,
+        "w": 0.0,
+        "observado": 100.0,
+        "atr": 94.46000000000001,
+        "ingenieria": 94.46000000000001
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-05",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 4,
+        "w": 0.4444444444444444,
+        "observado": 100.0,
+        "atr": 101.33333333333334,
+        "ingenieria": 102.4
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-05",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 4,
+        "w": 0.4444444444444444,
+        "observado": 20.0,
+        "atr": 20.68,
+        "ingenieria": 21.223999999999997
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-05",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 4,
+        "w": 0.4444444444444444,
+        "observado": 60.0,
+        "atr": 60.15555555555555,
+        "ingenieria": 60.28
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-05",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 4,
+        "w": 0.4444444444444444,
+        "observado": 500.0,
+        "atr": 477.0,
+        "ingenieria": 458.6
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-05",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 4,
+        "w": 0.4444444444444444,
+        "observado": 200.0,
+        "atr": 190.7888888888889,
+        "ingenieria": 183.42000000000002
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-05",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 4,
+        "w": 0.4444444444444444,
+        "observado": 147.0,
+        "atr": 136.59444444444446,
+        "ingenieria": 128.27
+      },
+      {
+        "periodo": "2025-05",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-05",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 4,
+        "w": 0.0,
+        "observado": 100.0,
+        "atr": 92.21000000000001,
+        "ingenieria": 92.21000000000001
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-06",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 5,
+        "w": 0.5,
+        "observado": 110.0,
+        "atr": 111.8,
+        "ingenieria": 113.6
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-06",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 5,
+        "w": 0.5,
+        "observado": 22.0,
+        "atr": 23.421999999999997,
+        "ingenieria": 24.843999999999998
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-06",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 5,
+        "w": 0.5,
+        "observado": 66.0,
+        "atr": 67.09,
+        "ingenieria": 68.17999999999999
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-06",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 5,
+        "w": 0.5,
+        "observado": 550.0,
+        "atr": 536.8,
+        "ingenieria": 523.6
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-06",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 5,
+        "w": 0.5,
+        "observado": 220.0,
+        "atr": 212.21,
+        "ingenieria": 204.42000000000002
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-06",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 5,
+        "w": 0.5,
+        "observado": 161.7,
+        "atr": 153.835,
+        "ingenieria": 145.97
+      },
+      {
+        "periodo": "2025-06",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-06",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 5,
+        "w": 0.5,
+        "observado": 110.0,
+        "atr": 106.605,
+        "ingenieria": 103.21000000000001
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-07",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 6,
+        "w": 0.5454545454545454,
+        "observado": 100.0,
+        "atr": 99.63636363636363,
+        "ingenieria": 99.2
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-07",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 6,
+        "w": 0.5454545454545454,
+        "observado": 20.0,
+        "atr": 20.158181818181816,
+        "ingenieria": 20.348
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-07",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 6,
+        "w": 0.5454545454545454,
+        "observado": 60.0,
+        "atr": 59.62954545454546,
+        "ingenieria": 59.185
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-07",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 6,
+        "w": 0.5454545454545454,
+        "observado": 500.0,
+        "atr": 496.1818181818182,
+        "ingenieria": 491.6
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-07",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 6,
+        "w": 0.5454545454545454,
+        "observado": 200.0,
+        "atr": 195.46363636363634,
+        "ingenieria": 190.01999999999998
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-07",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 6,
+        "w": 0.5454545454545454,
+        "observado": 147.0,
+        "atr": 143.98636363636362,
+        "ingenieria": 140.37
+      },
+      {
+        "periodo": "2025-07",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-07",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 6,
+        "w": 0.5454545454545454,
+        "observado": 100.0,
+        "atr": 98.64090909090908,
+        "ingenieria": 97.00999999999999
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-08",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 7,
+        "w": 0.5833333333333334,
+        "observado": 110.0,
+        "atr": 110.66666666666666,
+        "ingenieria": 111.6
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-08",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 7,
+        "w": 0.5833333333333334,
+        "observado": 22.0,
+        "atr": 23.384999999999998,
+        "ingenieria": 25.323999999999998
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "MPR",
+        "ot": "OT-SRV-MPR-2025-08",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 7,
+        "w": 0.5833333333333334,
+        "observado": 66.0,
+        "atr": 67.15833333333333,
+        "ingenieria": 68.78
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-08",
+        "origen": "SUPUESTO",
+        "inductor": "BOB",
+        "n": 7,
+        "w": 0.5833333333333334,
+        "observado": 550.0,
+        "atr": 539.0,
+        "ingenieria": 523.6
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-08",
+        "origen": "SUPUESTO",
+        "inductor": "DES",
+        "n": 7,
+        "w": 0.5833333333333334,
+        "observado": 220.0,
+        "atr": 213.50833333333333,
+        "ingenieria": 204.42000000000002
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-08",
+        "origen": "SUPUESTO",
+        "inductor": "MAT_COBRE",
+        "n": 7,
+        "w": 0.5833333333333334,
+        "observado": 161.7,
+        "atr": 155.14583333333331,
+        "ingenieria": 145.97
+      },
+      {
+        "periodo": "2025-08",
+        "familia": "REB",
+        "ot": "OT-SRV-REB-2025-08",
+        "origen": "SUPUESTO",
+        "inductor": "PRU",
+        "n": 7,
+        "w": 0.5833333333333334,
+        "observado": 110.0,
+        "atr": 107.17083333333332,
+        "ingenieria": 103.21000000000001
+      }
+    ],
+    "metricas": [
+      {
+        "familia": "MPR",
+        "inductor": "DES",
+        "n": 8,
+        "wape_atr": 1.0979020979020995,
+        "wape_ingenieria": 1.6410256410256407,
+        "n_ingenieria": 8
+      },
+      {
+        "familia": "MPR",
+        "inductor": "MAT_COBRE",
+        "n": 8,
+        "wape_atr": 7.398193473193467,
+        "wape_ingenieria": 10.023076923076916,
+        "n_ingenieria": 8
+      },
+      {
+        "familia": "MPR",
+        "inductor": "PRU",
+        "n": 8,
+        "wape_atr": 1.7402443235776537,
+        "wape_ingenieria": 2.4412393162393125,
+        "n_ingenieria": 8
+      },
+      {
+        "familia": "REB",
+        "inductor": "BOB",
+        "n": 8,
+        "wape_atr": 2.915850815850815,
+        "wape_ingenieria": 4.238461538461535,
+        "n_ingenieria": 8
+      },
+      {
+        "familia": "REB",
+        "inductor": "DES",
+        "n": 8,
+        "wape_atr": 4.889047526547528,
+        "wape_ingenieria": 6.792307692307691,
+        "n_ingenieria": 8
+      },
+      {
+        "familia": "REB",
+        "inductor": "MAT_COBRE",
+        "n": 8,
+        "wape_atr": 6.4781404662357005,
+        "wape_ingenieria": 9.005756148613285,
+        "n_ingenieria": 8
+      },
+      {
+        "familia": "REB",
+        "inductor": "PRU",
+        "n": 8,
+        "wape_atr": 4.678622766122769,
+        "wape_ingenieria": 5.83076923076923,
+        "n_ingenieria": 8
+      }
+    ]
+  },
+  "medicion": {
+    "libro": "ensambladora_wip.xlsx",
+    "sha256": "1c077c0f799d530b2d248183f4ac647f4b55c89ca828f8ea5f6795c8aef2235a",
+    "validacion_s": 1.033241999999973,
+    "preparar_s": 1.7857024529998853,
+    "meses": [
+      {
+        "periodo": "2025-01",
+        "segundos": 0.004072092000114935,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-01",
+            "costo_a_distribuir": 19847.3,
+            "costo_terminadas": 19847.3,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-02",
+        "segundos": 0.003815183999904548,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-02",
+            "costo_a_distribuir": 21518.92,
+            "costo_terminadas": 21518.92,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-03",
+        "segundos": 0.0035758839999289194,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-03",
+            "costo_a_distribuir": 20834.71,
+            "costo_terminadas": 13532.8,
+            "costo_final": 3467.61,
+            "perdida_anormal": 3834.29,
+            "ajuste_redondeo": 0.01
+          }
+        ]
+      },
+      {
+        "periodo": "2025-04",
+        "segundos": 0.00355927900000097,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-04",
+            "costo_a_distribuir": 24785.46,
+            "costo_terminadas": 13222.83,
+            "costo_final": 3408.55,
+            "perdida_anormal": 8154.08,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-05",
+        "segundos": 0.003546988999914902,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-05",
+            "costo_a_distribuir": 23409.17,
+            "costo_terminadas": 23409.17,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-06",
+        "segundos": 0.003490164000140794,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-06",
+            "costo_a_distribuir": 30880.48,
+            "costo_terminadas": 30880.48,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-07",
+        "segundos": 0.003555603000222618,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-07",
+            "costo_a_distribuir": 28796.79,
+            "costo_terminadas": 28796.79,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-08",
+        "segundos": 0.0035623429998850042,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-08",
+            "costo_a_distribuir": 20197.23,
+            "costo_terminadas": 20197.23,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-09",
+        "segundos": 0.003629804999945918,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-09",
+            "costo_a_distribuir": 21331.04,
+            "costo_terminadas": 21331.04,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-10",
+        "segundos": 0.0036077609997846594,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-10",
+            "costo_a_distribuir": 21477.23,
+            "costo_terminadas": 21477.23,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-11",
+        "segundos": 0.003550885999629827,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-11",
+            "costo_a_distribuir": 23177.49,
+            "costo_terminadas": 23177.49,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      },
+      {
+        "periodo": "2025-12",
+        "segundos": 0.0036085429997001484,
+        "procesos": [
+          {
+            "orden": "PRC-ENS-FUNDICION-2025-12",
+            "costo_a_distribuir": 20750.78,
+            "costo_terminadas": 20750.78,
+            "costo_final": 0.0,
+            "perdida_anormal": 0.0,
+            "ajuste_redondeo": 0.0
+          }
+        ]
+      }
+    ],
+    "publicacion_marzo_s": 4.527249634000327,
+    "memoria_pico_proceso_MiB": 123.38671875,
+    "contrato_procesos": [
+      {
+        "orden": "PRC-ENS-FUNDICION-2025-03",
+        "metodo": "PROMEDIO",
+        "merma_normal": "OMITIR",
+        "unidades": {
+          "inicial": 0.0,
+          "iniciadas": 5.0,
+          "recibidas": 0.0,
+          "anadidas": 0.0,
+          "terminadas": 3.0,
+          "final": 1.0,
+          "perdida_normal": 0.15,
+          "perdida_anormal": 0.85,
+          "a_distribuir": 5.0,
+          "distribuidas": 5.0
+        },
+        "elementos": {
+          "MD": {
+            "peq": 4.85,
+            "costo_inicial": 0.0,
+            "costo_periodo": 11757.828103915499,
+            "costo_total": 11757.828103915499,
+            "cu": 2424.294454415567,
+            "terminadas": 7272.883363246701,
+            "final": 2424.294454415567,
+            "perdida_anormal": 2060.650286253232,
+            "merma_normal": 0.0,
+            "efecto_merma_normal": 72.72883363246729
+          },
+          "CIF": {
+            "peq": 4.35,
+            "costo_inicial": 0.0,
+            "costo_periodo": 7964.397205373634,
+            "costo_total": 7964.397205373634,
+            "cu": 1830.8959092812954,
+            "terminadas": 5492.687727843886,
+            "final": 915.4479546406477,
+            "perdida_anormal": 1556.2615228891011,
+            "merma_normal": 0.0,
+            "efecto_merma_normal": 61.0298636427101
+          },
+          "PD": {
+            "peq": 4.35,
+            "costo_inicial": 0.0,
+            "costo_periodo": 1112.480231017029,
+            "costo_total": 1112.480231017029,
+            "cu": 255.74258184299518,
+            "terminadas": 767.2277455289856,
+            "final": 127.87129092149759,
+            "perdida_anormal": 217.3811945665459,
+            "merma_normal": 0.0,
+            "efecto_merma_normal": 8.524752728099855
+          }
+        },
+        "cu": 4510.932945539857,
+        "cu_terminadas": 4510.932945539857,
+        "costo_a_distribuir": 20834.70554030616,
+        "costo_terminadas": 13532.798836619573,
+        "costo_final": 3467.6136999777123,
+        "perdida_anormal": 3834.293003708879,
+        "merma_normal_cargada": 0.0,
+        "supuestos": [],
+        "inv_proceso": [
+          {
+            "IPR_PER": "2025-03",
+            "IPR_OBJ": "PRC-ENS-FUNDICION-2025-03",
+            "IPR_VAL": 2424.294454415567,
+            "IPR_EMP": "ENS",
+            "IPR_ELE": "MD",
+            "IPR_CAN": 1.0,
+            "IPR_AVA": 1.0
+          },
+          {
+            "IPR_PER": "2025-03",
+            "IPR_OBJ": "PRC-ENS-FUNDICION-2025-03",
+            "IPR_VAL": 915.4479546406477,
+            "IPR_EMP": "ENS",
+            "IPR_ELE": "CIF",
+            "IPR_CAN": 1.0,
+            "IPR_AVA": 0.5
+          },
+          {
+            "IPR_PER": "2025-03",
+            "IPR_OBJ": "PRC-ENS-FUNDICION-2025-03",
+            "IPR_VAL": 127.87129092149759,
+            "IPR_EMP": "ENS",
+            "IPR_ELE": "PD",
+            "IPR_CAN": 1.0,
+            "IPR_AVA": 0.5
+          }
+        ],
+        "importes_presentacion": {
+          "costo_a_distribuir": 20834.71,
+          "costo_terminadas": 13532.8,
+          "costo_final": 3467.61,
+          "perdida_anormal": 3834.29,
+          "ajuste_redondeo": 0.01
+        }
+      }
+    ]
+  }
+}

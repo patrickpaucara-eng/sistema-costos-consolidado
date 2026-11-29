@@ -15,13 +15,13 @@ VERSION = "1.0-MN01"
 
 # tablas que la empresa debe llenar (las demás son configuración del método o salidas del sistema)
 OBLIGATORIAS = ["EMPRESA", "PERIODO", "OBJETO", "RECURSO", "TIPO_RECURSO", "EVENTO", "LINEA", "REGLA_REPARTO", "CRITERIO", "MEDIDA", "VENTA"]
-OPCIONALES = ["CENTRO", "ACTIVIDAD", "KARDEX", "CLIENTE", "BLOQUE"]
+OPCIONALES = ["CENTRO", "ACTIVIDAD", "KARDEX", "CLIENTE", "BLOQUE", "INV_PROCESO"]
 COLUMNAS_OPCIONALES = {"ACT_NIVEL", "REC_COMPORT", "REC_PCT_VAR", "REC_CTRL", "REC_EVIT", "REC_COQ", "CRI_RESP", "CRI_EVID", "IPR_CAN", "IPR_AVA"}     # Modelo 3 (Oria): vacío = actividad operativa; los libros anteriores siguen válidos
 # C38-1: dominio de TRE_ELE. Elementos de costo MD/MAT, PD/MOD, SD, IND; PT (producto terminado inventariable de la
 # plantilla) y CAP (cargos capitalizables en compras) se conservan: no son reparto directo pero no se pierden.
 ELEMENTOS_RECURSO = frozenset({"MD", "MAT", "PD", "MOD", "SD", "IND", "PT", "CAP"})
 ETAPAS_VALIDAS = ("P1", "P2", "P3", "P4A", "P4B", "P4D", "P4E", "P4C", "P5", "P6", "P7", "OCIO")   # OCIO: criterio propio del ocio de un origen
-DE_DATOS = OBLIGATORIAS + OPCIONALES + ["INV_PROCESO", "ESTIMACION", "LIN_ESTIM", "RESULTADO_METODO", "ALERTA", "PARAM_CAMBIO"]
+DE_DATOS = OBLIGATORIAS + OPCIONALES + ["ESTIMACION", "LIN_ESTIM", "RESULTADO_METODO", "ALERTA", "PARAM_CAMBIO"]
 DESCRIPCION = {
     "EMPRESA": "Una fila: código, nombre y moneda funcional.",
     "PERIODO": "Un periodo por mes, código AAAA-MM.",
@@ -83,7 +83,14 @@ def validar(libro):
     """Lista de errores (vacía = el libro cumple el formato DBD). Nunca corrige: rechaza y explica."""
     err = []
     try:
-        t = _tablas(libro, OBLIGATORIAS + OPCIONALES, incluir_fila=True)
+        from .xlsx_seguro import inspeccionar
+        inspeccionar(libro)
+    except ValueError as exc:
+        return [str(exc)]
+    except Exception:
+        return ["El archivo no es un libro Excel (.xlsx) legible."]
+    try:
+        t = _tablas(libro, OBLIGATORIAS + OPCIONALES + ["PARAMETRO"], incluir_fila=True)
     except Exception:
         return ["El archivo no es un libro Excel (.xlsx) legible."]
     modelo = cabeceras_plantilla()
@@ -92,9 +99,15 @@ def validar(libro):
             if n in OBLIGATORIAS: err.append(f"Falta la hoja {n}. {DESCRIPCION.get(n, '')}")
             continue
         cab, filas = t[n]
+        no_vacias = [c for c in cab if c not in (None, "")]
+        if len(no_vacias) != len(set(no_vacias)):
+            err.append(f"Hoja {n}: cabecera con columnas repetidas.")
         faltan = [c for c in modelo.get(n, []) if c and c not in cab and c not in COLUMNAS_OPCIONALES]
         if faltan: err.append(f"Hoja {n}: faltan las columnas {', '.join(faltan)}.")
         if n in OBLIGATORIAS and not filas: err.append(f"Hoja {n} está vacía. {DESCRIPCION.get(n, '')}")
+    if "PARAMETRO" in t:
+        cab = [c for c in t["PARAMETRO"][0] if c not in (None, "")]
+        if len(cab) != len(set(cab)): err.append("Hoja PARAMETRO: cabecera con columnas repetidas.")
     if err: return err
     g = lambda n: t.get(n, ([], []))[1]
     for r in g("TIPO_RECURSO"):                          # C38-1: se normaliza (strip/upper) y fuera del dominio se rechaza
@@ -122,11 +135,17 @@ def validar(libro):
                 detalle = ", ".join(f"{c} «{v}»" for c, v in zip(columnas, valores))
                 err.append(f"Hoja {nombre}, fila {fila['_fila_excel']}: clave {detalle} repetida (ya está en la fila {vistas[llave]}).")
             else: vistas[llave] = fila["_fila_excel"]
+    for fila in g("PARAMETRO"):
+        if str(fila.get("PAR_COD") or "").strip().upper() == "METODO_PROCESO" and str(fila.get("PAR_VAL") or "").strip().upper() != "PROMEDIO":
+            err.append("METODO_PROCESO: solo PROMEDIO está autorizado; PEPS queda archivado.")
     # K2-1: las columnas nuevas son opcionales para los libros históricos.
     cantidades_wip = {}
     for fila in g("INV_PROCESO"):
         clave = tuple(fila.get(k) for k in ("IPR_EMP", "IPR_PER", "IPR_OBJ"))
         cantidad, avance = fila.get("IPR_CAN"), fila.get("IPR_AVA")
+        valor = fila.get("IPR_VAL")
+        if valor not in (None, "") and (not _num(valor) or valor < 0):
+            err.append(f"INV_PROCESO {clave}: IPR_VAL debe ser no negativo y finito")
         if cantidad not in (None, ""):
             if not _num(cantidad) or cantidad < 0:
                 err.append(f"INV_PROCESO {clave}: IPR_CAN debe ser no negativo y finito")

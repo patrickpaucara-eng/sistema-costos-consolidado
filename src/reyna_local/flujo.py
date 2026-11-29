@@ -186,7 +186,8 @@ def preparar(libro, sintesis="REAL"):
     ajustes, gasto, com_fuera = ajustes_compra(libro, sintesis)
     com_todos = _centros_com(libro)
     if not nuevas and not ajustes and not gasto and not com_todos and not normalizar:
-        _cache[h] = str(libro); return str(libro)
+        # El origen es mutable: no asociar su ruta a una huella histórica.
+        return str(libro)
     d = Path(tempfile.mkdtemp(prefix="reyna-flujo-")); copia = d / libro.name; shutil.copy(libro, copia)
     wb = load_workbook(copia); ws = wb["KARDEX"]; cab = [c.value for c in ws[1]]
     if normalizar:

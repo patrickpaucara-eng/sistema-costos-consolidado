@@ -71,13 +71,27 @@ def versiones(carpeta, s):
 
 
 def restaurar(carpeta, s, version):
+    with _lock:
+        return _restaurar(carpeta, s, version)
+
+
+def _restaurar(carpeta, s, version):
     """Vuelve a la versión anterior elegida; la actual se guarda también como versión (nada se pierde)."""
     d = Path(carpeta) / "libros"; v = d / "_versiones" / version
     if not v.name.startswith(f"{s}__") or not v.is_file() or "/" in version or "\\" in version:
         raise ValueError("Esa versión no existe.")
     actual = d / f"{s}.xlsx"
+    errores = B.validar(v)
+    if errores: raise ValueError("Versión inválida: " + "; ".join(errores[:3]))
     if actual.is_file(): _guardar_version(d, s, actual)
-    shutil.copy(v, actual); [_cache.pop((s, k), None) for k in 'CR']
+    with tempfile.NamedTemporaryFile(dir=d, suffix=".xlsx", delete=False) as f:
+        tmp = Path(f.name)
+    try:
+        shutil.copyfile(v, tmp)
+        os.replace(tmp, actual)
+    finally:
+        tmp.unlink(missing_ok=True)
+    _invalidar(carpeta, s)
     cod, nom = B.empresa(actual); return dict(id=s, codigo=cod, nombre=nom)
 
 
@@ -86,7 +100,17 @@ def _guardar_version(d, s, archivo):
     shutil.copy(archivo, d / "_versiones" / f"{s}__{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}.xlsx")
 
 
+def _invalidar(carpeta, s):
+    for k in "CR":
+        _cache.pop((str(Path(carpeta).resolve()), s, k), None)
+
+
 def registrar(carpeta, contenido, nombre_archivo="libro.xlsx", reemplazar=False):
+    with _lock:
+        return _registrar(carpeta, contenido, nombre_archivo, reemplazar)
+
+
+def _registrar(carpeta, contenido, nombre_archivo="libro.xlsx", reemplazar=False):
     """Valida un libro subido; si cumple el formato DBD lo guarda como <slug de la empresa>.xlsx. Devuelve (ficha, errores).
     Si la empresa ya tiene libro, pide confirmación (YaExiste) y, al reemplazar, guarda la versión anterior."""
     dest_dir = Path(carpeta) / "libros"; dest_dir.mkdir(parents=True, exist_ok=True)
@@ -101,7 +125,7 @@ def registrar(carpeta, contenido, nombre_archivo="libro.xlsx", reemplazar=False)
             raise YaExiste(dict(id=s, codigo=cod, nombre=nom))
         previo = libros(carpeta).get(s)
         if previo is not None and previo.is_file(): _guardar_version(dest_dir, s, previo)   # también el de demostración
-        os.replace(tmp, dest_dir / f"{s}.xlsx"); [_cache.pop((s, k), None) for k in 'CR']
+        os.replace(tmp, dest_dir / f"{s}.xlsx"); _invalidar(carpeta, s)
         return dict(id=s, codigo=cod, nombre=nom), []
     finally:
         tmp.unlink(missing_ok=True)
@@ -132,21 +156,21 @@ def _sello(libro, resultado):
 def calcular(carpeta, periodo, sintesis, empresa=None):
     from .resultados import construir, calcular_periodos
     carpeta = Path(carpeta); carpeta.mkdir(parents=True, exist_ok=True)
-    disp = libros(carpeta)
-    if not disp:
-        raise ValueError("No hay libros DBD cargados.")
-    s = empresa or ("frenosa" if "frenosa" in disp else next(iter(disp)))
-    if s not in disp:
-        raise ValueError("La empresa elegida no tiene libro cargado.")
-    libro = disp[s]
     with _lock:
+        disp = libros(carpeta)
+        if not disp:
+            raise ValueError("No hay libros DBD cargados.")
+        s = empresa or ("frenosa" if "frenosa" in disp else next(iter(disp)))
+        if s not in disp:
+            raise ValueError("La empresa elegida no tiene libro cargado.")
+        libro = disp[s]
         errores = B.validar(libro)
         if errores:
             raise ValueError("El libro no cumple el formato DBD: " + "; ".join(errores[:5]))
         h = B.huella(libro)
         from .flujo import preparar
         costeo = preparar(libro, sintesis)       # kardex derivado + costo de adquisición completo (vista de la síntesis)
-        clave = (s, "C" if sintesis == "CONTABLE" else "R")
+        clave = (str(carpeta.resolve()), s, "C" if sintesis == "CONTABLE" else "R")
         if _cache.get(clave, (None,))[0] != h:
             cod, _ = B.empresa(libro); _cache[clave] = (h, calcular_periodos(costeo, cod))
         from .aprendizaje import contexto as contexto_aprendizaje

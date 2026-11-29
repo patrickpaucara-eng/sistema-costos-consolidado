@@ -79,6 +79,18 @@ def validar(r):
         if any(o["financiero"] for o in r["objetos"]): e.append("CONTABLE: gasto financiero en el costo del objeto (NIC 2 lo prohíbe)")
         if any(o.get("perdida") or o.get("ocio") or o.get("ineficiencia") for o in r["objetos"]):
             e.append("CONTABLE: pérdida, ocio o ineficiencia en el costo del objeto (NIC 2 §13, §16 a)")
+    # K5: vista monetaria de los procesos, opcional para resultados históricos.
+    from decimal import Decimal, InvalidOperation
+    for proceso in r.get("procesos", []):
+        importes = proceso.get("importes_presentacion")
+        if importes is None: continue
+        try:
+            total, terminadas, final, perdida, ajuste = (Decimal(str(importes[k])) for k in
+                ("costo_a_distribuir", "costo_terminadas", "costo_final", "perdida_anormal", "ajuste_redondeo"))
+            if not all(v.is_finite() and v == v.quantize(Decimal(".01")) for v in (total, terminadas, final, perdida, ajuste)) or abs(ajuste) > Decimal(".02") or total != terminadas + final + perdida + ajuste:
+                e.append("procesos: importes de presentación no conservan el centavo")
+        except (KeyError, TypeError, ValueError, InvalidOperation):
+            e.append("procesos: importes de presentación inválidos")
     if "planeamiento" in r:
         from .c39 import validar as validar_c39
         e.extend(validar_c39(r["planeamiento"], r.get("modelo")))

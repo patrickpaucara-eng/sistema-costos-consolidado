@@ -111,12 +111,18 @@ class ReynaHandler(BaseHTTPRequestHandler):
 
     def _raw_body(self, limite=20 * 1024 * 1024):
         lengths = self.headers.get_all("Content-Length", [])
-        if self.headers.get("Transfer-Encoding") or len(lengths) != 1 or not lengths[0].isdigit():
+        if self.headers.get("Transfer-Encoding") or len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit():
             raise Problem(HTTPStatus.BAD_REQUEST, "Envía el archivo con su tamaño indicado.")
-        n = int(lengths[0])
+        try:
+            n = int(lengths[0])
+        except ValueError:
+            raise Problem(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Tamaño del archivo fuera de rango.") from None
         if n > limite:
             raise Problem(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "El libro supera el límite de 20 MiB.")
-        raw = self.rfile.read(n)
+        try:
+            raw = self.rfile.read(n)
+        except TimeoutError:
+            raise Problem(HTTPStatus.REQUEST_TIMEOUT, "Se agotó el tiempo de espera al recibir el archivo.") from None
         if len(raw) != n:
             raise Problem(HTTPStatus.BAD_REQUEST, "El archivo recibido está incompleto.")
         return raw
@@ -147,12 +153,22 @@ class ReynaHandler(BaseHTTPRequestHandler):
                 raw.decode("utf-8"),
                 parse_constant=self._invalid_json_constant,
                 parse_float=self._finite_float,
+                object_pairs_hook=self._unique_json,
             )
         except (ValueError, RecursionError):
             raise Problem(HTTPStatus.BAD_REQUEST, "El cuerpo debe ser JSON UTF-8 válido.") from None
         if not isinstance(data, dict):
             raise Problem(HTTPStatus.BAD_REQUEST, "El cuerpo debe ser un objeto JSON.")
         return data
+
+    @staticmethod
+    def _unique_json(pares):
+        resultado = {}
+        for k, v in pares:
+            if k in resultado:
+                raise ValueError("Campo JSON repetido")
+            resultado[k] = v
+        return resultado
 
     @staticmethod
     def _invalid_json_constant(value):

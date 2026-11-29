@@ -30,13 +30,27 @@ def previos(libro, base_conjuntos="VNR", metodo_proceso=None):
     from reyna_local import niveles as NIV                # K1/K8: componentes por niveles y causas registradas (sin ellos, igual que antes)
     if metodo_proceso is None:
         parametros = P.leer(libro, ["PARAMETRO"])["PARAMETRO"]
-        declarados = {str(x["PAR_VAL"]).strip().upper() for x in parametros if x.get("PAR_COD") == "METODO_PROCESO"}
+        declarados = {str(x["PAR_VAL"]).strip().upper() for x in parametros if str(x.get("PAR_COD") or "").strip().upper() == "METODO_PROCESO"}
         if declarados - {"PROMEDIO"}:
             raise R.Rechazo("METODO_PROCESO: solo PROMEDIO está autorizado en operación; PEPS queda archivado. Corrija PARAMETRO.")
         metodo_proceso = "PROMEDIO"
     # El argumento explícito conserva únicamente el ensayo histórico de PEPS;
     # ninguna ruta de operación ni de publicación lo proporciona.
     return NIV.aplicar(libro, {"VALUACION_PROMEDIO": valuacion_alg01(libro), "EXCESO": exc}, base_conjuntos=base_conjuntos, metodo_proceso=metodo_proceso)
+
+
+def cuadre_proceso(resultado):
+    """Presentación: mismo redondeo que inventarios/ER, con residuo explícito no contabilizado.
+    No reasigna un céntimo a WIP, terminadas ni pérdida y no modifica kardex ni tasas.
+    """
+    claves = ("costo_terminadas", "costo_final", "perdida_anormal")
+    importes = {k: D(str(round(float(resultado[k]), 2))) for k in claves}
+    total = R.red(D(str(resultado["costo_a_distribuir"])))
+    ajuste = total - sum(importes.values(), D(0))
+    if abs(ajuste) > D("0.02"):
+        raise R.Rechazo("P1: diferencia de presentación mayor que el residuo de redondeo")
+    return dict(costo_a_distribuir=float(total), **{k: float(v) for k,v in importes.items()},
+                ajuste_redondeo=float(ajuste))
 
 
 def calcular_periodos(libro, emp, base_conjuntos="VNR"):
@@ -243,7 +257,8 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
              objetos=objetos, actividades=acts, serie=serie, estado_resultados=er, relevancia=rel, hallazgos=hall, propuestas=prop,
              escenarios=esc, proyeccion_info=info)
     if detalle_procesos:
-        r["procesos"] = [dict(orden=o, **v["resultado"], supuestos=v["supuestos"], inv_proceso=v["inv_proceso"]) for o,v in sorted(detalle_procesos.items())]
+        r["procesos"] = [dict(orden=o, **v["resultado"], supuestos=v["supuestos"], inv_proceso=v["inv_proceso"],
+                              importes_presentacion=cuadre_proceso(v["resultado"])) for o,v in sorted(detalle_procesos.items())]
     r["perdidas"] = perd; r["rechazos"] = rcz; r["capacidad_ociosa"] = ocio; r["ajustes_compra"] = ajg
     if inv:
         for o,v in detalle_procesos.items():

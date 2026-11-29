@@ -18,6 +18,8 @@ liquidación (PRODUCTO_PT / T23.3). No toca el motor ni resultados.py.
 Un elemento es un nombre libre (MD, MOD, CIF, TRANS, ENVASES…). El costo transferido del proceso anterior es un
 elemento más con avance 1; un costo que solo reciben las terminadas (envases) es un elemento con avance final 0."""
 
+import math
+
 METODOS = ("PROMEDIO", "PEPS")
 MERMA_NORMAL = ("OMITIR", "TERMINADAS")
 _ENTRADAS = ("inicial", "iniciadas", "recibidas", "anadidas")
@@ -25,6 +27,7 @@ _SALIDAS = ("terminadas", "final", "perdida_normal", "perdida_anormal")
 
 
 def _num(v, nombre):
+    if isinstance(v, bool): raise ValueError(f"{nombre} no es número")
     try:
         x = float(v or 0)
     except (TypeError, ValueError):
@@ -48,6 +51,8 @@ def flujo_fisico(unidades, tol=1e-9):
     negativas = [k for k, v in u.items() if v < 0]
     if negativas: raise ValueError(f"Unidades negativas: {negativas}")
     entra = sum(u[k] for k in _ENTRADAS); sale = sum(u[k] for k in _SALIDAS)
+    if not math.isfinite(entra) or not math.isfinite(sale):
+        raise ValueError("Flujo físico fuera de rango")
     if abs(entra - sale) > tol * max(1.0, entra):
         raise ValueError(f"El flujo físico no cuadra: a distribuir {entra:g} ≠ distribuidas {sale:g}")
     return {**u, "a_distribuir": entra, "distribuidas": sale}
@@ -97,6 +102,7 @@ def costear_proceso(unidades, elementos, metodo="PROMEDIO", merma_normal="OMITIR
         if desconocidas: raise ValueError(f"{nombre}: campos desconocidos {sorted(desconocidas)}")
         if "avance_final" not in e: raise ValueError(f"{nombre}: falta avance_final")
         ci = _num(e.get("costo_inicial"), f"{nombre}.costo_inicial"); cp = _num(e.get("costo_periodo"), f"{nombre}.costo_periodo")
+        if ci < 0 or ci + cp < 0: raise ValueError(f"{nombre}: saldo inicial o costo total negativo")
         af = _avance(e["avance_final"], f"{nombre}.avance_final", 0)
         ap = _avance(e.get("avance_perdida"), f"{nombre}.avance_perdida", 1.0)
         ai = e.get("avance_inicial")
@@ -124,6 +130,8 @@ def costear_proceso(unidades, elementos, metodo="PROMEDIO", merma_normal="OMITIR
                               efecto_merma_normal=efecto)
     tot = lambda k: sum(v[k] for v in salida.values())
     costo, term, final, anormal = tot("costo_total"), tot("terminadas"), tot("final"), tot("perdida_anormal")
+    if not all(math.isfinite(v) for v in (costo, term, final, anormal)):
+        raise ValueError("Costo de proceso fuera de rango")
     if abs(costo - term - final - anormal) > tol * max(1.0, abs(costo)):
         raise AssertionError(f"No conserva: {costo} ≠ {term} + {final} + {anormal}")
     return dict(metodo=metodo, merma_normal=merma_normal, unidades=u, elementos=salida,
