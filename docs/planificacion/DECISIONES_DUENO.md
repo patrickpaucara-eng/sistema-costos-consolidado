@@ -96,3 +96,4 @@
   - **Campo `sentido`** (entrada/salida) en las líneas de FINANCIAMIENTO y APORTE: **aprobado** como 8.º campo; sin él no se puede devolver un préstamo ni pagar su interés.
   - **Una sola base para el material en B:** igual que el sistema de costos (A): **promedio ponderado** (no PEPS); el costo se **devenga al consumir** y la **caja sale al pagar la compra** (según plazo de pago). El stock inicial entra valorizado (no gratis) y el inventario final se valoriza al mismo promedio. Calculadora, estados y líneas deben converger a esta base (pendiente de B, PR #59).
 - 28-nov (C41-5, dueño): el método de proyección vigente es el que mide mejor precisión real (menor WAPE fuera de muestra) entre el del sistema y los ingenuos; se reevalúa en cada cierre y el cambio queda registrado con vigencia. Construir sobre el PR #60 (C41-1).
+- 28-nov: pendientes de la evaluación del cotizador por atributos guardados en `docs/planificacion/PENDIENTES_COTIZADOR.md` (C42-1…C42-4).
