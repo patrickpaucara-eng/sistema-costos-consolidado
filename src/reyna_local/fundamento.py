@@ -27,8 +27,8 @@ def regresion(pares):
     b = sxy / sxx; a = my - b * mx; r = sxy / math.sqrt(sxx * syy); r2 = r * r
     sse = sum((y - a - b * x) ** 2 for x, y in p); gl = n - 2
     r2a = 1 - (1 - r2) * (n - 1) / gl
-    f = (r2 / (1 - r2)) * gl if r2 < 1 else math.inf
-    se_b = math.sqrt(sse / gl / sxx); t = _T95[gl - 1] if gl <= 30 else 1.96
+    f = (r2 / (1 - r2)) * gl if r2 < 1 - 1e-12 else None          # ajuste perfecto: F no finito (no es JSON)
+    se_b = math.sqrt(max(sse, 0.0) / gl / sxx); t = _T95[gl - 1] if gl <= 30 else 1.96
     out.update(a=a, b=b, r=r, r2=r2, r2_ajustado=r2a, f=f, b_ic95=[b - t * se_b, b + t * se_b])
     return out
 
