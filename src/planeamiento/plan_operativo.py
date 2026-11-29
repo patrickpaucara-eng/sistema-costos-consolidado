@@ -55,7 +55,8 @@ def _tabla(w, n, cab, filas):
 
 def escribir(ruta, d, *, version_a, fuente):
     """Exporta los datos del modelo y su procedencia."""
-    validar_datos(d)
+    from .politicas_vigencia import preparar_modelo
+    validar_datos(preparar_modelo(d))
     if not version_a or not fuente:
         raise ValueError('versión y fuente obligatorias')
     w = Workbook()
@@ -63,6 +64,11 @@ def escribir(ruta, d, *, version_a, fuente):
     _tabla(w, 'CONTROL', ('Campo', 'Valor'),
         [('Esquema', 'B_MILP_DEMO_V1'), ('Version A', version_a), ('Condicion', 'DEMO; no habilita C39')])
     especiales = {v[0] for v in TABLAS.values()}
+    if 'parametros_vigencia' in d:
+        especiales.add('parametros_vigencia')
+        _tabla(w, 'PARAMETROS_VIGENCIA', ('Parámetro', 'Desde', 'Hasta', 'Valor JSON', 'Evidencia JSON'),
+               [(k, h['desde'], h['hasta'], _json(h['valor']), _json({x: v for x, v in h.items() if x not in ('desde', 'hasta', 'valor')}))
+                for k, hs in d['parametros_vigencia'].items() for h in hs])
     _tabla(w, 'CONFIG', CAB, [(k, _json(v), fuente) for k, v in d.items() if k not in especiales])
     for n, (k, t) in TABLAS.items():
         val = d.get(k, {} if t == 'mapa' else [])
@@ -72,57 +78,109 @@ def escribir(ruta, d, *, version_a, fuente):
         _tabla(w, n, CAB, filas)
     w.save(ruta)
 
+def _filas(w, nombre, cab):
+    """Escribe las filas de una sección."""
+    it = iter(w[nombre].iter_rows(values_only=True))
+    h = next(it, None)
+    if tuple(h or ()) != cab:
+        raise ValueError('encabezado inválido: ' + nombre)
+    for f in it:
+        if all((v is None for v in f)):
+            continue
+        if len(f) != len(cab) or any((not isinstance(v,
+            str) or not v.strip() or v.startswith('=') for v in f)):
+            raise ValueError('registro incompleto o fórmula: ' + nombre)
+        yield f
+
+
+def _leer_datos(w):
+    """Lee tablas CONFIG y registros identificados sin omitir procedencia."""
+    d = {}
+    proveniencia = {}
+    especiales = {v[0] for v in TABLAS.values()}
+    for k, v, f in _filas(w, 'CONFIG', CAB):
+        if k in d or k in especiales:
+            raise ValueError('CONFIG duplicado o reservado')
+        d[k] = _load(v)
+        proveniencia['CONFIG:' + k] = f
+    for n, (k, t) in TABLAS.items():
+        d[k] = {} if t == 'mapa' else []
+        vistos = set()
+        for i, v, f in _filas(w, n, CAB):
+            if i in vistos:
+                raise ValueError('ID duplicado en ' + n)
+            vistos.add(i)
+            x = _load(v)
+            proveniencia[n + ':' + i] = f
+            if t == 'mapa':
+                d[k][i] = x
+            else:
+                if t == 'lista' and (not isinstance(x, dict) or x.get('id') != i):
+                    raise ValueError('ID no coincide: ' + n)
+                d[k].append(x)
+    return d, proveniencia
+
+
+def _fecha_excel(v, *, opcional=False):
+    """Acepta fecha ISO o celda fecha de Excel, sin convertir horas a vigencias."""
+    from datetime import date, datetime, time
+    if v is None and opcional:
+        return None
+    if isinstance(v, datetime):
+        if v.time() != time():
+            raise ValueError('vigencia no admite hora')
+        v = v.date()
+    if isinstance(v, date):
+        return v.isoformat()
+    if not isinstance(v, str) or date.fromisoformat(v).isoformat() != v:
+        raise ValueError('vigencia requiere fecha ISO')
+    return v
+
+
+def _leer_vigencias(w, d):
+    """Añade los historiales con sus evidencias, sin sustituir CONFIG existente."""
+    if 'PARAMETROS_VIGENCIA' not in w.sheetnames:
+        return
+    if 'parametros_vigencia' in d:
+        raise ValueError('historiales duplicados en CONFIG')
+    it = iter(w['PARAMETROS_VIGENCIA'].iter_rows(values_only=True))
+    cab = tuple(next(it, ()))
+    basica = ('Parámetro', 'Desde', 'Hasta', 'Valor JSON')
+    if cab not in (basica, (*basica, 'Evidencia JSON')):
+        raise ValueError('cabecera de vigencias inválida')
+    hs = {}
+    for fila in it:
+        if all(x is None for x in fila):
+            continue
+        k, desde, hasta, valor, *evidencia = fila
+        if not all(isinstance(x, str) and x for x in (k, valor)):
+            raise ValueError('fila de vigencia incompleta')
+        extra = _load(evidencia[0]) if evidencia and evidencia[0] else {}
+        if not isinstance(extra, dict) or set(extra) & {'desde', 'hasta', 'valor'}:
+            raise ValueError('evidencia de vigencia inválida')
+        hs.setdefault(k, []).append(dict(desde=_fecha_excel(desde),
+                                        hasta=_fecha_excel(hasta, opcional=True), valor=_load(valor), **extra))
+    d['parametros_vigencia'] = hs
+
+
 def leer(ruta):
     """Importa y valida el libro de planeamiento."""
     w = load_workbook(ruta, read_only=True, data_only=False)
     try:
-        if set(w.sheetnames) != {'CONTROL', 'CONFIG', *TABLAS}:
+        if set(w.sheetnames) - {'PARAMETROS_VIGENCIA'} != {'CONTROL', 'CONFIG', *TABLAS}:
             raise ValueError('hojas inesperadas/faltantes')
 
-        def filas(nombre, cab):
-            """Escribe las filas de una sección."""
-            it = iter(w[nombre].iter_rows(values_only=True))
-            h = next(it, None)
-            if tuple(h or ()) != cab:
-                raise ValueError('encabezado inválido: ' + nombre)
-            for f in it:
-                if all((v is None for v in f)):
-                    continue
-                if len(f) != len(cab) or any((not isinstance(v,
-                    str) or not v.strip() or v.startswith('=') for v in f)):
-                    raise ValueError('registro incompleto o fórmula: ' + nombre)
-                yield f
         meta = {}
-        for k, v in filas('CONTROL', ('Campo', 'Valor')):
+        for k, v in _filas(w, 'CONTROL', ('Campo', 'Valor')):
             if k in meta:
                 raise ValueError('CONTROL duplicado')
             meta[k] = v
         if meta.get('Esquema') != 'B_MILP_DEMO_V1' or not meta.get('Version A') or meta.get('Condicion') != 'DEMO; no habilita C39':
             raise ValueError('metadatos de entrada inválidos')
-        d = {}
-        proveniencia = {}
-        especiales = {v[0] for v in TABLAS.values()}
-        for k, v, f in filas('CONFIG', CAB):
-            if k in d or k in especiales:
-                raise ValueError('CONFIG duplicado o reservado')
-            d[k] = _load(v)
-            proveniencia['CONFIG:' + k] = f
-        for n, (k, t) in TABLAS.items():
-            d[k] = {} if t == 'mapa' else []
-            vistos = set()
-            for i, v, f in filas(n, CAB):
-                if i in vistos:
-                    raise ValueError('ID duplicado en ' + n)
-                vistos.add(i)
-                x = _load(v)
-                proveniencia[n + ':' + i] = f
-                if t == 'mapa':
-                    d[k][i] = x
-                else:
-                    if t == 'lista' and (not isinstance(x, dict) or x.get('id') != i):
-                        raise ValueError('ID no coincide: ' + n)
-                    d[k].append(x)
-        validar_datos(d)
+        d, proveniencia = _leer_datos(w)
+        _leer_vigencias(w, d)
+        from .politicas_vigencia import preparar_modelo
+        validar_datos(preparar_modelo(d))
         return (d, meta, proveniencia)
     finally:
         w.close()
@@ -143,27 +201,12 @@ def ejecutar(entrada, salida, *, backend='pulp', tiempo=30):
         ('SHA256 entrada', hashlib.sha256(Path(entrada).read_bytes()).hexdigest()),
         ('Condición', 'DEMO; requiere K4 y C39')]])
     _tabla(w, 'FUENTES', ('Registro', 'Origen'), list(fuentes.items()))
+    if 'evaluacion_proyecto' in d:
+        from .finanzas import evaluar_van_plan
+        r['evaluacion_proyecto'] = evaluar_van_plan(d)
+        _tabla(w, 'VAN', ('Indicador', 'Valor'), list(r['evaluacion_proyecto'].items()))
     if r['estado'] == 'Optimal':
-        _tabla(w, 'PROGRAMACION', ('OT', 'Período'), list(r['programacion'].items()))
-        _tabla(w, 'ACTIVIDADES', ('OT', 'Actividad', 'Recurso', 'Período'), r['asignacion'])
-        _tabla(w, 'TURNOS', ('Tarea', 'Recurso', 'Slot'),
-            [(x['id'], x['recurso'], x['inicio']) for x in r['programacion_fina']])
-        _tabla(w, 'CAJA', ('Período', 'Caja final'), list(enumerate(r['caja'])))
-        claves = list(r['flujos'][0])
-        _tabla(w, 'FLUJOS', tuple(claves), [[f[k] for k in claves] for f in r['flujos']])
-        if 'fechas_periodos' in d:
-            from .proyeccion import vistas
-            ls = vistas(r, d['fechas_periodos'], version='CORRIDA-EXCEL', centro=d['centro_pres'],
-                recurso=d['recurso_pres'])
-            from .especificacion import LINEA_TICKET
-            cab = tuple(LINEA_TICKET) + ('sentido',)
-            _tabla(w, 'PRES', cab, [[x.get(k) for k in cab] for x in ls])
-        _tabla(w, 'COMPRAS', ('Material:período', 'Cantidad'), list(r['compras'].items()))
-        _tabla(w, 'INVENTARIO', ('Material:período', 'Cantidad'), list(r['inventario'].items()))
-        _tabla(w, 'DEUDA', ('Período:perfil', 'Desembolso'), list(r['prestamos'].items()))
-        _tabla(w, 'SALDOS', ('Concepto', 'Importe'),
-            [(k, v) for k, v in r.items() if k.endswith('_terminal') or k == 'utilidad'])
-        _estados_excel(w, r)
+        _exportar_optimo(w, d, r)
     w.save(salida)
     return r
 
@@ -184,8 +227,9 @@ def exportar_version(snapshot, salida, *, borrador=False):
     w.remove(w.active)
     _tabla(w, 'VERSION', ('Campo', 'Valor'),
         [(k, v.get(k)) for k in ('id', 'estado', 'revision', 'anterior', 'version_a', 'corrida',
-        'huella_resultado', 'aprobador')] + [('Condición', '[SUPUESTO: falta C39]; no habilita operación')])
+        'huella_resultado', 'aprobador')] + [('Condición', _condicion_exportacion(snapshot, v, c))])
     _tabla(w, 'PROGRAMACION', ('OT', 'Período'), list(r['programacion'].items()))
+    _tabla(w, 'ACTIVIDADES', ('OT', 'Actividad', 'Recurso', 'Período'), r['asignacion'])
     _tabla(w, 'TURNOS', ('Tarea', 'Recurso', 'Slot'),
         [(x['id'], x['recurso'], x['inicio']) for x in r['programacion_fina']])
     claves = list(r['flujos'][0])
@@ -194,8 +238,23 @@ def exportar_version(snapshot, salida, *, borrador=False):
         from .especificacion import LINEA_TICKET
         cab = tuple(LINEA_TICKET) + ('sentido',)
         _tabla(w, 'PRES', cab, [[x.get(k) for k in cab] for x in v['lineas_pres']])
+    _exportar_saldos(w, r)
     _estados_excel(w, r)
     w.save(salida)
+
+
+def _condicion_exportacion(snapshot, version, corrida):
+    """Describe procedencia y vigencia sin convertir la proyección en orden."""
+    modelo = corrida.get('modelo_resuelto', {})
+    condicion = '[SUPUESTO: falta C39]'
+    if modelo.get('fixture_c39'):
+        condicion = '[SUPUESTO: fixture B]'
+    elif modelo.get('c39_huella'):
+        condicion = 'C39 validado localmente'
+    if version['revision'] != snapshot.get('revision'):
+        condicion += '; versión anterior al último hecho/decisión'
+    return condicion + '; proyección; no es instrucción de ejecución'
+
 
 def _estados_excel(w, r):
     """Agrega los estados financieros certificados al libro."""
@@ -209,3 +268,32 @@ def _estados_excel(w, r):
     _tabla(w, 'ESTADOS', claves, [[f[k] for k in claves] for f in e])
     _tabla(w, 'RUBROS', ('Período', 'Cuenta', 'Saldo débito-crédito'),
         [(f['periodo'], k, v) for f in e for k, v in f['saldos'].items()])
+
+
+def _exportar_optimo(w, d, r):
+    """Emite las hojas operativas y financieras de una corrida óptima."""
+    _tabla(w, 'PROGRAMACION', ('OT', 'Período'), list(r['programacion'].items()))
+    _tabla(w, 'ACTIVIDADES', ('OT', 'Actividad', 'Recurso', 'Período'), r['asignacion'])
+    _tabla(w, 'TURNOS', ('Tarea', 'Recurso', 'Slot'),
+        [(x['id'], x['recurso'], x['inicio']) for x in r['programacion_fina']])
+    _tabla(w, 'CAJA', ('Período', 'Caja final'), list(enumerate(r['caja'])))
+    claves = list(r['flujos'][0])
+    _tabla(w, 'FLUJOS', tuple(claves), [[f[k] for k in claves] for f in r['flujos']])
+    from .proyeccion import vistas_modelo
+    ls = vistas_modelo(r, d, version='CORRIDA-EXCEL')
+    if ls is not None:
+        from .especificacion import LINEA_TICKET
+        cab = tuple(LINEA_TICKET) + ('sentido',)
+        _tabla(w, 'PRES', cab, [[x.get(k) for k in cab] for x in ls])
+    _exportar_saldos(w, r)
+    _estados_excel(w, r)
+
+
+def _exportar_saldos(w, r):
+    """Misma síntesis de saldos para una corrida o una versión persistida."""
+    _tabla(w, 'COMPRAS', ('Material:período', 'Cantidad'), list(r['compras'].items()))
+    _tabla(w, 'INVENTARIO', ('Material:período', 'Cantidad'), list(r['inventario'].items()))
+    _tabla(w, 'DEUDA', ('Período:perfil', 'Desembolso'), list(r['prestamos'].items()))
+    _tabla(w, 'SALDOS', ('Concepto', 'Importe'),
+        [(k, v) for k, v in r.items() if k.endswith('_terminal') or k == 'utilidad'])
+

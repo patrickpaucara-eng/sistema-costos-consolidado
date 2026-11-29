@@ -73,40 +73,8 @@ def estados_replica(d=DATOS, desembolsos_fijados=None, corregido=True, *, flujos
     from .estados import proyectar
     x = calcular(d, desembolsos_fijados) if flujos is None else flujos
     a = d['apertura']
-    q = {p: [f['produccion'] for f in fs] for p, fs in x['produccion'].items()}
-    unit = {p: sum((d['receta'][m][p] * d['precio_mp'][m] for m in d['receta'])) + d['hh'][p] * (d['mod_hh'] + d['tasa_cif_replica']) for p in q}
-    # Emulación exclusiva del emisor A, cuadros 11–14: coste anual, no método de B.
-    promedio = {p: (d['pt_valor_inicial'][p] + sum(q[p]) * unit[p]) / (d['pt_inicial'][p] + sum(q[p])) for p in q}
-    delta_anual = sum(x['cif']) - d['cif_fijo'] - sum(x['hh']) * d['tasa_cif_variable']
-    hh_pt = sum((d['pt_final'][p] * d['hh'][p] for p in q))
-    adj_pt_anual = delta_anual * hh_pt / sum(x['hh']) if corregido else 0
-    filas = []
-    dep = d['cif_detalle']['depreciacion'] / 12
-    seg = d['cif_detalle']['seguros'] / 12
-    gasto = d['gasto_anual'] / 12
-    for t in range(12):
-        c = x['caja'][t]
-        compra = x['compras'][t]
-        cif = x['cif'][t]
-        inc = d['cif_fijo'] / 12 + x['hh'][t] * d['tasa_cif_variable'] if corregido else cif
-        ap = adj_pt_anual if t == 11 else 0
-        old_i = d['pago_interes_antiguo'] if t + 1 == d['pago_deuda_antigua_mes'] else 0
-        old_ir = d['pago_ir_antiguo'] if t + 1 == d['mes_pago_ir_antiguo'] else 0
-        filas.append(dict(venta=x['ventas'][t], costo_venta=sum((d['ventas'][p][t] * promedio[p] for p in q)),
-            descuento=x['ventas'][t] * d['contado'] * d['descuento'],
-            incobrable=x['ventas'][t] * d['incobrable'] + (d['incobrable_apertura'] if t == 0 else 0),
-            gasto=gasto, interes=c['interes'], ajuste_cif_resultado=inc - cif + ap, ajuste_cif_pt=ap,
-            ir_devengado=0, mov_caja=c['final'] - c['inicial'], cobro=x['cobros'][t], compra=compra,
-            consumo=sum((x['materiales'][m][t]['uso'] * d['precio_mp'][m] for m in d['receta'])),
-            costo_produccion=sum((q[p][t] * unit[p] for p in q)),
-            capex=d['capex'] if t + 1 == d['mes_capex'] else 0, seguro=seg, desembolso=c['prestamo'],
-            amortizacion=c['amortizacion'] + (a['deuda'] if t + 1 == d['pago_deuda_antigua_mes'] else 0),
-            cif_inc=inc, depreciacion=dep,
-            pago_proveedor_gasto=a['cxp'] if t == 0 else x['compras'][t - 1] + gasto + x.get('cif_pago',
-            x['cif'])[t - 1] - dep - seg, mod=x['mod'][t],
-            pago_nomina=a['nomina'] if t == 0 else x['mod'][t - 1],
-            pago_ir_interes=c['interes'] + old_i + old_ir,
-            dividendo=a['capital'] * d['dividendo'] if t + 1 == d['mes_dividendo'] else 0))
+    q, unit, promedio, delta_anual, adj_pt_anual = _valoracion_fixture(d, x, corregido)
+    filas = _filas_marbell(d, x, a, q, unit, promedio, adj_pt_anual, corregido)
     # El PDF reconoce incobrable como activo. Solo la modalidad corregida es un libro válido;
     # no se introduce una cuenta de activo ficticia para simularlo.
     if not corregido:
@@ -115,15 +83,7 @@ def estados_replica(d=DATOS, desembolsos_fijados=None, corregido=True, *, flujos
     if n_cerradas:
         from copy import deepcopy
         filas[:n_cerradas] = deepcopy(filas_cerradas)
-    prelim = proyectar(a, filas, d['ir'])
-    u = sum((f['resultado'] for f in prelim))
-    ir = max(0, u) * d['ir']
-    por_asignar = ir - sum((f['ir_devengado'] for f in filas[:n_cerradas]))
-    positivos = sum((max(0, f['resultado']) for f in prelim[n_cerradas:]))
-    for f, z in zip(filas[n_cerradas:], prelim[n_cerradas:]):
-        f['ir_devengado'] = por_asignar * max(0, z['resultado']) / positivos if positivos else 0
-    if n_cerradas < len(filas) and (not positivos):
-        filas[-1]['ir_devengado'] = por_asignar
+    _asignar_impuesto_marbell(a, filas, d, n_cerradas, proyectar)
     estados = proyectar(a, filas, d['ir'])
     return dict(filas=filas, estados=estados, ajuste_cif=delta_anual, ajuste_pt=adj_pt_anual,
         ajuste_cv=delta_anual - adj_pt_anual, utilidad_neta=sum((e['neto'] for e in estados)))
@@ -213,3 +173,60 @@ def evaluar_riesgo_marbell(factores, *, limite):
     e = estados_replica(d, flujos=x)
     return dict(cajas=[f['final'] for f in x['caja']], cajas_pre_financiar=[f['previa'] for f in x['caja']],
         saldo_deuda=[f['saldo'] for f in x['caja']], utilidad_neta=e['utilidad_neta'])
+
+
+def _valoracion_fixture(d, x, corregido):
+    """Calcula únicamente la emulación de A para el oráculo Marbell."""
+    q = {p: [f['produccion'] for f in fs] for p, fs in x['produccion'].items()}
+    unit = {p: sum((d['receta'][m][p] * d['precio_mp'][m] for m in d['receta'])) + d['hh'][p] * (d['mod_hh'] + d['tasa_cif_replica']) for p in q}
+    # Emulación exclusiva del emisor A, cuadros 11–14: coste anual, no método de B.
+    promedio = {p: (d['pt_valor_inicial'][p] + sum(q[p]) * unit[p]) / (d['pt_inicial'][p] + sum(q[p])) for p in q}
+    delta_anual = sum(x['cif']) - d['cif_fijo'] - sum(x['hh']) * d['tasa_cif_variable']
+    hh_pt = sum((d['pt_final'][p] * d['hh'][p] for p in q))
+    adj_pt_anual = delta_anual * hh_pt / sum(x['hh']) if corregido else 0
+    return q, unit, promedio, delta_anual, adj_pt_anual
+
+
+def _filas_marbell(d, x, a, q, unit, promedio, adj_pt_anual, corregido):
+    """Construye las partidas mensuales de conciliación."""
+    filas = []
+    dep = d['cif_detalle']['depreciacion'] / 12
+    seg = d['cif_detalle']['seguros'] / 12
+    gasto = d['gasto_anual'] / 12
+    for t in range(12):
+        c = x['caja'][t]
+        compra = x['compras'][t]
+        cif = x['cif'][t]
+        inc = d['cif_fijo'] / 12 + x['hh'][t] * d['tasa_cif_variable'] if corregido else cif
+        ap = adj_pt_anual if t == 11 else 0
+        old_i = d['pago_interes_antiguo'] if t + 1 == d['pago_deuda_antigua_mes'] else 0
+        old_ir = d['pago_ir_antiguo'] if t + 1 == d['mes_pago_ir_antiguo'] else 0
+        filas.append(dict(venta=x['ventas'][t], costo_venta=sum((d['ventas'][p][t] * promedio[p] for p in q)),
+            descuento=x['ventas'][t] * d['contado'] * d['descuento'],
+            incobrable=x['ventas'][t] * d['incobrable'] + (d['incobrable_apertura'] if t == 0 else 0),
+            gasto=gasto, interes=c['interes'], ajuste_cif_resultado=inc - cif + ap, ajuste_cif_pt=ap,
+            ir_devengado=0, mov_caja=c['final'] - c['inicial'], cobro=x['cobros'][t], compra=compra,
+            consumo=sum((x['materiales'][m][t]['uso'] * d['precio_mp'][m] for m in d['receta'])),
+            costo_produccion=sum((q[p][t] * unit[p] for p in q)),
+            capex=d['capex'] if t + 1 == d['mes_capex'] else 0, seguro=seg, desembolso=c['prestamo'],
+            amortizacion=c['amortizacion'] + (a['deuda'] if t + 1 == d['pago_deuda_antigua_mes'] else 0),
+            cif_inc=inc, depreciacion=dep,
+            pago_proveedor_gasto=a['cxp'] if t == 0 else x['compras'][t - 1] + gasto + x.get('cif_pago',
+            x['cif'])[t - 1] - dep - seg, mod=x['mod'][t],
+            pago_nomina=a['nomina'] if t == 0 else x['mod'][t - 1],
+            pago_ir_interes=c['interes'] + old_i + old_ir,
+            dividendo=a['capital'] * d['dividendo'] if t + 1 == d['mes_dividendo'] else 0))
+    return filas
+
+
+def _asignar_impuesto_marbell(a, filas, d, n_cerradas, proyectar):
+    """Distribuye el impuesto anual respetando períodos cerrados."""
+    prelim = proyectar(a, filas, d['ir'])
+    u = sum((f['resultado'] for f in prelim))
+    ir = max(0, u) * d['ir']
+    por_asignar = ir - sum((f['ir_devengado'] for f in filas[:n_cerradas]))
+    positivos = sum((max(0, f['resultado']) for f in prelim[n_cerradas:]))
+    for f, z in zip(filas[n_cerradas:], prelim[n_cerradas:]):
+        f['ir_devengado'] = por_asignar * max(0, z['resultado']) / positivos if positivos else 0
+    if n_cerradas < len(filas) and (not positivos):
+        filas[-1]['ir_devengado'] = por_asignar

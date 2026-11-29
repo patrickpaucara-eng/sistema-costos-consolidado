@@ -35,7 +35,7 @@ class SesionPlaneamiento:
         if not isinstance(d.get('version_a'), str) or not d['version_a'].strip():
             raise ValueError('versión A requerida')
         self.c = Coordinador(self.ruta, estado=d.get('estado'), modelo=d['datos'], version_a=d['version_a'],
-            adaptador=self.adaptador, backend=self.backend)
+            adaptador=self.adaptador, backend=self.backend, crear_exclusivo=True)
         return dict(cargado=True, modo='snapshot local; [SUPUESTO: falta C39]')
 
     def cargar_xlsx(self, ruta, *, estado=None):
@@ -67,6 +67,10 @@ class SesionPlaneamiento:
             return self.c.reintentar()
         if ruta == 'aprobar':
             return self.c.aprobar(d['id'], d['revision'], d['gerente'])
+        if ruta == 'rechazar':
+            return self.c.rechazar(d['id'], d['revision'], d['gerente'], d['motivo'])
+        if ruta == 'ajustar':
+            return self.c.ajustar(d['id'], d['revision'], d['gerente'], d['fijaciones'])
         if ruta == 'conciliar':
             return self.c.conciliar_rechazo(d['clave'], motivo=d['motivo'], gerente=d['gerente'],
                 hecho_corregido=d.get('hecho_corregido'))

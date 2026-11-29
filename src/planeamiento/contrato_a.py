@@ -5,20 +5,8 @@ import importlib.util
 from math import isfinite
 from pathlib import Path
 
-def leer_a(ruta):
-    """Lee el contrato publicado y registra las brechas de C39."""
-    contenido = Path(ruta).read_bytes()
-
-    def duplicados(pares):
-        """Identifica claves repetidas en una colección del contrato."""
-        obj = {}
-        for k, v in pares:
-            if k in obj:
-                raise ValueError('clave duplicada de A: ' + k)
-            obj[k] = v
-        return obj
-    r = json.loads(contenido, object_pairs_hook=duplicados,
-        parse_constant=lambda v: (_ for _ in ()).throw(ValueError('número no finito: ' + v)))
+def _validar_c38(r):
+    """Valida el contrato C38 publicado sin invocar el motor de A."""
     # Validador publicado de A: se importa exclusivamente el archivo incluido en el ZIP.
     from .rutas import fuentes
     contrato = fuentes() / 'contrato_A' / 'contrato.py'
@@ -30,6 +18,61 @@ def leer_a(ruta):
     errores = mod.validar(r)
     if errores:
         raise ValueError('contrato A inválido: ' + '; '.join(errores))
+    return contrato
+
+
+def _leer_c39(r, contenido, plan):
+    """Revisa el bloque y, si es un resultado completo, también C38."""
+    from .c39 import validar_bloque, armar_modelo
+    directo = r.get('version') == 'C39-1'
+    bloque = validar_bloque(r if directo else r['planeamiento'])
+    envoltura = not directo and set(r) != {'planeamiento'}
+    if envoltura:
+        _validar_c38(r)
+    modelo = armar_modelo(bloque, plan) if plan is not None else None
+    supuesto = any('[SUPUESTO: fixture B]' in f for f in bloque['faltantes'])
+    estado = ('[SUPUESTO: fixture B] — solo pruebas' if supuesto else
+              'C39 validado; requiere PLAN y K4' if modelo is None else
+              'C39 validado; modelo construido, requiere K4')
+    salida = dict(planeamiento=bloque, modelo=modelo, version=bloque['huella'],
+                  sha256_archivo=hashlib.sha256(contenido).hexdigest(),
+                  faltantes=bloque['faltantes'], fixture=supuesto, estado=estado)
+    if envoltura:
+        salida.update({k: r[k] for k in ('empresa', 'moneda', 'sintesis', 'actividades', 'objetos') if k in r})
+        salida['periodo'] = r['periodo_actual']
+    return salida
+
+
+def leer_a(ruta, *, plan=None):
+    """Lee el contrato publicado y registra las brechas de C39."""
+    return leer_a_contenido(Path(ruta).read_bytes(), plan=plan)
+
+
+def leer_a_contenido(contenido, *, plan=None):
+    """Lee bytes de una publicación inmutable; permite reproducir sin el archivo de A."""
+    if not isinstance(contenido, bytes):
+        raise ValueError('C39 requiere bytes de la publicación JSON')
+
+    def duplicados(pares):
+        """Identifica claves repetidas en una colección del contrato."""
+        obj = {}
+        for k, v in pares:
+            if k in obj:
+                raise ValueError('clave duplicada de A: ' + k)
+            obj[k] = v
+        return obj
+    r = json.loads(contenido, object_pairs_hook=duplicados,
+        parse_constant=lambda v: (_ for _ in ()).throw(ValueError('número no finito: ' + v)))
+    if not isinstance(r, dict):
+        raise ValueError('contrato A debe ser un objeto JSON')
+    if r.get('version') == 'C39-1' or 'planeamiento' in r:
+        return _leer_c39(r, contenido, plan)
+    return _leer_legado(r, contenido)
+
+
+def _leer_legado(r, contenido):
+    """Conserva el comportamiento y los avisos de C38 sin planeamiento."""
+    contrato = _validar_c38(r)
     for k in ('empresa', 'periodo_actual', 'sintesis', 'moneda', 'actividades', 'objetos', 'sello', 'kardex'):
         if k not in r:
             raise ValueError(f'falta campo A: {k}')

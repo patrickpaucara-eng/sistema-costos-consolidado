@@ -10,7 +10,9 @@ from threading import RLock
 from tempfile import NamedTemporaryFile
 import hashlib, json, os
 from .eventos import EstadoPlan
+from .persistencia import bloqueo_snapshot, ConflictoEstado
 from .optimizador import optimizar
+from .confirmacion import diferencias, politica_confirmacion, aprobacion_automatica, fecha_decision
 
 def _encode(x):
     """Serializa valores decimales sin perder su representación."""
@@ -39,25 +41,33 @@ class Coordinador:
     No autoriza optimizar si no se aportó ese adaptador.
     """
 
-    def __init__(self, ruta, *, estado=None, modelo=None, version_a=None, adaptador=None, backend='pulp'):
+    def __init__(self, ruta, *, estado=None, modelo=None, version_a=None, adaptador=None, backend='pulp', crear_exclusivo=False):
         """Abre o inicializa el coordinador persistente."""
         self.ruta = Path(ruta)
         self._lock = RLock()
         self.adaptador = adaptador
         self.backend = backend
-        if self.ruta.exists():
-            data = json.loads(self.ruta.read_text(encoding='utf8'), object_hook=_decode)
-            s = data['contenido']
-            if _huella(s) != data['sha256']:
-                raise ValueError('snapshot alterado o corrupto')
-            self._s = s
-        else:
-            apertura = EstadoPlan(**estado or {}).estado()
-            self._s = dict(revision=0, apertura=deepcopy(apertura), estado=apertura, orden_hechos=[],
-                registro_hechos={}, rectificaciones=[], modelo_apertura=deepcopy(modelo),
-                modelo_desactualizado=False, modelo=deepcopy(modelo), version_a=version_a, corridas=[],
-                borrador=None, vigente=None, versiones=[], hechos_pendientes={})
-            self._guardar(self._s)
+        with bloqueo_snapshot(self.ruta):
+            if self.ruta.exists():
+                if crear_exclusivo:
+                    raise ConflictoEstado('La sesión ya existe; no se reemplaza la historia')
+                self._s = self._leer()
+            else:
+                apertura = EstadoPlan(**estado or {}).estado()
+                self._s = dict(revision=0, apertura=deepcopy(apertura), estado=apertura,
+                    orden_hechos=[], registro_hechos={}, rectificaciones=[],
+                    modelo_apertura=deepcopy(modelo), modelo_desactualizado=False,
+                    modelo=deepcopy(modelo), version_a=version_a, corridas=[],
+                    borrador=None, vigente=None, versiones=[], hechos_pendientes={})
+                self._guardar(self._s)
+
+    def _leer(self):
+        """Verifica el snapshot persistido antes de usarlo como preimagen."""
+        data = json.loads(self.ruta.read_text(encoding='utf8'), object_hook=_decode)
+        s = data['contenido']
+        if _huella(s) != data['sha256']:
+            raise ValueError('snapshot alterado o corrupto')
+        return s
 
     def _guardar(self, s):
         """Escribe el estado de forma atómica."""
@@ -85,8 +95,11 @@ class Coordinador:
 
     def _commit(self, s):
         """Persiste y publica el nuevo estado local."""
-        self._guardar(s)
-        self._s = s
+        with bloqueo_snapshot(self.ruta):
+            if _huella(self._leer()) != _huella(self._s):
+                raise ConflictoEstado('Estado actualizado por otra sesión; recargue antes de decidir')
+            self._guardar(s)
+            self._s = s
 
     def estado(self):
         """Devuelve una copia aislada del estado."""
@@ -126,10 +139,11 @@ class Coordinador:
                 ident = hecho.get('id') if isinstance(hecho, dict) else None
                 if isinstance(ident, str) and ident:
                     key = ident + ':' + _huella(hecho)
-                    s['hechos_pendientes'][key] = dict(hecho=deepcopy(hecho), errores=r['errores'],
-                        estado='pendiente')
-                    s['borrador'] = None
-                    self._commit(s)
+                    if key not in s['hechos_pendientes']:
+                        s['hechos_pendientes'][key] = dict(hecho=deepcopy(hecho), errores=r['errores'],
+                            estado='pendiente')
+                        s['borrador'] = None
+                        self._commit(s)
                 return r
             s['revision'] += 1
             s['estado'] = e.estado()
@@ -140,36 +154,49 @@ class Coordinador:
             c = dict(id=f"CORRIDA-{s['revision']}", revision=s['revision'], evento=hecho['id'],
                 estado='pendiente', version_a=s['version_a'], huella_estado=_huella(s['estado']),
                 modelo_base=deepcopy(s['modelo']), reconstruir_modelo=s.get('modelo_desactualizado', False))
+            s['modelo_desactualizado'] = True
             s['corridas'].append(c)
             self._commit(s)
             return r | {'corrida': self._resolver_pendiente(hecho, tiempo)}
+
+    def _modelo_corrida(self, s, c, hecho):
+        """Reconstruye o adapta el modelo desde hechos y conserva lo comunicado."""
+        if not s['version_a'] or (not c.get('reusar_modelo') and (not self.adaptador)):
+            raise ValueError('falta adaptador explícito de hechos/C39 o versión A')
+        if c.get('reconstruir_modelo'):
+            e = EstadoPlan()
+            e._s = deepcopy(s['apertura'])
+            modelo = deepcopy(s['modelo_apertura'])
+            for ident in s['orden_hechos']:
+                h = s['estado']['hechos'][ident]
+                r = e.registrar(h)
+                if not r['aceptado']:
+                    raise ValueError('replay de modelo no reproducible')
+                modelo = self.adaptador(deepcopy(modelo), e.estado(), deepcopy(h))
+                if not isinstance(modelo, dict):
+                    raise ValueError('adaptador sin modelo válido en replay')
+        else:
+            modelo = deepcopy(c['modelo_base']) if c.get('reusar_modelo') else self.adaptador(deepcopy(c['modelo_base']), deepcopy(s['estado']), deepcopy(hecho))
+        if not isinstance(modelo, dict):
+            raise ValueError('adaptador sin modelo válido')
+        if hecho and 'parametros_vigencia' in modelo:
+            modelo['fecha_corte'] = hecho['fecha']
+        from .confirmacion import aplicar_comunicado
+        from .politicas_vigencia import preparar_modelo
+        return aplicar_comunicado(preparar_modelo(modelo), s['vigente'])
 
     def _resolver_pendiente(self, hecho, tiempo):
         """Resuelve la corrida pendiente y propone una versión verificable."""
         s = self.estado()
         c = s['corridas'][-1]
         try:
-            if not s['version_a'] or (not c.get('reusar_modelo') and (not self.adaptador)):
-                raise ValueError('falta adaptador explícito de hechos/C39 o versión A')
-            if c.get('reconstruir_modelo'):
-                e = EstadoPlan()
-                e._s = deepcopy(s['apertura'])
-                modelo = deepcopy(s['modelo_apertura'])
-                for ident in s['orden_hechos']:
-                    h = s['estado']['hechos'][ident]
-                    r = e.registrar(h)
-                    if not r['aceptado']:
-                        raise ValueError('replay de modelo no reproducible')
-                    modelo = self.adaptador(deepcopy(modelo), e.estado(), deepcopy(h))
-                    if not isinstance(modelo, dict):
-                        raise ValueError('adaptador sin modelo válido en replay')
-            else:
-                modelo = deepcopy(c['modelo_base']) if c.get('reusar_modelo') else self.adaptador(deepcopy(c['modelo_base']), deepcopy(s['estado']), deepcopy(hecho))
-            if not isinstance(modelo, dict):
-                raise ValueError('adaptador sin modelo válido')
+            modelo = self._modelo_corrida(s, c, hecho)
             c['huella_modelo'] = _huella(modelo)
             c['modelo_resuelto'] = deepcopy(modelo)
             s['modelo'] = modelo
+            if modelo.get('c39_huella'):
+                s['version_a'] = modelo['c39_huella']
+                c['version_a'] = s['version_a']
             s['modelo_desactualizado'] = False
             sol = optimizar(modelo, backend=self.backend, tiempo=tiempo)
             if sol['estado'] == 'Optimal' and 'contabilidad_proyectada' in modelo:
@@ -177,19 +204,15 @@ class Coordinador:
                 sol['estados_financieros'] = proyectar_optimo(sol, **modelo['contabilidad_proyectada'])
             c['resultado'] = sol
             c['estado'] = sol['estado']
-            if sol['estado'] == 'Optimal' and (not any((x.get('estado',
-                'pendiente') == 'pendiente' for x in s['hechos_pendientes'].values()))):
-                version = f"V-{s['revision']}"
-                lineas = None
-                if 'fechas_periodos' in modelo:
-                    from .proyeccion import vistas
-                    lineas = vistas(sol, modelo['fechas_periodos'], version=version,
-                        centro=modelo['centro_pres'], recurso=modelo['recurso_pres'])
-                s['borrador'] = dict(id=version, revision=s['revision'],
-                    anterior=s['vigente']['id'] if s['vigente'] else None, version_a=s['version_a'],
-                    estado='borrador', corrida=c['id'], huella_resultado=_huella(sol),
-                    programacion=sol['programacion'], programacion_fina=sol['programacion_fina'],
-                    flujos=sol['flujos'], lineas_pres=lineas)
+            pendientes = any(x.get('estado', 'pendiente') == 'pendiente'
+                             for x in s['hechos_pendientes'].values())
+            if sol['estado'] == 'Optimal' and pendientes:
+                c['motivo'] = 'Solución no activable: existen hechos por conciliar'
+            if sol['estado'] == 'Optimal' and not pendientes:
+                s['borrador'] = self._propuesta(s, c, modelo, sol, hecho)
+                politica = s['borrador']['politica_confirmacion']
+                if aprobacion_automatica(politica, s['borrador'], s['vigente']):
+                    self._activar(s, politica['autorizado_por'], modo='AUTO')
         except Exception as exc:
             if 'modelo_resuelto' not in c:
                 s['modelo_desactualizado'] = True
@@ -232,34 +255,40 @@ class Coordinador:
                 str)) or (not motivo.strip()) or (not isinstance(gerente, str)) or (not gerente.strip()):
                 raise ValueError('conciliación inválida')
             descartar = hecho_corregido is None
-            if hecho_corregido is not None:
-                if not isinstance(hecho_corregido,
-                    dict) or hecho_corregido.get('id') == p['hecho']['id'] or hecho_corregido.get('id') in s.get('registro_hechos', s['estado']['hechos']):
-                    raise ValueError('corrección requiere identificador nuevo')
-                e = EstadoPlan()
-                e._s = deepcopy(s['estado'])
-                r = e.registrar(hecho_corregido)
-                if not r['aceptado']:
-                    raise ValueError('corrección inválida: ' + str(r['errores']))
-                s['estado'] = e.estado()
-                s.setdefault('orden_hechos', []).append(hecho_corregido['id'])
-                s.setdefault('registro_hechos', {})[hecho_corregido['id']] = deepcopy(hecho_corregido)
+            if not descartar:
+                self._aplicar_correccion_rechazo(s, p, hecho_corregido)
             else:
                 # Sin cambio de hechos; reproducir el último hecho válido. No inventar evento.
-                if not s.get('orden_hechos') or not s['corridas'] or s['corridas'][-1]['estado'] != 'Optimal':
+                if not s['corridas'] or s['corridas'][-1]['estado'] != 'Optimal':
                     raise ValueError('sin modelo previo certificado que reoptimizar')
-                hecho_corregido = s['estado']['hechos'][s['orden_hechos'][-1]]
+                hecho_corregido = s['estado']['hechos'][s['orden_hechos'][-1]] if s['orden_hechos'] else None
+            evento_resolucion = hecho_corregido['id'] if hecho_corregido else None
             p.update(estado='conciliado', motivo=motivo, aprobador=gerente,
-                evento_resolucion=hecho_corregido['id'])
+                evento_resolucion=evento_resolucion)
             s['revision'] += 1
             s['borrador'] = None
-            c = dict(id=f"CORRIDA-{s['revision']}", revision=s['revision'], evento=hecho_corregido['id'],
+            c = dict(id=f"CORRIDA-{s['revision']}", revision=s['revision'], evento=evento_resolucion,
                 estado='pendiente', version_a=s['version_a'], huella_estado=_huella(s['estado']),
                 modelo_base=deepcopy(s['modelo']), conciliacion=clave, reusar_modelo=descartar,
                 reconstruir_modelo=s.get('modelo_desactualizado', False))
+            if not descartar:
+                s['modelo_desactualizado'] = True
             s['corridas'].append(c)
             self._commit(s)
             return self._resolver_pendiente(hecho_corregido, tiempo)
+
+    def _aplicar_correccion_rechazo(self, s, pendiente, hecho):
+        """Conserva el rechazo y registra su corrección con identidad nueva."""
+        if not isinstance(hecho, dict) or hecho.get('id') == pendiente['hecho']['id'] or hecho.get('id') in s.get('registro_hechos', s['estado']['hechos']):
+            raise ValueError('corrección requiere identificador nuevo')
+        e = EstadoPlan()
+        e._s = deepcopy(s['estado'])
+        r = e.registrar(hecho)
+        if not r['aceptado']:
+            raise ValueError('corrección inválida: ' + str(r['errores']))
+        s['estado'] = e.estado()
+        s.setdefault('orden_hechos', []).append(hecho['id'])
+        s.setdefault('registro_hechos', {})[hecho['id']] = deepcopy(hecho)
 
     def rectificar(self, original, hecho, *, motivo, gerente, tiempo=10):
         """Corrección explícita de un dato de B, no asiento de reversión de A.
@@ -318,23 +347,108 @@ class Coordinador:
                 raise ValueError('estado no reproduce los hechos')
             return True
 
+    def _propuesta(self, s, c, modelo, sol, hecho):
+        """Arma una vista del resultado certificado, sin emitir instrucciones."""
+        version = f"V-{s['revision']}"
+        from .proyeccion import vistas_modelo
+        lineas = vistas_modelo(sol, modelo, version=version)
+        b = dict(id=version, revision=s['revision'],
+                 anterior=s['vigente']['id'] if s['vigente'] else None,
+                 version_a=s['version_a'], estado='borrador', corrida=c['id'],
+                 huella_resultado=_huella(sol), programacion=sol['programacion'],
+                 programacion_fina=sol['programacion_fina'], asignacion=sol['asignacion'],
+                 tareas=deepcopy(modelo.get('cercano', {}).get('tareas', [])),
+                 ordenes_meta=[{k: deepcopy(o[k]) for k in ('id', 'producto', 'cantidad', 'entrega') if k in o} for o in modelo.get('ordenes', [])],
+                 flujos=sol['flujos'], lineas_pres=lineas,
+                 motivo={k: deepcopy(v) for k, v in hecho.items() if k != 'publicacion_c39'} if hecho else 'plan inicial',
+                 politica_confirmacion=politica_confirmacion(modelo, hecho))
+        from .calendario import referencia_temporal
+        b['referencia_temporal'] = referencia_temporal(modelo)
+        previa = (s['vigente'] or {}).get('referencia_temporal', {})
+        b['requiere_revision_temporal'] = bool(s['vigente'] and any(
+            previa.get(k) != v for k, v in b['referencia_temporal'].items()))
+        from .confirmacion import revision_economica
+        b['operacion_c39_real'] = bool(modelo.get('fuente_c39') and not modelo.get('fixture_c39'))
+        previa_corrida = next((x for x in s['corridas'] if x['id'] == (s['vigente'] or {}).get('corrida')), None)
+        b['requiere_revision_economica'] = b['operacion_c39_real'] and revision_economica(modelo, sol, previa_corrida)
+        b['cambios'] = diferencias(s['vigente'], b)
+        return b
+
+    def _borrador_valido(self, s, id_borrador, revision, gerente):
+        """Control CAS y hechos pendientes para cualquier decisión K4."""
+        b = s['borrador']
+        if any(x.get('estado', 'pendiente') == 'pendiente' for x in s['hechos_pendientes'].values()):
+            raise ValueError('hechos por conciliar antes de aprobar')
+        if (not isinstance(gerente, str) or not gerente.strip() or b is None
+                or b['estado'] != 'borrador' or b['id'] != id_borrador or revision != s['revision'] or b['revision'] != revision):
+            raise ValueError('borrador obsoleto o aprobación K4 inválida')
+        return b
+
+    def _activar(self, s, gerente, *, modo='MANUAL'):
+        """Activa el único borrador certificado en una transacción del snapshot."""
+        b = s['borrador']
+        b.update(estado='vigente', aprobador=gerente, aprobado_en=fecha_decision(),
+                 modo_aprobacion=modo)
+        if s['vigente']:
+            anterior = deepcopy(s['vigente'])
+            anterior['estado'] = 'sustituida'
+            s.setdefault('versiones', []).append(anterior)
+        s['vigente'] = b
+        s['borrador'] = None
+        return b
+
     def aprobar(self, id_borrador, revision, gerente):
         """Confirma el borrador vigente para la revisión indicada."""
         with self._lock:
             s = self.estado()
-            b = s['borrador']
-            if any((x.get('estado', 'pendiente') == 'pendiente' for x in s['hechos_pendientes'].values())):
-                raise ValueError('hechos por conciliar antes de aprobar')
-            if not isinstance(gerente,
-                str) or not gerente.strip() or b is None or (b['id'] != id_borrador) or (revision != s['revision']) or (b['revision'] != revision):
-                raise ValueError('borrador obsoleto o aprobación K4 inválida')
-            b['estado'] = 'vigente'
-            b['aprobador'] = gerente
-            if s['vigente']:
-                anterior = deepcopy(s['vigente'])
-                anterior['estado'] = 'sustituida'
-                s.setdefault('versiones', []).append(anterior)
-            s['vigente'] = b
+            self._borrador_valido(s, id_borrador, revision, gerente)
+            b = self._activar(s, gerente)
+            self._commit(s)
+            return deepcopy(b)
+
+    def rechazar(self, id_borrador, revision, gerente, motivo):
+        """Archiva el rechazo y conserva lo vigente sin emitir otra instrucción."""
+        with self._lock:
+            s = self.estado()
+            b = self._borrador_valido(s, id_borrador, revision, gerente)
+            if not isinstance(motivo, str) or not motivo.strip():
+                raise ValueError('motivo de rechazo requerido')
+            b.update(estado='rechazada', rechazador=gerente, rechazado_en=fecha_decision(), motivo_rechazo=motivo)
+            s.setdefault('versiones', []).append(b)
             s['borrador'] = None
             self._commit(s)
             return deepcopy(b)
+
+    def ajustar(self, id_borrador, revision, gerente, fijaciones, *, tiempo=10):
+        """Reoptimiza las asignaciones solicitadas y activa solo si son factibles.
+        Nunca fija caja, impuestos, costos ni otros valores contables.
+        """
+        with self._lock:
+            s = self.estado()
+            b = self._borrador_valido(s, id_borrador, revision, gerente)
+            if not isinstance(fijaciones, dict) or not fijaciones:
+                raise ValueError('se requieren asignaciones explícitas')
+            if any(not isinstance(k, str) or not k.startswith(('z:', 'x:', 'fino:'))
+                   or type(v) is not int or v not in (0, 1) for k, v in fijaciones.items()):
+                raise ValueError('ajuste limitado a asignaciones binarias')
+            modelo = s['modelo']
+            sol = optimizar(modelo, backend=self.backend, tiempo=tiempo, fijaciones=fijaciones)
+            if sol['estado'] != 'Optimal':
+                raise ValueError('ajuste no certificado: ' + sol['estado'])
+            if 'contabilidad_proyectada' in modelo:
+                from .estado_optimo import proyectar_optimo
+                sol['estados_financieros'] = proyectar_optimo(sol, **modelo['contabilidad_proyectada'])
+            evento = next(x['evento'] for x in s['corridas'] if x['id'] == b['corrida'])
+            hecho = s['estado']['hechos'].get(evento)
+            b.update(estado='ajustada', ajustador=gerente, ajustado_en=fecha_decision())
+            s.setdefault('versiones', []).append(b)
+            s['revision'] += 1
+            c = dict(id=f"CORRIDA-{s['revision']}", revision=s['revision'], evento=evento,
+                     version_a=s['version_a'], estado='Optimal', huella_estado=_huella(s['estado']),
+                     modelo_resuelto=deepcopy(modelo), huella_modelo=_huella(modelo),
+                     resultado=sol, ajuste=deepcopy(fijaciones), anterior=b['corrida'])
+            s['corridas'].append(c)
+            s['borrador'] = self._propuesta(s, c, modelo, sol, hecho)
+            nuevo = self._activar(s, gerente, modo='AJUSTE')
+            self._commit(s)
+            return deepcopy(nuevo)

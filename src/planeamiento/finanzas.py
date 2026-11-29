@@ -26,9 +26,8 @@ def deuda(capital, tasa, n, esquema='frances'):
         out.append(dict(periodo=j, amortizacion=a, interes=i, cuota=a + i, saldo=saldo))
     return out
 
-def caja_revolvente(inicial, minimo, tasa, multiplo, cobros, pagos, limite=None, desembolsos_fijados=None,
-    real=None):
-    """Réplica Marbell: interés sobre saldo tras nuevo desembolso y antes de amortizar."""
+def _validar_caja(inicial, minimo, tasa, multiplo, cobros, pagos, limite, desembolsos_fijados, real):
+    """Rechaza entradas financieras inválidas antes de proyectar la caja."""
     if any((isinstance(v, bool) or not isinstance(v, (int, float)) or (not isfinite(v)) for v in (inicial,
         minimo, tasa, multiplo, *cobros,
         *pagos))) or not 0 <= tasa < 1 or multiplo <= 0 or (minimo < 0) or (len(cobros) != len(pagos)) or (min([*cobros, *pagos, 0]) < 0):
@@ -39,6 +38,12 @@ def caja_revolvente(inicial, minimo, tasa, multiplo, cobros, pagos, limite=None,
         raise ValueError('desembolsos incompletos')
     if real is not None and len(real) > len(cobros):
         raise ValueError('historia excede horizonte')
+
+
+def caja_revolvente(inicial, minimo, tasa, multiplo, cobros, pagos, limite=None, desembolsos_fijados=None,
+    real=None):
+    """Réplica Marbell: interés sobre saldo tras nuevo desembolso y antes de amortizar."""
+    _validar_caja(inicial, minimo, tasa, multiplo, cobros, pagos, limite, desembolsos_fijados, real)
     caja = inicial
     saldo = 0
     out = []
@@ -47,15 +52,7 @@ def caja_revolvente(inicial, minimo, tasa, multiplo, cobros, pagos, limite=None,
         l = max(0, ceil((minimo - previa + tasa * saldo) / (multiplo * (1 - tasa)))) * multiplo
         if real is not None and t < len(real):
             # El hecho cerrado puede violar colchón; se preservan desembolso/amortización observados.
-            h = real[t]
-            l = h['prestamo']
-            a = h['amortizacion']
-            interes = h['interes']
-            if any((isinstance(v, bool) or not isfinite(v) for v in (l, a, interes))) or min(l, a,
-                interes) < 0 or a > saldo + l + 1e-07:
-                raise ValueError('historia de financiación incoherente')
-            final = previa + l - interes - a
-            saldo += l - a
+            l, a, interes, final, saldo = _financiacion_observada(real[t], saldo, previa)
             out.append(dict(inicial=caja, cobro=c, pago=p, previa=previa, prestamo=l, interes=interes,
                 amortizacion=a, final=final, saldo=saldo))
             caja = final
@@ -77,15 +74,18 @@ def caja_revolvente(inicial, minimo, tasa, multiplo, cobros, pagos, limite=None,
         caja = final
     return out
 
-def impuesto_anual(resultados, tasa, sistema='A'):
+def impuesto_anual(resultados, tasa, sistema='A', *, politica=None):
     """Calcula el impuesto por ejercicio y el arrastre de pérdidas."""
-    if sistema not in ('A', 'B', 'SIN') or not 0 <= tasa <= 1:
+    from .politicas_vigencia import politica_arrastre
+    regimen = politica_arrastre(sistema, politica)
+    sistema = regimen['sistema']
+    if not 0 <= tasa <= 1:
         raise ValueError('régimen inválido')
     bolsa = []
     out = []
     for ano, u in enumerate(resultados):
-        bolsa = [(y, p) for y, p in bolsa if sistema != 'A' or ano - y <= 4]
-        limite = max(0, u) * (1 if sistema == 'A' else 0.5 if sistema == 'B' else 0)
+        bolsa = [(y, p) for y, p in bolsa if regimen['anos'] is None or ano - y <= regimen['anos']]
+        limite = max(0, u) * regimen['fraccion']
         comp = 0
         resto = []
         for y, p in bolsa:
@@ -155,7 +155,7 @@ def cppc(patrimonio, deuda_total, ke, kd):
         raise ValueError('estructura inválida')
     return (patrimonio * ke + deuda_total * kd) / (patrimonio + deuda_total)
 
-def superiora():
+def superiora(*, politica_van=None):
     """Reproduce los flujos del caso Superiora."""
     d = deuda(1500000, 0.05, 10)
     ingresos = [1000, 1100, 1150, 1200, 1250, 1300, 1350, 1400, 1450, 1500]
@@ -177,10 +177,15 @@ def superiora():
     kd = (1 + 0.05 * 0.7) ** 2 - 1
     ke = 40000 / 500000
     w = cppc(500000, 1500000, ke, kd)
+    from .politicas_vigencia import validar_valor
+    politica_van = validar_valor('tasa_van', politica_van or dict(modo='CPPC', tasa_usuario=None))
+    tasa_usuario = politica_van['tasa_usuario']
     return dict(deuda=d, netos_deuda=[x['amortizacion'] + 0.7 * x['interes'] for x in d], kd=kd, ke=ke, cppc=w,
-        flujo_e=fe, flujo_f=ff, filas=filas, tire=tir(fe), tirf=tir(ff), vane=van(fe, w), vanf=van(ff, ke),
+        flujo_e=fe, flujo_f=ff, filas=filas, tire=tir(fe), tirf=tir(ff), vane=van(fe, w), vanf=van(ff, w), tasa_van=w, vanf_ke=van(ff, ke),
+        tasa_usuario=tasa_usuario, vane_usuario=van(fe, tasa_usuario) if tasa_usuario is not None else None,
+        vanf_usuario=van(ff, tasa_usuario) if tasa_usuario is not None else None,
         recuperacion_e=recuperacion(fe), recuperacion_f=recuperacion(ff),
-        nota_van='[SUPUESTO] CPPC/Ke; tasa original no publicada')
+        nota_van='CPPC por decisión S6; VAN a Ke como referencia histórica; tasa original del caso no publicada')
 
 def lineas_deuda(capital, perfil, fechas, *, ticket, version, centro, recurso):
     """N6: desembolso y cuotas como vistas CAJA/DEVENGADO; fechas explícitas."""
@@ -199,3 +204,38 @@ def lineas_deuda(capital, perfil, fechas, *, ticket, version, centro, recurso):
             f(fecha, 'INTERES-CAJA', 'INTERES', 'CAJA', x['interes']),
             f(fecha, 'INTERES-DEVENGADO', 'INTERES', 'DEVENGADO', x['interes'])])
     return out
+
+
+def evaluar_van_plan(modelo):
+    """EVALUACIÓN-PROYECTO: flujos y estructura de capital declarados en PLAN.
+    La tasa principal es CPPC calculado; la tasa de usuario se presenta aparte.
+    No modifica el valor terminal del MILP, que requiere flujos posteriores propios.
+    """
+    from .politicas_vigencia import preparar_modelo, validar_valor
+    d = preparar_modelo(modelo)
+    p = d['evaluacion_proyecto']
+    for k in ('patrimonio', 'deuda_total', 'ke', 'kd'):
+        if isinstance(p.get(k), bool) or not isinstance(p.get(k), (int, float)) or not isfinite(p[k]):
+            raise ValueError('proyecto: dato no finito o ausente ' + k)
+    for k in ('flujo_e', 'flujo_f'):
+        if not isinstance(p.get(k), list) or not p[k] or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v) for v in p[k]):
+            raise ValueError('proyecto: flujo explícito requerido ' + k)
+    tasa = cppc(p['patrimonio'], p['deuda_total'], p['ke'], p['kd'])
+    politica = validar_valor('tasa_van', d.get('politicas_resueltas', {}).get('tasa_van', dict(modo='CPPC', tasa_usuario=None)))
+    usuario = politica['tasa_usuario']
+    return dict(cppc=tasa, vane=van(p['flujo_e'], tasa), vanf=van(p['flujo_f'], tasa),
+                tasa_usuario=usuario, vane_usuario=van(p['flujo_e'], usuario) if usuario is not None else None,
+                vanf_usuario=van(p['flujo_f'], usuario) if usuario is not None else None)
+
+
+def _financiacion_observada(h, saldo, previa):
+    """Valida un hecho financiero cerrado sin modificarlo."""
+    l = h['prestamo']
+    a = h['amortizacion']
+    interes = h['interes']
+    if any((isinstance(v, bool) or not isfinite(v) for v in (l, a, interes))) or min(l, a,
+        interes) < 0 or a > saldo + l + 1e-07:
+        raise ValueError('historia de financiación incoherente')
+    final = previa + l - interes - a
+    saldo += l - a
+    return l, a, interes, final, saldo

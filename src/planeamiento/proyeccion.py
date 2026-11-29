@@ -20,25 +20,58 @@ def verificar_flujos(filas, inicial, minimo):
         ant=f['caja_final']
     return True
 
-def vistas(resultado, fechas, *,version,centro,recurso):
-    """Vista PRES por fecha explícita. Los pagos agregados no se etiquetan como consumo.
-    Se conserva la clasificación agregada hasta recibir componentes C39.
+def vistas(resultado, fechas, *, version, centro, recurso, periodos=None):
+    """Vista PRES: fecha de devengo/caja y clave de período se conservan separadas.
+
+    Para períodos de turno puede repetirse la fecha económica; la clave de período
+    debe ser explícita y única. Las síntesis no mezclan bases de control.
     """
-    if resultado['estado']!='Optimal':raise ValueError('corrida sin certificado')
-    filas=resultado['flujos']; fs=[date.fromisoformat(x) for x in fechas]
-    if len(fs)!=len(filas) or fs!=sorted(set(fs)):raise ValueError('calendario incompleto o no creciente')
-    out=[]
-    for f,dt in zip(filas,fs):
-        fecha=dt.isoformat()
-        for base,campos in [('CAJA',CAJA),('DEVENGADO',[(k,c,None) for k,c in DEVENGO])]:
-            for k,c,sentido in campos:
-                v=f[k]
-                if abs(v)<1e-8:continue
-                extra={'sentido':sentido} if sentido else {}
-                out.append(linea(ticket='CORRIDA:'+version+':'+str(f['periodo']),version_plan=version,concepto=base+':'+k,centro=centro,periodo=fecha,recurso=recurso,base_control=base,monetario='N' if k=='depreciacion' else 'S',monto=v,fecha=fecha,clase=c,estado='programado',**extra))
-    # Contraste de la vista con el flujo original; cada fecha es un período explícito.
-    caja=sintetizar(out,'Presupuesto de efectivo',version=version)
-    for f,dt in zip(filas,fs):
-        delta=sum(f[k] for k in ('cobros','desembolsos','aportes'))-sum(f[k] for k in ('pagos','amortizacion','interes','igv','ir','dividendos'))
-        if abs(float(caja.get((dt.isoformat(),),0))-delta)>1e-5:raise ValueError('vista PRES no concilia')
+    if resultado['estado'] != 'Optimal':
+        raise ValueError('corrida sin certificado')
+    filas = resultado['flujos']
+    fs = [date.fromisoformat(x) for x in fechas]
+    claves = [f.isoformat() for f in fs] if periodos is None else list(periodos)
+    if len(fs) != len(filas) or fs != sorted(fs) or len(claves) != len(fs):
+        raise ValueError('calendario incompleto o no creciente')
+    if len(set(claves)) != len(claves) or any(not isinstance(k, str) or not k for k in claves):
+        raise ValueError('claves de períodos deben ser únicas y explícitas')
+    out = []
+    for f, dt, clave in zip(filas, fs, claves):
+        out.extend(_filas_pres(f, dt.isoformat(), clave, version, centro, recurso))
+    caja = sintetizar(out, 'Presupuesto de efectivo', version=version)
+    for f, clave in zip(filas, claves):
+        delta = sum(f[k] for k in ('cobros', 'desembolsos', 'aportes')) - sum(f[k] for k in ('pagos', 'amortizacion', 'interes', 'igv', 'ir', 'dividendos'))
+        if abs(float(caja.get((clave,), 0)) - delta) > 1e-5:
+            raise ValueError('vista PRES no concilia')
     return out
+
+
+def _filas_pres(f, fecha, periodo, version, centro, recurso):
+    """Proyecta importes sin crear hechos ni reclasificar el costo de A."""
+    out = []
+    for base, campos in [('CAJA', CAJA), ('DEVENGADO', [(k, c, None) for k, c in DEVENGO])]:
+        for k, clase, sentido in campos:
+            valor = f[k]
+            if abs(valor) < 1e-8:
+                continue
+            extra = {'sentido': sentido} if sentido else {}
+            out.append(linea(ticket=f"CORRIDA:{version}:{f['periodo']}", version_plan=version,
+                             concepto=base + ':' + k, centro=centro, periodo=periodo,
+                             recurso=recurso, base_control=base,
+                             monetario='N' if k == 'depreciacion' else 'S', monto=valor,
+                             fecha=fecha, clase=clase, estado='programado', **extra))
+    return out
+
+
+def vistas_modelo(resultado, modelo, *, version):
+    """Construye la vista solo cuando PLAN declara centro y recurso PRES."""
+    if 'fechas_periodos' in modelo:
+        return vistas(resultado, modelo['fechas_periodos'], version=version,
+                      centro=modelo['centro_pres'], recurso=modelo['recurso_pres'])
+    calendario = modelo.get('calendario_horizonte')
+    if not calendario or not {'centro_pres', 'recurso_pres'} <= modelo.keys():
+        return None
+    from .calendario import referencia_temporal
+    fechas = [p['desde'][:10] for p in calendario]
+    return vistas(resultado, fechas, version=version, centro=modelo['centro_pres'],
+                  recurso=modelo['recurso_pres'], periodos=referencia_temporal(modelo)['periodos'])

@@ -177,7 +177,8 @@ def _agregar_ordenes(d, m, P, T, ordenes, vec, add, z, x, ventas, cost, pag, cob
         costo = vec(o['costo_venta_a'])
         pago = vec(o['pago_operativo'])
         precio = vec(o['precio_total'])
-        plazos = o.get('cobranza', [(0, 1.0)])
+        from .plazos import tramos_orden, destinos_cobro
+        plazos, por_dias = tramos_orden(o)
         desc = o.get('descuento', 0)
         inc = o.get('incobrable', 0)
         if abs(sum((f for _, f in plazos)) + desc + inc - 1) > 1e-08:
@@ -192,24 +193,8 @@ def _agregar_ordenes(d, m, P, T, ordenes, vec, add, z, x, ventas, cost, pag, cob
                 cambio[j] = int(t != o['comunicado']) * d.get('penalizacion_cambio', 0)
             if 'en_curso' in o:
                 m.restr(term(j), int(t == o['en_curso']), int(t == o['en_curso']))
-            for a, rh in o.get('actividades', {}).items():
-                aa = {}
-                for r, h in rh.items():
-                    if r not in d['capacidad'] or h < 0:
-                        raise ValueError('recurso/horas inválidos')
-                    k = x[i, a, r, t] = m.var(f'x:{i}:{a}:{r}:{t}', 0, 1, True)
-                    aa[k] = 1
-                m.restr(sumar(aa, term(j, -1)), 0, 0)
-            add(ventas, t, term(j, precio[t]))
-            add(cost, t, term(j, costo[t] + precio[t] * (desc + inc) + mul))
-            add(pag, t, term(j, pago[t] + mul))
-            for lag, f in plazos:
-                if lag < 0 or f < 0:
-                    raise ValueError('plazo inválido')
-                if t + lag < T:
-                    add(cob, t + lag, term(j, precio[t] * f * (1 + d.get('igv', 0))))
-                else:
-                    cobros_fuera = sumar(cobros_fuera, term(j, precio[t] * f * (1 + d.get('igv', 0))))
+            _asignacion_actividades(o, d, m, x, i, t, j)
+            cobros_fuera = _flujos_orden(ventas, cost, pag, cob, add, t, j, precio, costo, pago, desc, inc, mul, destinos_cobro(d, t, plazos, por_dias), T, d, cobros_fuera)
         m.restr({z[i, t]: 1 for t in P}, 1 if o.get('comprometida', True) else 0, 1)
     return cobros_fuera
 
@@ -260,9 +245,10 @@ def _agregar_materiales(d, m, P, T, ordenes, vec, add, z, b, stock, compras, pag
             m.restr(a, rhs, rhs)
             precio = vec(v['precio_compra_a'])[t]
             add(compras, t, term(j, precio))
-            lag = v.get('plazo_pago', 0)
-            if t + lag < T:
-                add(pag, t + lag, term(j, precio * (1 + d.get('igv', 0))))
+            from .plazos import destino_pago
+            destino = destino_pago(d, t, v)
+            if destino < T:
+                add(pag, destino, term(j, precio * (1 + d.get('igv', 0))))
             else:
                 cxp_fuera = sumar(cxp_fuera, term(j, precio * (1 + d.get('igv', 0))))
     return cxp_fuera
@@ -314,7 +300,8 @@ def _agregar_igv(d, m, P, T, add, ventas, compras, igvp):
             esc(ventas[t], tau))
         rhs = d.get('igv_favor_inicial', 0) if t == 0 else 0
         m.restr(a, rhs, rhs)
-        k = t + d.get('igv_plazo', 1)
+        from .plazos import destino_igv
+        k = destino_igv(d, t)
         if k < T:
             add(igvp, k, term(p))
         else:
@@ -328,7 +315,9 @@ def _agregar_ir(d, m, P, T, add, ext, ventas, cost, irc):
     # IR anual: pérdidas por cohorte, límites de compensación, sin recosteo.
     ejercicios = d.get('ejercicios', [list(P)])
     ir = d.get('ir', 0)
-    sistema = d.get('arrastre', 'A')
+    from .politicas_vigencia import politica_arrastre
+    politica = politica_arrastre(d.get('arrastre', 'A'), d.get('politica_arrastre'))
+    sistema = politica['sistema']
     impuestos = []
     perdidas = {}
     comps = defaultdict(list)
@@ -340,36 +329,7 @@ def _agregar_ir(d, m, P, T, add, ext, ventas, cost, irc):
     aperturas = {int(k): v for k, v in d.get('perdidas_apertura', {}).items()}
     if any((k >= 0 or not isfinite(v) or v < 0 for k, v in aperturas.items())):
         raise ValueError('cohorte de apertura inválida')
-    for h, e in enumerate(ejercicios):
-        u = sumar(*(sumar(ventas[t], esc(cost[t], -1)) for t in e))
-        g = sum((gastos[t] - ingresos_ext[t] for t in e))
-        lo, hi = m.intervalo(u)
-        mp = max(0, hi - g)
-        mn = max(0, g - lo)
-        up = m.var(f'u+:{h}', 0, mp)
-        un = perdidas[h] = m.var(f'u-:{h}', 0, mn)
-        sg = m.var(f'signo_u:{h}', 0, 1, True)
-        tax = m.var(f'ir:{h}', 0, mp * ir)
-        impuestos.append(tax)
-        m.restr({up: 1, sg: -mp}, u=0)
-        m.restr({un: 1, sg: mn}, u=mn)
-        m.restr(sumar(term(up), term(un, -1), esc(u, -1)), -g, -g)
-        co = {}
-        if sistema in ('A', 'B'):
-            for j in sorted([*aperturas, *range(h)]):
-                if sistema == 'A' and h - j > 4:
-                    continue
-                limite = aperturas[j] if j < 0 else m.ub[perdidas[j]]
-                v = m.var(f'comp:{j}:{h}', 0, min(limite, mp))
-                co[v] = 1
-                comps[j].append(v)
-            m.restr(sumar(co, term(up, -1 if sistema == 'A' else -0.5)), u=0)
-        m.restr(sumar(term(tax), term(up, -ir), esc(co, ir)), 0, 0)
-        k = d.get('ir_pago', {}).get(h, d.get('ir_pago', {}).get(str(h), e[-1]))
-        if k is not None and k < T:
-            add(irc, k, term(tax))
-        else:
-            ir_fuera = sumar(ir_fuera, term(tax))
+    ir_fuera = _ir_por_ejercicio(ejercicios, ventas, cost, gastos, ingresos_ext, m, perdidas, ir, impuestos, sistema, aperturas, politica, comps, d, T, add, irc, ir_fuera)
     for j, vs in comps.items():
         if j < 0:
             m.restr({v: 1 for v in vs}, u=aperturas[j])
@@ -412,6 +372,26 @@ def _extraer_flujos(d, P, sol, L, ejercicios, impuestos, y, ext, cob, pag, amort
     return flujos
 
 
+def _resolver_niveles(m, objetivos, fino, backend, tiempo):
+    """Optimiza las prioridades sucesivas dentro de un único presupuesto temporal."""
+    from time import monotonic
+    fin = monotonic() + tiempo
+    niveles = []
+    if fino:
+        objetivos.append(fino['fin'])
+    for ob in objetivos:
+        restante = fin - monotonic()
+        if restante <= 0:
+            return 'Límite', None, niveles
+        status, sol = m.resolver(ob, backend, restante)
+        if sol is None:
+            return status, None, niveles
+        v = float(total(ob, sol))
+        niveles.append(v)
+        m.restr(ob, v - 1e-07, v + 1e-07)
+    return 'Optimal', sol, niveles
+
+
 def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijaciones=None):
     """Datos explícitos: T, M (cota válida), caja inicial/mínima, órdenes, capacidad,
     materiales, perfiles, flujos externos, ejercicios y tasas. Índice de período 0..T-1.
@@ -419,7 +399,110 @@ def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijacio
     Criterio alternativo neto_con_multa solo para contrastar conflicto de instancia (g).
     """
     from .validacion_datos import validar_datos
+    from .politicas_vigencia import preparar_modelo
+    d = preparar_modelo(d)
     validar_datos(d)
+    from .calendario import validar_slots_fechados
+    validar_slots_fechados(d)
+    ctx = _componentes_modelo(d)
+    _armar_matriz(d, ctx)
+    m, P, cost, ventas, impuestos, terminal = (ctx['m'], ctx['P'], ctx['cost'], ctx['ventas'], ctx['impuestos'], ctx['terminal'])
+    cambio, tarde, multa, fino = (ctx['cambio'], ctx['tarde'], ctx['multa'], ctx['fino'])
+    for nombre, val in (fijaciones or {}).items():
+        j = m.nombres.index(nombre)
+        m.restr(term(j), val, val)
+    utilidad = sumar(*(sumar(cost[t], esc(ventas[t], -1)) for t in P), {j: 1 for j in impuestos}, terminal,
+        cambio)
+    if criterio not in ('lexicografico', 'neto_con_multa'):
+        raise ValueError('criterio inválido')
+    objetivos = [tarde, multa, utilidad] if criterio == 'lexicografico' else [utilidad]
+    status, sol, niveles = _resolver_niveles(m, objetivos, fino, backend, tiempo)
+    if sol is None:
+        return dict(estado=status, backend=backend, criterio=criterio)
+    return _resultado_optimo(d, ctx, sol, utilidad, niveles, backend, criterio)
+
+
+
+def _asignacion_actividades(o, d, m, x, i, t, j):
+    """Impone una asignación por actividad de cada orden."""
+    for a, rh in o.get('actividades', {}).items():
+        aa = {}
+        for r, h in rh.items():
+            if r not in d['capacidad'] or h < 0:
+                raise ValueError('recurso/horas inválidos')
+            k = x[i, a, r, t] = m.var(f'x:{i}:{a}:{r}:{t}', 0, 1, True)
+            aa[k] = 1
+        m.restr(sumar(aa, term(j, -1)), 0, 0)
+
+
+def _flujos_orden(ventas, cost, pag, cob, add, t, j, precio, costo, pago, desc, inc, mul, destinos, T, d, cobros_fuera):
+    """Acumula ventas, costos, pagos y cobros dentro o fuera del horizonte."""
+    add(ventas, t, term(j, precio[t]))
+    add(cost, t, term(j, costo[t] + precio[t] * (desc + inc) + mul))
+    add(pag, t, term(j, pago[t] + mul))
+    for destino, f in destinos:
+        if destino < t or f < 0:
+            raise ValueError('plazo inválido')
+        if destino < T:
+            add(cob, destino, term(j, precio[t] * f * (1 + d.get('igv', 0))))
+        else:
+            cobros_fuera = sumar(cobros_fuera, term(j, precio[t] * f * (1 + d.get('igv', 0))))
+    return cobros_fuera
+
+
+def _ir_por_ejercicio(ejercicios, ventas, cost, gastos, ingresos_ext, m, perdidas, ir, impuestos, sistema, aperturas, politica, comps, d, T, add, irc, ir_fuera):
+    """Construye impuesto anual y compensaciones por cohorte."""
+    for h, e in enumerate(ejercicios):
+        u = sumar(*(sumar(ventas[t], esc(cost[t], -1)) for t in e))
+        g = sum((gastos[t] - ingresos_ext[t] for t in e))
+        lo, hi = m.intervalo(u)
+        mp = max(0, hi - g)
+        mn = max(0, g - lo)
+        up = m.var(f'u+:{h}', 0, mp)
+        un = perdidas[h] = m.var(f'u-:{h}', 0, mn)
+        sg = m.var(f'signo_u:{h}', 0, 1, True)
+        tax = m.var(f'ir:{h}', 0, mp * ir)
+        impuestos.append(tax)
+        m.restr({up: 1, sg: -mp}, u=0)
+        m.restr({un: 1, sg: mn}, u=mn)
+        m.restr(sumar(term(up), term(un, -1), esc(u, -1)), -g, -g)
+        co = {}
+        if sistema in ('A', 'B'):
+            for j in sorted([*aperturas, *range(h)]):
+                if politica['anos'] is not None and h - j > politica['anos']:
+                    continue
+                limite = aperturas[j] if j < 0 else m.ub[perdidas[j]]
+                v = m.var(f'comp:{j}:{h}', 0, min(limite, mp))
+                co[v] = 1
+                comps[j].append(v)
+            m.restr(sumar(co, term(up, -politica['fraccion'])), u=0)
+        m.restr(sumar(term(tax), term(up, -ir), esc(co, ir)), 0, 0)
+        k = d.get('ir_pago', {}).get(h, d.get('ir_pago', {}).get(str(h), e[-1]))
+        if k is not None and k < T:
+            add(irc, k, term(tax))
+        else:
+            ir_fuera = sumar(ir_fuera, term(tax))
+    return ir_fuera
+
+
+def _operaciones_periodo(d, T):
+    """Prepara las operaciones de series del horizonte."""
+    def vec(v):
+        """Expande un escalar a todos los períodos."""
+        return [v] * T if isinstance(v, (int, float)) else v
+
+    def add(arr, t, a):
+        """Acumula una expresión en un período."""
+        arr[t] = sumar(arr[t], a)
+
+    def ext(k):
+        """Lee una serie de flujos externos."""
+        return vec(d.get(k, 0))
+    return vec, add, ext
+
+
+def _componentes_modelo(d):
+    """Prepara las colecciones independientes de variables y flujos."""
     T = d['T']
     P = range(T)
     M = d['M']
@@ -447,17 +530,23 @@ def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijacio
     if T < 1 or M <= 0:
         raise ValueError('horizonte/cota inválidos')
 
-    def vec(v):
-        """Expande un escalar a todos los períodos."""
-        return [v] * T if isinstance(v, (int, float)) else v
+    vec, add, ext = _operaciones_periodo(d, T)
+    return dict(
+        T=T, P=P, m=m, z=z, x=x, b=b,
+        stock=stock, L=L, caja=caja, y=y, cost=cost, cob=cob,
+        pag=pag, ventas=ventas, compras=compras, amort=amort, inter=inter, tarde=tarde,
+        multa=multa, cambio=cambio, terminal=terminal, igvp=igvp, irc=irc, vec=vec,
+        add=add, ext=ext
+    )
 
-    def add(arr, t, a):
-        """Acumula una expresión en un período."""
-        arr[t] = sumar(arr[t], a)
 
-    def ext(k):
-        """Lee una serie de flujos externos."""
-        return vec(d.get(k, 0))
+def _armar_matriz(d, ctx):
+    """Agrega las restricciones financieras, operativas y del horizonte cercano."""
+    T, P, m, z, x, b = (ctx['T'], ctx['P'], ctx['m'], ctx['z'], ctx['x'], ctx['b'])
+    stock, L, caja, y, cost, cob = (ctx['stock'], ctx['L'], ctx['caja'], ctx['y'], ctx['cost'], ctx['cob'])
+    pag, ventas, compras, amort, inter, tarde = (ctx['pag'], ctx['ventas'], ctx['compras'], ctx['amort'], ctx['inter'], ctx['tarde'])
+    multa, cambio, terminal, igvp, irc, vec = (ctx['multa'], ctx['cambio'], ctx['terminal'], ctx['igvp'], ctx['irc'], ctx['vec'])
+    add, ext = (ctx['add'], ctx['ext'])
     ordenes = d.get('ordenes', [])
     ids = [o['id'] for o in ordenes]
     if len(set(ids)) != len(ids):
@@ -475,35 +564,25 @@ def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijacio
     if 'cercano' in d:
         from .programacion import agregar_cercano
         fino = agregar_cercano(m, d['cercano'], z, T, asignacion=x, ordenes=ordenes)
+        from .reserva_slots import agregar_reservas
+        agregar_reservas(d, ctx, fino)
         cambio = sumar(cambio, esc(fino['cambio'], d.get('penalizacion_cambio', 0)))
-    for nombre, val in (fijaciones or {}).items():
-        j = m.nombres.index(nombre)
-        m.restr(term(j), val, val)
-    utilidad = sumar(*(sumar(cost[t], esc(ventas[t], -1)) for t in P), {j: 1 for j in impuestos}, terminal,
-        cambio)
-    if criterio not in ('lexicografico', 'neto_con_multa'):
-        raise ValueError('criterio inválido')
-    objetivos = [tarde, multa, utilidad] if criterio == 'lexicografico' else [utilidad]
-    from time import monotonic
-    fin = monotonic() + tiempo
-    niveles = []
-    if fino:
-        objetivos.append(fino['fin'])
-    for ob in objetivos:
-        restante = fin - monotonic()
-        if restante <= 0:
-            return dict(estado='Límite', backend=backend, criterio=criterio)
-        status, sol = m.resolver(ob, backend, restante)
-        if sol is None:
-            return dict(estado=status, backend=backend, criterio=criterio)
-        v = float(total(ob, sol))
-        niveles.append(v)
-        m.restr(ob, v - 1e-07, v + 1e-07)
+    ctx.update(cobros_fuera=cobros_fuera, cxp_fuera=cxp_fuera, deuda_fuera=deuda_fuera, favor=favor, igv_fuera=igv_fuera, ejercicios=ejercicios, impuestos=impuestos, gastos=gastos, ingresos_ext=ingresos_ext, ir_fuera=ir_fuera, fino=fino, cambio=cambio)
+
+
+def _resultado_optimo(d, ctx, sol, utilidad, niveles, backend, criterio):
+    """Extrae y verifica las salidas de la solución certificada."""
+    P, L, ejercicios, impuestos, y, ext = (ctx['P'], ctx['L'], ctx['ejercicios'], ctx['impuestos'], ctx['y'], ctx['ext'])
+    cob, pag, amort, inter, igvp, irc = (ctx['cob'], ctx['pag'], ctx['amort'], ctx['inter'], ctx['igvp'], ctx['irc'])
+    caja, ventas, ingresos_ext, cost, gastos, vec = (ctx['caja'], ctx['ventas'], ctx['ingresos_ext'], ctx['cost'], ctx['gastos'], ctx['vec'])
+    fino, z, x, cobros_fuera, cxp_fuera, igv_fuera = (ctx['fino'], ctx['z'], ctx['x'], ctx['cobros_fuera'], ctx['cxp_fuera'], ctx['igv_fuera'])
+    favor, T, ir_fuera, deuda_fuera, stock, b = (ctx['favor'], ctx['T'], ctx['ir_fuera'], ctx['deuda_fuera'], ctx['stock'], ctx['b'])
+    cambio = (ctx['cambio'])
     flujos = _extraer_flujos(d, P, sol, L, ejercicios, impuestos, y, ext, cob, pag,
                              amort, inter, igvp, irc, caja, ventas, ingresos_ext, cost, gastos)
     from .proyeccion import verificar_flujos
     verificar_flujos(flujos, d['caja_inicial'], vec(d['caja_min']))
-    return dict(estado='Optimal', backend=backend, criterio=criterio, flujos=flujos,
+    resultado = dict(estado='Optimal', backend=backend, criterio=criterio, flujos=flujos,
         programacion_fina=[dict(id=i, recurso=r, inicio=t) for (i, r, t),
         j in fino['op'].items() if sol[j] > 0.5] if fino else [],
         programacion={i: t for (i, t), j in z.items() if sol[j] > 0.5},
@@ -520,3 +599,10 @@ def optimizar(d, *, backend='pulp', criterio='lexicografico', tiempo=30, fijacio
         utilidad=float(-total(sumar(utilidad, esc(cambio, -1)), sol) - sum(gastos) + sum(ingresos_ext)),
         niveles=niveles,
         advertencia='No certifica C39; caja y materiales por período, no por slot; deuda terminal no valora interés futuro')
+    if 'c39_huella' in d:
+        from .c39 import valorizar_actividades
+        resultado['valor_actividades_a'] = valorizar_actividades(d, resultado['asignacion'])
+        resultado['advertencia'] = ('[SUPUESTO: fixture B]; ' if d.get('fixture_c39') else 'C39 validado localmente; ') + 'requiere K4; caja y materiales por período, no por slot; no certifica operación'
+    if d.get('cercano', {}).get('reserva_intraperiodo') is not None:
+        resultado['reserva_intraperiodo'] = 'Certificada para política conservadora declarada; no equivale a hechos reales'
+    return resultado

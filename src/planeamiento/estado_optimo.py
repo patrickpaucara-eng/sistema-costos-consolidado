@@ -40,6 +40,12 @@ def proyectar_optimo(resultado, *, catalogo, apertura, movimientos, tolerancia='
         v in catalogo.items() if v['tipo'] in ('INGRESO', 'GASTO'))):
         raise ValueError('apertura descuadrada o con resultados sin cerrar')
     T = len(resultado['flujos'])
+    por = _asientos_por_periodo(movimientos, T, s, zero, tol)
+    return _conciliar_periodos(resultado, por, s, zero, caja, catalogo, tol)
+
+
+def _asientos_por_periodo(movimientos, T, s, zero, tol):
+    """Valida y agrupa movimientos contables por período."""
     por = [[] for _ in range(T)]
     ids = set()
     for m in movimientos:
@@ -67,6 +73,11 @@ def proyectar_optimo(resultado, *, catalogo, apertura, movimientos, tolerancia='
         if abs(dif) > tol:
             raise ValueError('movimiento descuadrado: ' + i)
         por[t].append(asiento)
+    return por
+
+
+def _conciliar_periodos(resultado, por, s, zero, caja, catalogo, tol):
+    """Reconcilia caja, resultado y patrimonio para cada período."""
     out = []
     acum = zero
     for t, (fl, asientos) in enumerate(zip(resultado['flujos'], por)):
@@ -81,9 +92,8 @@ def proyectar_optimo(resultado, *, catalogo, apertura, movimientos, tolerancia='
         gastos = tipo('GASTO', mov)
         neto = ingresos - gastos
         acum += neto
-        esperado = sum((_d(fl[k]) for k in ('ventas', 'ingresos_externos')),
-            zero) - sum((_d(fl[k]) for k in ('costos_y_gastos', 'depreciacion', 'interes_devengado',
-            'ir_devengado')), zero)
+        ingresos_esperados = sum((_d(fl[k]) for k in ('ventas', 'ingresos_externos')), zero)
+        gastos_esperados = sum((_d(fl[k]) for k in ('costos_y_gastos', 'depreciacion', 'interes_devengado', 'ir_devengado')), zero)
         cf = sum((s[k] for k in caja))
         activo = tipo('ACTIVO', s)
         pasivo = -tipo('PASIVO', s)
@@ -91,7 +101,7 @@ def proyectar_optimo(resultado, *, catalogo, apertura, movimientos, tolerancia='
         delta = sum((_d(fl[k]) for k in ('cobros', 'desembolsos', 'aportes')),
             zero) - sum((_d(fl[k]) for k in ('pagos', 'amortizacion', 'interes', 'igv', 'ir', 'dividendos')),
             zero)
-        if abs(cf - _d(fl['caja_final'])) > tol or abs(cf - ini - delta) > tol or abs(neto - esperado) > tol or (abs(activo - pasivo - patrimonio) > tol):
+        if abs(cf - _d(fl['caja_final'])) > tol or abs(cf - ini - delta) > tol or abs(ingresos - ingresos_esperados) > tol or abs(gastos - gastos_esperados) > tol or (abs(activo - pasivo - patrimonio) > tol):
             raise ValueError(f'estado del período {t} no concilia con óptimo/caja/ER')
         out.append(dict(periodo=t, ingresos=float(ingresos), gastos=float(gastos), neto=float(neto),
             caja=float(cf), activo=float(activo), pasivo=float(pasivo), patrimonio=float(patrimonio),

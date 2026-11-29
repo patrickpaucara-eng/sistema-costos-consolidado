@@ -67,27 +67,40 @@ def simular_riesgo(evaluar, factores, n, semilla, colchon):
                 con_pre += 1
                 pre_perfora += int(exc.previa < colchon - 1e-07)
             continue
-        c = list(s['cajas'])
-        u = s['utilidad_neta']
-        pre = s.get('cajas_pre_financiar')
-        sd = s.get('saldo_deuda')
-        if not c or not all((math.isfinite(x) for x in c + [u])):
-            raise ValueError('corrida inválida')
-        if cajas and len(c) != len(cajas[0]):
-            raise ValueError('horizonte inconsistente')
-        if pre is not None:
-            if len(pre) != len(c) or not all((math.isfinite(x) for x in pre)):
-                raise ValueError('cajas previas inválidas')
-            con_pre += 1
-            pre_perfora += int(min(pre) < colchon - 1e-07)
-            previas.append(pre)
-        if sd is not None:
-            if len(sd) != len(c) or not all((math.isfinite(x) and x >= 0 for x in sd)):
-                raise ValueError('deuda inválida')
-            deuda.append(sd)
-        cajas.append(c)
-        util.append(u)
-        perfora += int(min(c) < colchon - 1e-07)
+        con_pre, pre_perfora, perfora = _agregar_simulacion(s, cajas, util, previas, deuda, con_pre, pre_perfora, perfora, colchon)
+    return _resumir_riesgo(n, semilla, cajas, util, previas, deuda, inviables,
+                          perfora, con_pre, pre_perfora)
+
+
+def _agregar_simulacion(s, cajas, util, previas, deuda, con_pre, pre_perfora, perfora, colchon):
+    """Valida y agrega una simulación factible."""
+    c = list(s['cajas'])
+    u = s['utilidad_neta']
+    pre = s.get('cajas_pre_financiar')
+    sd = s.get('saldo_deuda')
+    if not c or not all((math.isfinite(x) for x in c + [u])):
+        raise ValueError('corrida inválida')
+    if cajas and len(c) != len(cajas[0]):
+        raise ValueError('horizonte inconsistente')
+    if pre is not None:
+        if len(pre) != len(c) or not all((math.isfinite(x) for x in pre)):
+            raise ValueError('cajas previas inválidas')
+        con_pre += 1
+        pre_perfora += int(min(pre) < colchon - 1e-07)
+        previas.append(pre)
+    if sd is not None:
+        if len(sd) != len(c) or not all((math.isfinite(x) and x >= 0 for x in sd)):
+            raise ValueError('deuda inválida')
+        deuda.append(sd)
+    cajas.append(c)
+    util.append(u)
+    perfora += int(min(c) < colchon - 1e-07)
+    return con_pre, pre_perfora, perfora
+
+
+def _resumir_riesgo(n, semilla, cajas, util, previas, deuda, inviables,
+                     perfora, con_pre, pre_perfora):
+    """Resume probabilidades y cuantiles con denominadores explícitos."""
     nf = len(cajas)
     ni = n - nf
 

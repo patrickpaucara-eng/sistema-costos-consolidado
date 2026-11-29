@@ -158,49 +158,8 @@ def validar_forma(ev: dict) -> tuple[dict, list[str]]:
         cerca = [t for t in TIPOS_EVENTO if isinstance(tipo, str) and tipo.lower() in t.lower()]
         sug = f" ¿Quiso decir «{cerca[0]}»?" if cerca else ""
         return {}, [f"Tipo de hecho desconocido: «{tipo}». Los válidos son: {', '.join(TIPOS_EVENTO)}.{sug}"]
-    esquema = ESQUEMA[tipo]
-    if "id" in ev:
-        err.append("No envíe «id»: el sistema asigna el código del hecho (E-0001, …).")
-    desconocidos = sorted(set(ev) - set(esquema) - COMUNES - {"id"})
-    if desconocidos:
-        err.append(f"Campos que no existen para «{tipo}»: {desconocidos}. Válidos: {sorted(esquema)}.")
-    accion = "*"
-    if tipo in ACCIONES:
-        campo_acc, opciones = ACCIONES[tipo]
-        accion = _opcion(ev.get(campo_acc), campo_acc, opciones, err) or "?"
-    obligatorios = [c for c, en in esquema.items() if "*" in en or accion in en]
-    faltan = [c for c in obligatorios if ev.get(c) in (None, "")]
-    if faltan:
-        err.append(f"Faltan campos obligatorios para «{tipo}»{'' if accion in '*?' else f' ({accion})'}: {faltan}.")
-    sobran = [c for c, en in esquema.items() if en and "*" not in en and accion not in en and ev.get(c) is not None]
-    if sobran and accion != "?":
-        err.append(f"Con {ACCIONES[tipo][0]} = «{accion}» no corresponden los campos {sobran}.")
-    h = {"tipo": tipo}
-    for c in ("documento", "nota"):
-        if ev.get(c) is not None:
-            h[c] = _texto(ev[c], c, err)
-    if ev.get("corrige") is not None:
-        if not (isinstance(ev["corrige"], str) and _RE_EVENTO.match(ev["corrige"])):
-            err.append(f"«corrige» debe ser el código de un hecho (E-0001); llegó «{ev['corrige']}».")
-        h["corrige"] = ev["corrige"]
-    for c in esquema:
-        v = ev.get(c)
-        if v is None or c in faltan:
-            continue
-        if c in ("fecha", "desde", "hasta"):
-            h[c] = _fecha(v, c, err)
-        elif c in ("cantidad", "cantidad_mala"):
-            h[c] = _numero(v, c, err, minimo=0, estricto=True)
-        elif c in ("precio", "monto"):
-            h[c] = _numero(v, c, err, minimo=0, estricto=True)
-        elif c == "valor":
-            h[c] = v                      # se valida con el campo maestro
-        elif c in ("accion", "movimiento"):
-            h[c] = v
-        elif c == "campo":
-            h[c] = _opcion(v, c, set(CAMPOS_MAESTRO), err)
-        else:
-            h[c] = _texto(v, c, err)
+    esquema, faltan = _campos_forma(ev, tipo, err)
+    h = _normalizar_campos(ev, tipo, esquema, faltan, err)
     if tipo == DATO_MAESTRO and h.get("campo") and "valor" in h:
         campo = h["campo"]
         if campo == "tasa":
@@ -324,46 +283,17 @@ class EstadoPlan:
 
     # ------------------------------------------------------------------ B1 + B3: registrar un hecho
     def registrar(self, hecho: dict) -> dict:
+        """Registra o rectifica el hecho con reproducción transaccional."""
         h, err = validar_forma(hecho)
         if err:
             return self._rechazar(hecho, err)
-        if h.get("documento"):
-            dup = next((e for e in self.eventos if e["tipo"] == h["tipo"] and e.get("documento") == h["documento"]
-                        and not e.get("anulado_por") and e["id"] != h.get("corrige")), None)
-            if dup:
-                return self._rechazar(hecho, [f"El documento «{h['documento']}» ya está registrado en {dup['id']}. "
-                                              "Si es una corrección, envíe «corrige»: \"" + dup["id"] + "\"."])
-        for c in ("fecha",):
-            if h.get(c) and h["tipo"] != PEDIDO and h[c] > self.hoy:
-                return self._rechazar(hecho, [f"«{c}» ({h[c]}) es posterior a hoy ({self.hoy}): un hecho no puede "
-                                              "haber ocurrido en el futuro."])
-        if h["tipo"] == PLANTA and h.get("desde") and h["desde"] > self.hoy:
-            return self._rechazar(hecho, [f"La parada empieza el {h['desde']}, después de hoy ({self.hoy}). Una parada "
-                                          "futura es un ticket (mantenimiento programado), no un hecho."])
-        if h["tipo"] == PEDIDO and h.get("accion") == "entra" and h["fecha"] < self.hoy:
-            return self._rechazar(hecho, [f"La fecha de entrega ({h['fecha']}) es anterior a hoy ({self.hoy})."])
+        rechazo = _rechazo_previo(self, hecho, h)
+        if rechazo is not None:
+            return rechazo
 
-        nid = f"E-{len(self.eventos) + 1:04d}"
-        h["id"] = nid
-        h["registrado"] = self.hoy
-        pos = len(self.operaciones)
-        if h.get("corrige"):
-            orig = self.evento(h["corrige"])
-            if orig is None:
-                return self._rechazar(hecho, [f"No existe el hecho {h['corrige']} que se quiere corregir."])
-            if orig.get("anulado_por"):
-                return self._rechazar(hecho, [f"{orig['id']} ya fue corregido por {orig['anulado_por']}; "
-                                              f"corrija ese hecho."])
-            if orig["tipo"] != h["tipo"]:
-                return self._rechazar(hecho, [f"{orig['id']} es «{orig['tipo']}»; su corrección debe ser del "
-                                              "mismo tipo."])
-            for k in ("ot_creada", "reproceso_creado"):     # la corrección conserva los códigos asignados
-                if k in orig:
-                    h[k] = orig[k]
-            pos = next(i for i, o in enumerate(self.operaciones) if o.get("id") == orig["id"])
-        else:
-            if h["tipo"] == PEDIDO and h["accion"] == "entra":
-                h["ot_creada"] = self._nuevo_codigo("OT")
+        pos, rechazo = _preparar_identidad_hecho(self, hecho, h)
+        if rechazo is not None:
+            return rechazo
         ops = [o for o in self.operaciones]
         if h.get("corrige"):
             ops[pos] = {**h, "_op": "hecho"}
@@ -701,3 +631,101 @@ def _ap_maestro(est, s, h):
 
 _APLICAR = {PEDIDO: _ap_pedido, LLEGA_MATERIAL: _ap_llegada, PLANTA: _ap_planta, COBRO_PAGO: _ap_caja,
             NO_CONFORMIDAD: _ap_nc, DATO_MAESTRO: _ap_maestro}
+
+
+def _campos_forma(ev, tipo, err):
+    """Valida campos obligatorios, opcionales y desconocidos."""
+    esquema = ESQUEMA[tipo]
+    if "id" in ev:
+        err.append("No envíe «id»: el sistema asigna el código del hecho (E-0001, …).")
+    desconocidos = sorted(set(ev) - set(esquema) - COMUNES - {"id"})
+    if desconocidos:
+        err.append(f"Campos que no existen para «{tipo}»: {desconocidos}. Válidos: {sorted(esquema)}.")
+    accion = "*"
+    if tipo in ACCIONES:
+        campo_acc, opciones = ACCIONES[tipo]
+        accion = _opcion(ev.get(campo_acc), campo_acc, opciones, err) or "?"
+    obligatorios = [c for c, en in esquema.items() if "*" in en or accion in en]
+    faltan = [c for c in obligatorios if ev.get(c) in (None, "")]
+    if faltan:
+        err.append(f"Faltan campos obligatorios para «{tipo}»{'' if accion in '*?' else f' ({accion})'}: {faltan}.")
+    sobran = [c for c, en in esquema.items() if en and "*" not in en and accion not in en and ev.get(c) is not None]
+    if sobran and accion != "?":
+        err.append(f"Con {ACCIONES[tipo][0]} = «{accion}» no corresponden los campos {sobran}.")
+    return esquema, faltan
+
+
+def _normalizar_campos(ev, tipo, esquema, faltan, err):
+    """Normaliza los valores de acuerdo con el esquema del hecho."""
+    h = {"tipo": tipo}
+    for c in ("documento", "nota"):
+        if ev.get(c) is not None:
+            h[c] = _texto(ev[c], c, err)
+    if ev.get("corrige") is not None:
+        if not (isinstance(ev["corrige"], str) and _RE_EVENTO.match(ev["corrige"])):
+            err.append(f"«corrige» debe ser el código de un hecho (E-0001); llegó «{ev['corrige']}».")
+        h["corrige"] = ev["corrige"]
+    for c in esquema:
+        v = ev.get(c)
+        if v is None or c in faltan:
+            continue
+        if c in ("fecha", "desde", "hasta"):
+            h[c] = _fecha(v, c, err)
+        elif c in ("cantidad", "cantidad_mala"):
+            h[c] = _numero(v, c, err, minimo=0, estricto=True)
+        elif c in ("precio", "monto"):
+            h[c] = _numero(v, c, err, minimo=0, estricto=True)
+        elif c == "valor":
+            h[c] = v                      # se valida con el campo maestro
+        elif c in ("accion", "movimiento"):
+            h[c] = v
+        elif c == "campo":
+            h[c] = _opcion(v, c, set(CAMPOS_MAESTRO), err)
+        else:
+            h[c] = _texto(v, c, err)
+    return h
+
+
+def _rechazo_previo(self, hecho, h):
+    """Comprueba duplicados y fechas antes de registrar."""
+    if h.get("documento"):
+        dup = next((e for e in self.eventos if e["tipo"] == h["tipo"] and e.get("documento") == h["documento"]
+                    and not e.get("anulado_por") and e["id"] != h.get("corrige")), None)
+        if dup:
+            return self._rechazar(hecho, [f"El documento «{h['documento']}» ya está registrado en {dup['id']}. "
+                                          "Si es una corrección, envíe «corrige»: \"" + dup["id"] + "\"."])
+    for c in ("fecha",):
+        if h.get(c) and h["tipo"] != PEDIDO and h[c] > self.hoy:
+            return self._rechazar(hecho, [f"«{c}» ({h[c]}) es posterior a hoy ({self.hoy}): un hecho no puede "
+                                          "haber ocurrido en el futuro."])
+    if h["tipo"] == PLANTA and h.get("desde") and h["desde"] > self.hoy:
+        return self._rechazar(hecho, [f"La parada empieza el {h['desde']}, después de hoy ({self.hoy}). Una parada "
+                                      "futura es un ticket (mantenimiento programado), no un hecho."])
+    if h["tipo"] == PEDIDO and h.get("accion") == "entra" and h["fecha"] < self.hoy:
+        return self._rechazar(hecho, [f"La fecha de entrega ({h['fecha']}) es anterior a hoy ({self.hoy})."])
+
+
+def _preparar_identidad_hecho(self, hecho, h):
+    """Asigna identidad y conserva códigos en una rectificación."""
+    nid = f"E-{len(self.eventos) + 1:04d}"
+    h["id"] = nid
+    h["registrado"] = self.hoy
+    pos = len(self.operaciones)
+    if h.get("corrige"):
+        orig = self.evento(h["corrige"])
+        if orig is None:
+            return None, self._rechazar(hecho, [f"No existe el hecho {h['corrige']} que se quiere corregir."])
+        if orig.get("anulado_por"):
+            return None, self._rechazar(hecho, [f"{orig['id']} ya fue corregido por {orig['anulado_por']}; "
+                                          f"corrija ese hecho."])
+        if orig["tipo"] != h["tipo"]:
+            return None, self._rechazar(hecho, [f"{orig['id']} es «{orig['tipo']}»; su corrección debe ser del "
+                                          "mismo tipo."])
+        for k in ("ot_creada", "reproceso_creado"):     # la corrección conserva los códigos asignados
+            if k in orig:
+                h[k] = orig[k]
+        pos = next(i for i, o in enumerate(self.operaciones) if o.get("id") == orig["id"])
+    else:
+        if h["tipo"] == PEDIDO and h["accion"] == "entra":
+            h["ot_creada"] = self._nuevo_codigo("OT")
+    return pos, None

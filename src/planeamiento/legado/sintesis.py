@@ -81,7 +81,9 @@ def control_ejecucion(lineas, asignado):
             uso[l["recurso"]][l["estado"]] += l["monto"]
     filas = []
     for rec in sorted(set(asignado) | set(uso)):
-        a = float(asignado.get(rec, 0.0)); c = uso[rec]["comprometido"]; e = uso[rec]["ejecutado"]
+        a = float(asignado.get(rec, 0.0))
+        c = uso[rec]["comprometido"]
+        e = uso[rec]["ejecutado"]
         d = round(a - c - e, 2)
         filas.append({"recurso": rec, "asignado": a, "comprometido": c, "ejecutado": e, "disponible": d, "exceso": d < 0})
     return filas

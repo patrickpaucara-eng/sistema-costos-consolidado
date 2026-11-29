@@ -13,22 +13,7 @@ def exportar_plan(entrada, salida, *, desembolsos_fijados=None):
     w = Workbook()
     w.remove(w.active)
 
-    def tabla(n, headers, rows):
-        """Agrega y da formato a una hoja de resultados."""
-        s = w.create_sheet(n)
-        s.append(headers)
-        for row in rows:
-            s.append(list(row))
-        s.freeze_panes = 'B2'
-        s.auto_filter.ref = s.dimensions
-        for c in s[1]:
-            c.font = Font(bold=True, color='FFFFFF')
-            c.fill = PatternFill('solid', fgColor='17365D')
-        for col in s.columns:
-            s.column_dimensions[col[0].column_letter].width = min(35, max(15, len(str(col[0].value)) + 3))
-            for cell in col[1:]:
-                if isinstance(cell.value, float):
-                    cell.number_format = '#,##0.00;[Red](#,##0.00);–'
+    tabla = _formateador_tabla(w)
     tabla('LEEME', ['Campo', 'Valor'],
         [['Modo', 'Correcto B (caso de prueba)' if desembolsos_fijados is not None else 'Correcto B (financiamiento automático)'],
         ['Financiamiento',
@@ -47,3 +32,24 @@ def exportar_plan(entrada, salida, *, desembolsos_fijados=None):
         f in enumerate(e['estados'], 1)])
     w.save(salida)
     return (r, e)
+
+
+def _formateador_tabla(w):
+    """Prepara el generador de tablas de un libro."""
+    def tabla(n, headers, rows):
+        """Agrega y da formato a una hoja de resultados."""
+        s = w.create_sheet(n)
+        s.append(headers)
+        for row in rows:
+            s.append(list(row))
+        s.freeze_panes = 'B2'
+        s.auto_filter.ref = s.dimensions
+        for c in s[1]:
+            c.font = Font(bold=True, color='FFFFFF')
+            c.fill = PatternFill('solid', fgColor='17365D')
+        for col in s.columns:
+            s.column_dimensions[col[0].column_letter].width = min(35, max(15, len(str(col[0].value)) + 3))
+            for cell in col[1:]:
+                if isinstance(cell.value, float):
+                    cell.number_format = '#,##0.00;[Red](#,##0.00);–'
+    return tabla

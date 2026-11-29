@@ -48,31 +48,7 @@ def compromisos_desde_pedido(hecho):
     resultado = []
     ids = set()
     codigos = set()
-    for actividad in actividades:
-        if not isinstance(actividad, dict):
-            raise ValueError('actividad inválida')
-        for campo in ('id', 'actividad', 'recurso', 'partida'):
-            valor = actividad[campo]
-            if not isinstance(valor, str) or not valor.strip():
-                raise ValueError(f'{campo} de actividad obligatorio')
-        periodo = actividad['periodo']
-        if not ((type(periodo) is int and periodo >= 0) or
-                (isinstance(periodo, str) and periodo.strip())):
-            raise ValueError('período de actividad inválido')
-        ident = actividad['id']
-        codigo = actividad['actividad']
-        if ident in ids or codigo in codigos:
-            raise ValueError('compromiso o actividad duplicados')
-        ids.add(ident)
-        codigos.add(codigo)
-        importe = monto(actividad['importe_comprometido'])
-        # No duplicar el precio ni la multa de la OT en sus actividades.
-        resultado.append(dict(
-            id=ident, origen_a=pedido['origen_a'], cliente=pedido['cliente'],
-            fecha_entrega=pedido['fecha_entrega'], estado='comprometido',
-            actividad=codigo, recurso=actividad['recurso'], periodo=periodo,
-            partida=actividad['partida'], importe_comprometido=importe,
-        ))
+    _actividades_del_pedido(actividades, resultado, ids, codigos, pedido, monto)
     return resultado
 
 
@@ -101,6 +77,99 @@ def _aceptar_pedido(estado, hecho):
         estado['compromisos'][ident] = compromiso
         afectados.append(ident)
     return afectados
+
+
+def _recibir_compra(s, h, ident, alertas):
+    """Aplica el hecho validado recibir compra a la copia transaccional."""
+    from datetime import date
+    from .sintesis import monto
+    c = s['compromisos'][h['compromiso']]
+    q = monto(h['cantidad'])
+    importe = monto(h['importe_a'])
+    doc = h['documento']
+    p = s['partidas'][c['partida']]
+    if c.get('tipo') != 'COMPRA' or c['estado'] != 'comprometido' or doc in s['documentos']:
+        raise ValueError('compra o documento inválido')
+    total = monto(c['cantidad'])
+    rec = monto(c.get('cantidad_recibida', 0))
+    saldo = monto(c.get('saldo_comprometido', c['importe_comprometido']))
+    if not 0 < q <= total - rec:
+        raise ValueError('recepción excede cantidad pendiente o es cero')
+    liberar = saldo if q == total - rec else saldo * q / (total - rec)
+    if liberar > monto(p['comprometido']):
+        raise ValueError('compromiso no concilia con partida')
+    p['comprometido'] = monto(p['comprometido']) - liberar
+    p['ejecutado'] = monto(p['ejecutado']) + importe
+    c['cantidad_recibida'] = rec + q
+    c['saldo_comprometido'] = saldo - liberar
+    c['importe_recibido'] = monto(c.get('importe_recibido', 0)) + importe
+    if q == total - rec:
+        c['estado'] = 'terminado'
+        c['fecha_real'] = h['fecha']
+    if importe != liberar:
+        alertas.append('variación de precio contra compromiso')
+    if monto(p['asignado']) - monto(p['comprometido']) - monto(p['ejecutado']) < 0:
+        alertas.append('partida sobreejecutada; hecho conservado')
+    date.fromisoformat(h['vencimiento'])
+    s['documentos'][doc] = dict(tipo='PAGAR', saldo=importe, vencimiento=h['vencimiento'],
+        origen=c['id'])
+    af = [c['id']]
+    return af
+
+
+def _registrar_parada(s, h, ident, alertas):
+    """Aplica el hecho validado registrar parada a la copia transaccional."""
+    from datetime import date
+    from .sintesis import monto
+    r = s['recursos'][h['recurso']]
+    a = date.fromisoformat(h['desde'])
+    b = date.fromisoformat(h['hasta'])
+    if a > b or h['accion'] not in ('parar', 'reiniciar'):
+        raise ValueError('ventana/acción inválida')
+    r.setdefault('ventanas',
+        []).append(dict(desde=h['desde'], hasta=h['hasta'], accion=h['accion'], evento=ident))
+    af = [k for k,
+        v in s['compromisos'].items() if v.get('recurso') == h['recurso'] and v['estado'] in ('comprometido', 'en_ejecucion')]
+    return af
+
+
+def _registrar_pago(s, h, ident, alertas):
+    """Aplica el hecho validado registrar pago a la copia transaccional."""
+    from datetime import date
+    from .sintesis import monto
+    doc = s['documentos'][h['documento']]
+    a = monto(h['monto'])
+    tes = h['tesoreria']
+    saldo = monto(doc['saldo'])
+    caja = s['tesoreria'][tes]
+    from decimal import Decimal
+    if isinstance(caja, bool) or not isinstance(caja, (Decimal, int, float)):
+        raise ValueError('saldo tesorería inválido')
+    caja = Decimal(str(caja))
+    if not caja.is_finite():
+        raise ValueError('saldo tesorería inválido')
+    if doc['tipo'] not in ('COBRAR', 'PAGAR') or not 0 < a <= saldo:
+        raise ValueError('importe o documento inválido')
+    nuevo = caja + a if doc['tipo'] == 'COBRAR' else caja - a
+    if nuevo < 0:
+        alertas.append('tesorería negativa; pago real conservado, requiere conciliación')
+    s['tesoreria'][tes] = nuevo
+    doc['saldo'] = saldo - a
+    af = [doc.get('origen', h['documento'])]
+    return af
+
+
+def _registrar_no_conformidad(s, h, ident, alertas):
+    """Aplica el hecho validado registrar no conformidad a la copia transaccional."""
+    from datetime import date
+    from .sintesis import monto
+    c = s['compromisos'][h['compromiso']]
+    q = monto(h['cantidad_mala'])
+    if not q or q > monto(c['cantidad']):
+        raise ValueError('cantidad no conforme inválida')
+    c['cantidad_reproceso'] = monto(c.get('cantidad_reproceso', 0)) + q
+    af = [c['id']]
+    return af
 
 class EstadoPlan:
     """Receptor provisional en memoria, con copia transaccional e idempotencia por id externo.
@@ -151,82 +220,7 @@ class EstadoPlan:
             if tipo not in TIPOS_EVENTO:
                 raise ValueError('evento desconocido')
             date.fromisoformat(h['fecha'])
-            af = []
-            if tipo == PEDIDO:
-                af = _aceptar_pedido(s, h)
-            elif tipo == TIPOS_EVENTO[1]:
-                c = s['compromisos'][h['compromiso']]
-                q = monto(h['cantidad'])
-                importe = monto(h['importe_a'])
-                doc = h['documento']
-                p = s['partidas'][c['partida']]
-                if c.get('tipo') != 'COMPRA' or c['estado'] != 'comprometido' or doc in s['documentos']:
-                    raise ValueError('compra o documento inválido')
-                total = monto(c['cantidad'])
-                rec = monto(c.get('cantidad_recibida', 0))
-                saldo = monto(c.get('saldo_comprometido', c['importe_comprometido']))
-                if not 0 < q <= total - rec:
-                    raise ValueError('recepción excede cantidad pendiente o es cero')
-                liberar = saldo if q == total - rec else saldo * q / (total - rec)
-                if liberar > monto(p['comprometido']):
-                    raise ValueError('compromiso no concilia con partida')
-                p['comprometido'] = monto(p['comprometido']) - liberar
-                p['ejecutado'] = monto(p['ejecutado']) + importe
-                c['cantidad_recibida'] = rec + q
-                c['saldo_comprometido'] = saldo - liberar
-                c['importe_recibido'] = monto(c.get('importe_recibido', 0)) + importe
-                if q == total - rec:
-                    c['estado'] = 'terminado'
-                    c['fecha_real'] = h['fecha']
-                if importe != liberar:
-                    alertas.append('variación de precio contra compromiso')
-                if monto(p['asignado']) - monto(p['comprometido']) - monto(p['ejecutado']) < 0:
-                    alertas.append('partida sobreejecutada; hecho conservado')
-                date.fromisoformat(h['vencimiento'])
-                s['documentos'][doc] = dict(tipo='PAGAR', saldo=importe, vencimiento=h['vencimiento'],
-                    origen=c['id'])
-                af = [c['id']]
-            elif tipo == TIPOS_EVENTO[2]:
-                r = s['recursos'][h['recurso']]
-                a = date.fromisoformat(h['desde'])
-                b = date.fromisoformat(h['hasta'])
-                if a > b or h['accion'] not in ('parar', 'reiniciar'):
-                    raise ValueError('ventana/acción inválida')
-                r.setdefault('ventanas',
-                    []).append(dict(desde=h['desde'], hasta=h['hasta'], accion=h['accion'], evento=ident))
-                af = [k for k,
-                    v in s['compromisos'].items() if v.get('recurso') == h['recurso'] and v['estado'] in ('comprometido', 'en_ejecucion')]
-            elif tipo == TIPOS_EVENTO[3]:
-                doc = s['documentos'][h['documento']]
-                a = monto(h['monto'])
-                tes = h['tesoreria']
-                saldo = monto(doc['saldo'])
-                caja = s['tesoreria'][tes]
-                from decimal import Decimal
-                if isinstance(caja, bool) or not isinstance(caja, (Decimal, int, float)):
-                    raise ValueError('saldo tesorería inválido')
-                caja = Decimal(str(caja))
-                if not caja.is_finite():
-                    raise ValueError('saldo tesorería inválido')
-                if doc['tipo'] not in ('COBRAR', 'PAGAR') or not 0 < a <= saldo:
-                    raise ValueError('importe o documento inválido')
-                nuevo = caja + a if doc['tipo'] == 'COBRAR' else caja - a
-                if nuevo < 0:
-                    alertas.append('tesorería negativa; pago real conservado, requiere conciliación')
-                s['tesoreria'][tes] = nuevo
-                doc['saldo'] = saldo - a
-                af = [doc.get('origen', h['documento'])]
-            elif tipo == TIPOS_EVENTO[4]:
-                c = s['compromisos'][h['compromiso']]
-                q = monto(h['cantidad_mala'])
-                if not q or q > monto(c['cantidad']):
-                    raise ValueError('cantidad no conforme inválida')
-                c['cantidad_reproceso'] = monto(c.get('cantidad_reproceso', 0)) + q
-                af = [c['id']]
-            else:
-                clave = h['entidad']
-                s['parametros'][clave] = cambiar(s['parametros'].get(clave, []), h['valor'], h['vigencia'])
-                af = [k for k, v in s['compromisos'].items() if v['estado'] == 'comprometido']
+            af = _despachar_hecho(s, h, ident, tipo, alertas, cambiar)
             s['hechos'][ident] = h
             self._s = s
             return dict(aceptado=True, repetido=False, afectados=af,
@@ -234,3 +228,52 @@ class EstadoPlan:
                 pendiente='resolver y confirmar K4', alertas=alertas)
         except (KeyError, ValueError, TypeError, ArithmeticError) as e:
             return dict(aceptado=False, errores=[str(e)], afectados=[], recalcular=None)
+
+
+def _actividades_del_pedido(actividades, resultado, ids, codigos, pedido, monto):
+    """Valida y proyecta los compromisos sin duplicar precio ni multa."""
+    for actividad in actividades:
+        if not isinstance(actividad, dict):
+            raise ValueError('actividad inválida')
+        for campo in ('id', 'actividad', 'recurso', 'partida'):
+            valor = actividad[campo]
+            if not isinstance(valor, str) or not valor.strip():
+                raise ValueError(f'{campo} de actividad obligatorio')
+        periodo = actividad['periodo']
+        if not ((type(periodo) is int and periodo >= 0) or
+                (isinstance(periodo, str) and periodo.strip())):
+            raise ValueError('período de actividad inválido')
+        ident = actividad['id']
+        codigo = actividad['actividad']
+        if ident in ids or codigo in codigos:
+            raise ValueError('compromiso o actividad duplicados')
+        ids.add(ident)
+        codigos.add(codigo)
+        importe = monto(actividad['importe_comprometido'])
+        # No duplicar el precio ni la multa de la OT en sus actividades.
+        resultado.append(dict(
+            id=ident, origen_a=pedido['origen_a'], cliente=pedido['cliente'],
+            fecha_entrega=pedido['fecha_entrega'], estado='comprometido',
+            actividad=codigo, recurso=actividad['recurso'], periodo=periodo,
+            partida=actividad['partida'], importe_comprometido=importe,
+        ))
+
+
+def _despachar_hecho(s, h, ident, tipo, alertas, cambiar):
+    """Aplica los efectos de cada tipo de hecho en el estado de trabajo."""
+    af = []
+    if tipo == PEDIDO:
+        af = _aceptar_pedido(s, h)
+    elif tipo == TIPOS_EVENTO[1]:
+        af = _recibir_compra(s, h, ident, alertas)
+    elif tipo == TIPOS_EVENTO[2]:
+        af = _registrar_parada(s, h, ident, alertas)
+    elif tipo == TIPOS_EVENTO[3]:
+        af = _registrar_pago(s, h, ident, alertas)
+    elif tipo == TIPOS_EVENTO[4]:
+        af = _registrar_no_conformidad(s, h, ident, alertas)
+    else:
+        clave = h['entidad']
+        s['parametros'][clave] = cambiar(s['parametros'].get(clave, []), h['valor'], h['vigencia'])
+        af = [k for k, v in s['compromisos'].items() if v['estado'] == 'comprometido']
+    return af

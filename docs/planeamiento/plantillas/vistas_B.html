@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planeamiento B · vistas de datos</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:880px;margin:2rem auto;padding:0 1rem;color:#183047;background:#f6f8fa}
+section{background:white;border:1px solid #cbd5e1;border-radius:8px;padding:1rem;margin-bottom:1rem}h1,h2{margin-top:0}dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}dd{margin:0}button{margin-right:.5rem;padding:.4rem .8rem}li{margin:.35rem 0}small{color:#475569}
+</style>
+</head>
+<body>
+<h1>Programación de recursos</h1>
+<section><h2>Gerente</h2><dl id="indicadores"></dl><p id="estado" role="status"></p><h3>Propuesta</h3><p id="motivo"></p><ul id="cambios"></ul><div id="acciones"></div><small>Acciones estructurales: el servidor único las conectará. No se ejecutan en esta plantilla.</small></section>
+<section><h2>Operario</h2><p id="instruccion"></p><p id="aviso"></p><ul id="retenidas"></ul></section>
+<script>
+// API de presentación pura. No servidor, fetch, ni cambios de estado.
+function pintarB(gerente, operario) {
+  const el = id => document.getElementById(id);
+  const texto = v => v == null ? 'No disponible' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  function nodo(tag, value) { const n = document.createElement(tag); n.textContent = texto(value); return n; }
+  el('indicadores').replaceChildren();
+  for (const [titulo, valor] of Object.entries({'Versión vigente':gerente.version_vigente,'Caja mínima':gerente.caja_minima,'Días en riesgo':gerente.dias_en_riesgo,'Períodos en riesgo':gerente.periodos_en_riesgo,'Compromisos atrasados':gerente.compromisos_atrasados})) {
+    el('indicadores').append(nodo('dt',titulo),nodo('dd',valor));
+  }
+  function posicion(v) {
+    if (!v) return 'Sin asignación';
+    const partes = [v.ot && `Orden ${v.ot}`, v.actividad, v.recurso && `Recurso ${v.recurso}`];
+    if (v.turno != null) partes.push(`Turno ${v.turno + 1}`);
+    else if (v.periodo != null) partes.push(`Período ${v.periodo + 1}`);
+    return partes.filter(Boolean).join(' · ');
+  }
+  el('estado').textContent = [gerente.solo_prueba && 'Datos de prueba; no usar para operar.',
+    gerente.proyeccion_desactualizada && 'Proyección no actualizada.',
+    gerente.motivo_bloqueo && texto(gerente.motivo_bloqueo),
+    gerente.hechos_por_conciliar && `Hechos por conciliar: ${gerente.hechos_por_conciliar}`
+  ].filter(Boolean).join(' ');
+  const p = gerente.propuesta;
+  el('motivo').textContent = p ? texto(p.motivo) : 'Sin propuesta pendiente';
+  el('cambios').replaceChildren(); el('acciones').replaceChildren();
+  if (p) {
+    for (const c of p.cambios) el('cambios').append(nodo('li', `${posicion(c.antes)} → ${posicion(c.despues)}`));
+    for (const a of p.acciones) { const b=nodo('button',a.etiqueta); b.disabled=true; b.dataset.accion=a.accion; b.dataset.version=a.id; b.dataset.revision=a.revision; el('acciones').append(b); }
+  }
+  el('instruccion').textContent=operario.texto;
+  el('aviso').textContent = [operario.solo_prueba && 'Datos de prueba; no usar para operar.', operario.aviso].filter(Boolean).join(' ');
+  el('retenidas').replaceChildren();
+  for (const t of operario.tareas_retenidas || []) el('retenidas').append(nodo('li', t.motivo));
+}
+</script>
+</body>
+</html>

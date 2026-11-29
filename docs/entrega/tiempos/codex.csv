@@ -74,3 +74,6 @@ fecha,inicio,termino,actividad,etapa,responsable,resultado
 2026-11-28,09:36,09:58,OT-C37-6 accesos y escenarios,Monografía,Codex,"3 pruebas focalizadas y descarga Word en Chromium; compuerta VERDE: 572 pruebas y contrato válido"
 2026-11-28,15:29,15:32,"C41-3 rebase, formulario numérico y revisión focalizada",Monografía,Codex,"8 pruebas focalizadas aprobadas; compuerta completa en curso"
 2026-11-29,12:31,12:49,B-S5 C1-C10 correcciones y evidencia,MN 02,Codex,"160 diagnóstico HiGHS; 49 sin solver; PuLP y compuerta bloqueados, rama creada, sin PR"
+2026-11-29,14:19,14:39,"S6-0 a S6-5: parámetros, K4, C39, vistas, legibilidad",MN 02,Codex,"17 nuevas sin solver; 146 passed, 40 failed, 2 errors en suite continuada; CBC no disponible; entrega parcial"
+2026-11-29,14:44,14:57,"S6 cierre: refactorización completa, robustez y auditoría",MN 02,Codex,"Inicio aproximado; 157 passed, 41 failed, 2 errors; 105 matrices idénticas; PuLP ausente"
+2026-11-29,15:02,15:23,"S7 auditoría, frontera A–B, calendarios, reserva, K4 y API",MN 02,Codex,"Inicio y término aproximados; 177 passed, 47 failed, 2 errors; 20 nuevas aprobadas; CBC ausente"

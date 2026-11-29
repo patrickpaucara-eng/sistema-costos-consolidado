@@ -6,8 +6,8 @@ from .optimizador import Modelo, sumar, total, term
 from math import isfinite
 from time import monotonic
 
-def _construir(m, tareas, capacidad, *, periodos=None, z=None):
-    """Construye asignaciones, ocupación y precedencias de los slots."""
+def _validar_taller(tareas, capacidad):
+    """Comprueba calendario, identidad y grafo de precedencias antes de crear variables."""
     if not capacidad:
         raise ValueError('capacidad de slots vacía')
     horizonte = len(next(iter(capacidad.values())))
@@ -28,65 +28,11 @@ def _construir(m, tareas, capacidad, *, periodos=None, z=None):
         if not listos:
             raise ValueError('precedencia cíclica')
         pendientes = {i: ds - listos for i, ds in pendientes.items() if i not in listos}
-    op = {}
-    starts = {}
-    fins = {}
-    costo = {}
-    cambio = {}
-    ocupa = {}
-    por_periodo = {}
-    for t in tareas:
-        i = t['id']
-        d = t['duracion']
-        starts[i] = {}
-        fins[i] = {}
-        cs = {}
-        if type(d) is not int or d < 1:
-            raise ValueError('duración inválida')
-        rs = t['recursos']
-        a = t.get('inicio_min', 0)
-        b = t.get('fin_max', horizonte)
-        if not rs or len(set(rs)) != len(rs) or set(rs) - set(capacidad):
-            raise ValueError('recursos de tarea inválidos')
-        if type(a) is not int or type(b) is not int or (not 0 <= a <= b <= horizonte):
-            raise ValueError('ventana de tarea inválida')
-        if 'comunicado' in t:
-            cr, cs0 = t['comunicado']
-            if cr not in rs or type(cs0) is not int or (not 0 <= cs0 < horizonte):
-                raise ValueError('comunicación inválida')
-        if t.get('en_curso') and 'comunicado' not in t:
-            raise ValueError('operación iniciada sin posición comunicada')
-        for r in rs:
-            for s in range(a, b - d + 1):
-                if not all(capacidad[r][s:s + d]):
-                    continue
-                if t.get('en_curso') and list(t['comunicado']) != [r, s]:
-                    continue
-                if periodos is not None and periodos[s] != periodos[s + d - 1]:
-                    continue
-                j = op[i, r, s] = m.var(f'fino:{i}:{r}:{s}', 0, 1, True)
-                cs[j] = 1
-                starts[i][j] = s
-                fins[i][j] = s + d
-                costo[j] = s + d
-                cambio[j] = int('comunicado' in t and list(t['comunicado']) != [r, s])
-                for slot in range(s, s + d):
-                    ocupa.setdefault((r, slot), {})[j] = 1
-                if periodos is not None:
-                    por_periodo.setdefault((i, periodos[s]), {})[j] = 1
-        if z is None:
-            m.restr(cs, 1, 1)
-        else:
-            # Tareas de OTs fuera del horizonte cercano no se programan finamente.
-            # Si la OT se elige en período cubierto, todas sus actividades son obligatorias.
-            ot = t['ot']
-            ps = set(periodos)
-            if any(((ot, p) not in z for p in ps)):
-                raise ValueError('OT fina sin OT agregada')
-            for p in ps:
-                m.restr(sumar(por_periodo.get((i, p), {}), term(z[ot, p], -1)), 0, 0)
-            if t.get('en_curso'):
-                m.restr(cs, 1, 1)
+    return horizonte, deps
+
+
+def _restricciones_taller(m, tareas, capacidad, ocupa, deps, z, fins, starts):
+    """Impone ocupación y precedencia sobre variables ya creadas."""
     for (r, s), co in ocupa.items():
         m.restr(co, u=capacidad[r][s])
     por_id = {t['id']: t for t in tareas}
@@ -95,6 +41,23 @@ def _construir(m, tareas, capacidad, *, periodos=None, z=None):
             if z is not None and por_id[i]['ot'] != por_id[prev]['ot']:
                 raise ValueError('precedencia entre OT no soportada en horizonte integrado')
             m.restr(sumar(fins[prev], {j: -v for j, v in starts[i].items()}), u=0)
+
+
+def _construir(m, tareas, capacidad, *, periodos=None, z=None):
+    """Construye asignaciones, ocupación y precedencias de los slots."""
+    horizonte, deps = _validar_taller(tareas, capacidad)
+    op = {}
+    starts = {}
+    fins = {}
+    costo = {}
+    cambio = {}
+    ocupa = {}
+    por_periodo = {}
+    for t in tareas:
+        i, d, cs, rs, a, b = _validar_tarea(t, horizonte, capacidad, starts, fins)
+        _opciones_tarea(m, t, rs, a, b, d, capacidad, periodos, op, i, cs, starts, fins, costo, cambio, ocupa, por_periodo)
+        _elegir_posicion(m, z, cs, t, periodos, i, por_periodo)
+    _restricciones_taller(m, tareas, capacidad, ocupa, deps, z, fins, starts)
     return dict(op=op, cambio=cambio, fin=costo)
 
 def agregar_cercano(m, cercano, z, T, *, asignacion=None, ordenes=None):
@@ -150,3 +113,67 @@ def programar(tareas, capacidad, *, backend='pulp', tiempo=10):
     return dict(estado=estado,
         programacion=[dict(id=i, recurso=r, inicio=s) for (i, r, s), j in f['op'].items() if x[j] > 0.5],
         cambios=n, pendiente='confirmación K4; no emisión automática')
+
+
+def _validar_tarea(t, horizonte, capacidad, starts, fins):
+    """Valida una actividad y su dominio temporal."""
+    i = t['id']
+    d = t['duracion']
+    starts[i] = {}
+    fins[i] = {}
+    cs = {}
+    if type(d) is not int or d < 1:
+        raise ValueError('duración inválida')
+    rs = t['recursos']
+    a = t.get('inicio_min', 0)
+    b = t.get('fin_max', horizonte)
+    if not rs or len(set(rs)) != len(rs) or set(rs) - set(capacidad):
+        raise ValueError('recursos de tarea inválidos')
+    if type(a) is not int or type(b) is not int or (not 0 <= a <= b <= horizonte):
+        raise ValueError('ventana de tarea inválida')
+    if 'comunicado' in t:
+        cr, cs0 = t['comunicado']
+        if cr not in rs or type(cs0) is not int or (not 0 <= cs0 < horizonte):
+            raise ValueError('comunicación inválida')
+    if t.get('en_curso') and 'comunicado' not in t:
+        raise ValueError('operación iniciada sin posición comunicada')
+    return i, d, cs, rs, a, b
+
+
+def _opciones_tarea(m, t, rs, a, b, d, capacidad, periodos, op, i, cs, starts, fins, costo, cambio, ocupa, por_periodo):
+    """Declara las posiciones factibles y su ocupación."""
+    for r in rs:
+        for s in range(a, b - d + 1):
+            if not all(capacidad[r][s:s + d]):
+                continue
+            if t.get('en_curso') and list(t['comunicado']) != [r, s]:
+                continue
+            if periodos is not None and periodos[s] != periodos[s + d - 1]:
+                continue
+            j = op[i, r, s] = m.var(f'fino:{i}:{r}:{s}', 0, 1, True)
+            cs[j] = 1
+            starts[i][j] = s
+            fins[i][j] = s + d
+            costo[j] = s + d
+            cambio[j] = int('comunicado' in t and list(t['comunicado']) != [r, s])
+            for slot in range(s, s + d):
+                ocupa.setdefault((r, slot), {})[j] = 1
+            if periodos is not None:
+                por_periodo.setdefault((i, periodos[s]), {})[j] = 1
+
+
+def _elegir_posicion(m, z, cs, t, periodos, i, por_periodo):
+    """Vincula las posiciones finas con la elección agregada."""
+    if z is None:
+        m.restr(cs, 1, 1)
+    else:
+        # Tareas de OTs fuera del horizonte cercano no se programan finamente.
+        # Si la OT se elige en período cubierto, todas sus actividades son obligatorias.
+        ot = t['ot']
+        ps = set(periodos)
+        if any(((ot, p) not in z for p in ps)):
+            raise ValueError('OT fina sin OT agregada')
+        for p in ps:
+            m.restr(sumar(por_periodo.get((i, p), {}), term(z[ot, p], -1)), 0, 0)
+        if t.get('en_curso'):
+            m.restr(cs, 1, 1)

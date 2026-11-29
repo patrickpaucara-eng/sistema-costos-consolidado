@@ -97,74 +97,11 @@ def lineas_desde_plan(salida_calculadora, calendario, datos):
     ots = {o["id"]: o for o in D["ots"]}
     L = []
 
-    consumo = defaultdict(float)
-    for p in res["programa"]:
-        o = ots.get(p["ot"])
-        if o is None:
-            raise LineaInvalida(f"La OT {p['ot']} del programa no está en los datos: ¿son los datos de otro plan?")
-        t, r = p["periodo"], p["recurso"]
-        _nueva(L, o["id"], "Venta", o["precio"], f(t), f(t + o["pc"]), "INGRESO", "programado",
-               centro=r, cantidad=o["q"])
-        _nueva(L, o["id"], "Multa por tardanza", p["multa"], f(t), f(t + o["pc"]), "EGRESO", "programado", centro=r)
-        _nueva(L, o["id"], r, o["hu"][r] * o["q"] * D["recursos"][r]["costo_hora"], f(t), f(t), "EGRESO",
-               "programado", centro=r, cantidad=o["hu"][r] * o["q"])
-        for m, u in o["mu"].items():
-            consumo[m, t] += u * o["q"]
+    consumo = _lineas_ordenes(D, res, ots, f, L)
 
-    compras = res.get("compras", {})
-    for m, md in D["materiales"].items():
-        lotes = deque()
-        if md["stock"] > TOL:
-            lotes.append([md["stock"], md["costo"], hoy - 1, "ejecutado", f"STOCK {m}"])
-        for t in P:
-            if md["llegadas"].get(t, 0.0) > TOL:
-                lotes.append([md["llegadas"][t], md["costo"], t, "comprometido", f"LLEGADA {m} p{t}"])
-            q = compras.get(m, {}).get(t, 0.0)
-            if q > TOL:
-                lotes.append([q, md["costo_compra"], t, "programado", f"COMPRA {m} p{t}"])
-            falta = consumo[m, t]
-            while falta > TOL:
-                if not lotes:
-                    raise LineaInvalida(f"En el periodo {t} se consumen {falta:.4f} de {m} que no tienen lote: "
-                                        "el plan no cuadra con R2.")
-                lote = lotes[0]
-                usa = min(falta, lote[0])
-                _nueva(L, lote[4], m, usa * lote[1], f(t), f(lote[2]), "EGRESO", lote[3], cantidad=usa)
-                lote[0] -= usa
-                falta -= usa
-                if lote[0] <= TOL:
-                    lotes.popleft()
-        for q, costo, tc, est, tk in lotes:                       # inventario final: se devenga después del plan
-            _nueva(L, tk, m, q * costo, f(T + 1), f(tc), "EGRESO", est, cantidad=q)
+    _lineas_materiales(D, res, hoy, P, T, consumo, f, L)
 
-    fin = res.get("financiamiento", {})
-    for t in P:
-        x = float(fin.get(t, 0.0))
-        if x > TOL:
-            tk = f"PRESTAMO p{t}"
-            _nueva(L, tk, "Préstamo", x, f(t), f(t), "FINANCIAMIENTO", "programado", sentido="entrada")
-            _nueva(L, tk, "Devolución de préstamo", x, f(t + 1), f(t + 1), "FINANCIAMIENTO", "programado",
-                   sentido="salida")
-            _nueva(L, tk, "Interés", D["tasa"][t] * x, f(t + 1), f(t + 1), "FINANCIAMIENTO", "programado",
-                   sentido="salida")
-    if D["deuda0"] > TOL:
-        _nueva(L, "DEUDA INICIAL", "Devolución de préstamo", D["deuda0"], f(hoy), f(hoy), "FINANCIAMIENTO",
-               "comprometido", sentido="salida")
-        _nueva(L, "DEUDA INICIAL", "Interés", D["deuda0"] * D["tasa"][hoy], f(hoy), f(hoy), "FINANCIAMIENTO",
-               "comprometido", sentido="salida")
-
-    elegidas = set(res.get("inversiones_elegidas", []))
-    est_inv = {"propuesto": "programado", "aprobado": "comprometido", "instalado": "ejecutado", "en uso": "ejecutado"}
-    for k in D["invs"]:
-        if k["id"] in elegidas:
-            _nueva(L, k["id"], k["id"], k["costo"], f(k["periodo"]), f(k["pago"]), "INVERSION",
-                   est_inv.get(k["estado"], "programado"), centro=k["recurso"])
-
-    for t in P:
-        x = D["ext"][t]
-        if abs(x) > TOL:
-            _nueva(L, f"EXTERNO p{t}", "Flujo externo", abs(x), f(hoy - 1), f(t), "INGRESO" if x > 0 else "EGRESO",
-                   "comprometido")
+    _lineas_finanzas(D, res, hoy, P, f, L)
     return L
 
 
@@ -211,53 +148,152 @@ def lineas_desde_estado(estado, costo_material=None, plazo_cobro_dias=None, plaz
         if est == "propuesto" and not incluir_propuestos:
             continue
         if tipo == "OT":
-            el = _EST_OT.get(est)
-            if el is None:
-                continue
-            if t.get("precio") is None:
-                raise LineaInvalida(f"{tid}: la OT no tiene precio; no se puede armar su ingreso.")
-            if not t.get("precio"):
-                continue
-            fd = t.get("fin") or t.get("fecha_entrega")
-            if fd is None:
-                raise LineaInvalida(f"{tid}: la OT no tiene fecha de entrega ni de fin.")
-            fd = _d(fd, tid)
-            _nueva(L, tid, "Venta", t["precio"], fd.isoformat(), (fd + plazo(plazo_cobro_dias, "plazo_cobro_dias")).isoformat(),
-                   "INGRESO", el, centro=t.get("recurso"), cantidad=t.get("cantidad"))
+            _linea_ot_estado(L, tid, t, est, plazo, plazo_cobro_dias)
         elif tipo == "COMPRA":
-            m = t.get("material")
-            if est == "cancelado" and not t.get("recibido"):
-                continue
-            if not costo_material or m not in costo_material:
-                raise LineaInvalida(f"{tid}: falta el costo por unidad de «{m}» en costo_material.")
-            if t.get("fecha_llegada") is None:
-                raise LineaInvalida(f"{tid}: la compra no tiene fecha de llegada.")
-            fd = _d(t["fecha_llegada"], tid)
-            fc = (fd + plazo(plazo_pago_dias, "plazo_pago_dias")).isoformat()
-            rec = t.get("recibido", 0) or 0
-            pend = 0 if est in ("recibido", "cancelado") else t["cantidad"] - rec
-            _nueva(L, tid, m, rec * costo_material[m], fd.isoformat(), fc, "EGRESO", "ejecutado", cantidad=rec)
-            _nueva(L, tid, m, pend * costo_material[m], fd.isoformat(), fc, "EGRESO",
-                   "programado" if est == "propuesto" else "comprometido", cantidad=pend)
+            _linea_compra_estado(L, tid, t, est, plazo, plazo_pago_dias, costo_material)
         elif tipo == "FINANCIAMIENTO":
-            if t.get("fecha_toma") is None or t.get("fecha_pago") is None:
-                raise LineaInvalida(f"{tid}: el financiamiento «{est}» necesita fecha de toma y fecha de pago.")
-            ft, fp = _d(t["fecha_toma"], tid).isoformat(), _d(t["fecha_pago"], tid).isoformat()
-            e_toma = "programado" if est == "propuesto" else "ejecutado"
-            e_pago = {"propuesto": "programado", "tomado": "comprometido", "pagado": "ejecutado"}[est]
-            if est == "pagado":
-                interes = t.get("interes_pagado", 0.0)
-            else:
-                if t.get("tasa") is None:
-                    raise LineaInvalida(f"{tid}: sin tasa no se puede programar el interés.")
-                interes = t["monto"] * t["tasa"]                     # S: un periodo, como la calculadora
-            _nueva(L, tid, "Préstamo", t["monto"], ft, ft, "FINANCIAMIENTO", e_toma, sentido="entrada")
-            _nueva(L, tid, "Devolución de préstamo", t["monto"], fp, fp, "FINANCIAMIENTO", e_pago, sentido="salida")
-            _nueva(L, tid, "Interés", interes, fp, fp, "FINANCIAMIENTO", e_pago, sentido="salida")
+            _linea_fin_estado(L, tid, t, est)
         elif tipo == "INVERSIÓN":
-            if t.get("fecha") is None or t.get("costo") is None:
-                raise LineaInvalida(f"{tid}: la inversión necesita costo y fecha.")
-            fd = _d(t["fecha"], tid).isoformat()
-            _nueva(L, tid, t.get("activo") or tid, t["costo"], fd, fd, "INVERSION", _EST_IN[est],
-                   centro=t.get("recurso"))
+            _linea_inv_estado(L, tid, t, est)
     return L
+
+
+def _linea_ot_estado(L, tid, t, est, plazo, plazo_cobro_dias):
+    """Emite el ingreso de una OT."""
+    el = _EST_OT.get(est)
+    if el is None:
+        return
+    if t.get("precio") is None:
+        raise LineaInvalida(f"{tid}: la OT no tiene precio; no se puede armar su ingreso.")
+    if not t.get("precio"):
+        return
+    fd = t.get("fin") or t.get("fecha_entrega")
+    if fd is None:
+        raise LineaInvalida(f"{tid}: la OT no tiene fecha de entrega ni de fin.")
+    fd = _d(fd, tid)
+    _nueva(L, tid, "Venta", t["precio"], fd.isoformat(), (fd + plazo(plazo_cobro_dias, "plazo_cobro_dias")).isoformat(),
+           "INGRESO", el, centro=t.get("recurso"), cantidad=t.get("cantidad"))
+
+
+def _linea_compra_estado(L, tid, t, est, plazo, plazo_pago_dias, costo_material):
+    """Emite consumo recibido y pendiente de una compra."""
+    m = t.get("material")
+    if est == "cancelado" and not t.get("recibido"):
+        return
+    if not costo_material or m not in costo_material:
+        raise LineaInvalida(f"{tid}: falta el costo por unidad de «{m}» en costo_material.")
+    if t.get("fecha_llegada") is None:
+        raise LineaInvalida(f"{tid}: la compra no tiene fecha de llegada.")
+    fd = _d(t["fecha_llegada"], tid)
+    fc = (fd + plazo(plazo_pago_dias, "plazo_pago_dias")).isoformat()
+    rec = t.get("recibido", 0) or 0
+    pend = 0 if est in ("recibido", "cancelado") else t["cantidad"] - rec
+    _nueva(L, tid, m, rec * costo_material[m], fd.isoformat(), fc, "EGRESO", "ejecutado", cantidad=rec)
+    _nueva(L, tid, m, pend * costo_material[m], fd.isoformat(), fc, "EGRESO",
+           "programado" if est == "propuesto" else "comprometido", cantidad=pend)
+
+
+def _linea_fin_estado(L, tid, t, est):
+    """Emite desembolso, amortización e interés."""
+    if t.get("fecha_toma") is None or t.get("fecha_pago") is None:
+        raise LineaInvalida(f"{tid}: el financiamiento «{est}» necesita fecha de toma y fecha de pago.")
+    ft, fp = _d(t["fecha_toma"], tid).isoformat(), _d(t["fecha_pago"], tid).isoformat()
+    e_toma = "programado" if est == "propuesto" else "ejecutado"
+    e_pago = {"propuesto": "programado", "tomado": "comprometido", "pagado": "ejecutado"}[est]
+    if est == "pagado":
+        interes = t.get("interes_pagado", 0.0)
+    else:
+        if t.get("tasa") is None:
+            raise LineaInvalida(f"{tid}: sin tasa no se puede programar el interés.")
+        interes = t["monto"] * t["tasa"]                     # S: un periodo, como la calculadora
+    _nueva(L, tid, "Préstamo", t["monto"], ft, ft, "FINANCIAMIENTO", e_toma, sentido="entrada")
+    _nueva(L, tid, "Devolución de préstamo", t["monto"], fp, fp, "FINANCIAMIENTO", e_pago, sentido="salida")
+    _nueva(L, tid, "Interés", interes, fp, fp, "FINANCIAMIENTO", e_pago, sentido="salida")
+
+
+def _linea_inv_estado(L, tid, t, est):
+    """Emite la línea de inversión."""
+    if t.get("fecha") is None or t.get("costo") is None:
+        raise LineaInvalida(f"{tid}: la inversión necesita costo y fecha.")
+    fd = _d(t["fecha"], tid).isoformat()
+    _nueva(L, tid, t.get("activo") or tid, t["costo"], fd, fd, "INVERSION", _EST_IN[est],
+           centro=t.get("recurso"))
+
+
+def _lineas_ordenes(D, res, ots, f, L):
+    """Proyecta ventas, multas, conversión y consumos por orden."""
+    consumo = defaultdict(float)
+    for p in res["programa"]:
+        o = ots.get(p["ot"])
+        if o is None:
+            raise LineaInvalida(f"La OT {p['ot']} del programa no está en los datos: ¿son los datos de otro plan?")
+        t, r = p["periodo"], p["recurso"]
+        _nueva(L, o["id"], "Venta", o["precio"], f(t), f(t + o["pc"]), "INGRESO", "programado",
+               centro=r, cantidad=o["q"])
+        _nueva(L, o["id"], "Multa por tardanza", p["multa"], f(t), f(t + o["pc"]), "EGRESO", "programado", centro=r)
+        _nueva(L, o["id"], r, o["hu"][r] * o["q"] * D["recursos"][r]["costo_hora"], f(t), f(t), "EGRESO",
+               "programado", centro=r, cantidad=o["hu"][r] * o["q"])
+        for m, u in o["mu"].items():
+            consumo[m, t] += u * o["q"]
+    return consumo
+
+
+def _lineas_materiales(D, res, hoy, P, T, consumo, f, L):
+    """Asocia los consumos a sus lotes originales."""
+    compras = res.get("compras", {})
+    for m, md in D["materiales"].items():
+        lotes = deque()
+        if md["stock"] > TOL:
+            lotes.append([md["stock"], md["costo"], hoy - 1, "ejecutado", f"STOCK {m}"])
+        for t in P:
+            if md["llegadas"].get(t, 0.0) > TOL:
+                lotes.append([md["llegadas"][t], md["costo"], t, "comprometido", f"LLEGADA {m} p{t}"])
+            q = compras.get(m, {}).get(t, 0.0)
+            if q > TOL:
+                lotes.append([q, md["costo_compra"], t, "programado", f"COMPRA {m} p{t}"])
+            falta = consumo[m, t]
+            while falta > TOL:
+                if not lotes:
+                    raise LineaInvalida(f"En el periodo {t} se consumen {falta:.4f} de {m} que no tienen lote: "
+                                        "el plan no cuadra con R2.")
+                lote = lotes[0]
+                usa = min(falta, lote[0])
+                _nueva(L, lote[4], m, usa * lote[1], f(t), f(lote[2]), "EGRESO", lote[3], cantidad=usa)
+                lote[0] -= usa
+                falta -= usa
+                if lote[0] <= TOL:
+                    lotes.popleft()
+        for q, costo, tc, est, tk in lotes:                       # inventario final: se devenga después del plan
+            _nueva(L, tk, m, q * costo, f(T + 1), f(tc), "EGRESO", est, cantidad=q)
+
+
+def _lineas_finanzas(D, res, hoy, P, f, L):
+    """Proyecta deuda, inversión y flujos externos."""
+    fin = res.get("financiamiento", {})
+    for t in P:
+        x = float(fin.get(t, 0.0))
+        if x > TOL:
+            tk = f"PRESTAMO p{t}"
+            _nueva(L, tk, "Préstamo", x, f(t), f(t), "FINANCIAMIENTO", "programado", sentido="entrada")
+            _nueva(L, tk, "Devolución de préstamo", x, f(t + 1), f(t + 1), "FINANCIAMIENTO", "programado",
+                   sentido="salida")
+            _nueva(L, tk, "Interés", D["tasa"][t] * x, f(t + 1), f(t + 1), "FINANCIAMIENTO", "programado",
+                   sentido="salida")
+    if D["deuda0"] > TOL:
+        _nueva(L, "DEUDA INICIAL", "Devolución de préstamo", D["deuda0"], f(hoy), f(hoy), "FINANCIAMIENTO",
+               "comprometido", sentido="salida")
+        _nueva(L, "DEUDA INICIAL", "Interés", D["deuda0"] * D["tasa"][hoy], f(hoy), f(hoy), "FINANCIAMIENTO",
+               "comprometido", sentido="salida")
+
+    elegidas = set(res.get("inversiones_elegidas", []))
+    est_inv = {"propuesto": "programado", "aprobado": "comprometido", "instalado": "ejecutado", "en uso": "ejecutado"}
+    for k in D["invs"]:
+        if k["id"] in elegidas:
+            _nueva(L, k["id"], k["id"], k["costo"], f(k["periodo"]), f(k["pago"]), "INVERSION",
+                   est_inv.get(k["estado"], "programado"), centro=k["recurso"])
+
+    for t in P:
+        x = D["ext"][t]
+        if abs(x) > TOL:
+            _nueva(L, f"EXTERNO p{t}", "Flujo externo", abs(x), f(hoy - 1), f(t), "INGRESO" if x > 0 else "EGRESO",
+                   "comprometido")
