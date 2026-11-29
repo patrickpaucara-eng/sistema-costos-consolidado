@@ -28,7 +28,8 @@
    "costo_total": 197600.0,
    "costo_unitario": 5.2,
    "ingreso": 235600.0,
-   "margen": 38000.0
+   "margen": 38000.0,
+   "ineficiencia": 0.0
   },
   {
    "codigo": "OT-02",

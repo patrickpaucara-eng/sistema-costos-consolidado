@@ -62,7 +62,7 @@ def _vigentes(h, per, emp):
 def _medidas(h, per, emp, crit):
     out = OrderedDict()
     for r in h["(sin MCD) MEDIDA"]:
-        if r["PERIODO"] == per and r["EMPRESA"] == emp and str(r["CRITERIO"]) == crit and str(r["NIVEL"]) != "CAP":
+        if r["PERIODO"] == per and r["EMPRESA"] == emp and str(r["CRITERIO"]) == crit and str(r["NIVEL"]) not in R.NO_DESTINO:   # CAP y estándar (K8) no son destinos
             k = (str(r["NIVEL"]), str(r["DESTINO"])); out[k] = out.get(k, D(0)) + R._d(r["CANTIDAD"])
     return out
 

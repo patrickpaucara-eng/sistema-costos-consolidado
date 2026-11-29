@@ -14,6 +14,11 @@ NATURALEZA DEL COSTO (punto 1 del plan, 23-nov): cada monto viaja con su natural
   «PD|OCIO» = capacidad no usada del origen (MEDIDA nivel CAP): se queda en el origen y baja por la misma cadena, con el mismo
   inductor o con el criterio propio del libro (REGLA_REPARTO etapa OCIO). El motor NO decide si es costo o gasto: lo decide la
   síntesis (resultados.POLITICA_NATURALEZA). Invariante: Σ recursos = Σ llegado a objetos, por naturaleza y en total.
+  «PD|INEF» = ineficiencia (K8, M31/M33): con MEDIDA EST/EST_E de la orden, a la orden va estándar × tasa y (real − estándar) × tasa
+  viaja con esta etiqueta. Identidad: tasa × capacidad = producto + ineficiencia + ocio.
+COMPONENTES (K1, 29-nov): si previos trae COMPONENTES, la orden que produjo un componente pasa su costo de producción NORMAL
+(MD, PD, SD, CIF) a existencias del recurso componente (etapa K1, nivel INV) y la orden padre lo consume por P1 con la
+composición por elemento que trae el kardex (traza heredada, K2). El orden por niveles lo arma reyna_local.niveles.
 Monto del destino = monto del origen × medida del destino / Σ medidas (Decimal). El elemento viaja con el monto
 (MD, PD, SD, CIF, GAD, GVT). Estado en memoria; orden por código; I1 por etapa; I8 y R-53 detienen el cálculo.
 Publicación con ALG-09 (2 decimales, residuo al mayor bruto; empate, menor código)."""
@@ -45,12 +50,12 @@ CONSUME = {
 }
 DEPENDE_DE = {"VALUACION_PROMEDIO": [("SALIDA", "MONTO")]}
 PARAMETROS = [dict(id="PER", etq="Periodo", tipo="texto"), dict(id="EMP", etq="Empresa", tipo="texto")]
-ENTREGA = {"OBJETO": ["MD", "PD", "SD", "CIF", "GAD", "GVT", "GFI", "PERDIDA", "OCIO"],
+ENTREGA = {"OBJETO": ["MD", "PD", "SD", "CIF", "GAD", "GVT", "GFI", "PERDIDA", "OCIO", "INEF"],
            "CENTRO": ["COSTO_PROPIO", "RECIBIDO", "CIF_RECIBIDO", "DISTRIBUIDO", "OCIO"], "ACTIVIDAD": ["COSTO"],
            "ORIGEN": ["ELEMENTO", "MONTO", "MEDIDA_TOTAL", "CRITERIO", "CPU_CIERRE", "PRECIO_ULTIMA_COMPRA"], "ARISTA": ["ELEMENTO", "MEDIDA", "MONTO"],
            "RECURSO": ["INEF"]}
 
-ETAPAS = ["P1", "P2", "P3", "P4A", "P4B", "P4D", "P4E", "P4C", "P5", "P6", "P7"]   # P7 FIN → OBJETO (mono, D-9: financieros por capa)
+ETAPAS = ["P1", "P2", "P3", "P4A", "P4B", "P4D", "P4E", "P4C", "P5", "P6", "P7", "K1"]   # K1: liquidación de componentes; P7 FIN → OBJETO (mono, D-9: financieros por capa)
 # Pasadas de ejecución: P4E corre dos veces (primero las estratégicas, luego las de apoyo) para que el escalonado
 # reparta también lo que el apoyo recibió de la estratégica.
 PASES = ["P1", "P2", "P3", "P4A", "P4B", "P4D", ("P4E", "E"), ("P4E", "A"), "P4C", "P5", "P6", "P7"]
@@ -58,7 +63,17 @@ NIVEL_ACT = {"E": 0, "A": 1, "O": 2}          # Estratégica, Apoyo, Operativa (
 ELEM = {"MD": "MD", "MAT": "MD", "PD": "PD", "MOD": "PD", "SD": "SD", "IND": "IND"}
 ELEM_ETAPA = {"MD": "P1", "PD": "P2", "SD": "P3", "IND": "P4A"}
 CENTS = D("0.01")
-NATURALEZAS = ("NORMAL", "PERDIDA", "OCIO")
+NATURALEZAS = ("NORMAL", "PERDIDA", "OCIO", "INEF")
+# K8 (M31/M33): MEDIDA con nivel EST (estándar sustentado) o EST_E (estimado) por orden y criterio. No son destinos del reparto:
+# fijan el trabajo efectivo que va a la orden. Sin filas EST la orden recibe lo real (nada cambia).
+NIVELES_ESTANDAR = ("EST", "EST_E")
+NO_DESTINO = ("CAP",) + NIVELES_ESTANDAR
+PROD_BASE = ("MD", "PD", "SD", "CIF")             # costo de producción: lo que la liquidación de un componente pasa a existencias (K1)
+
+
+def _es_destino(k):
+    """Una MEDIDA es destino del reparto salvo la capacidad (CAP) y el estándar (EST, EST_E)."""
+    return k[0] not in NO_DESTINO
 
 
 def etiqueta(base, naturaleza):
@@ -129,7 +144,13 @@ def _clave(evento, numero):
 def _origenes(hechos, previos, ele, eventos):
     """Montos de origen por (etapa, recurso) y consumos implícitos (criterio CONSUMO) por destino."""
     monto = defaultdict(D); consumo = defaultdict(lambda: defaultdict(D)); directo_cen = defaultdict(D)
-    perdida = defaultdict(lambda: [D(0), D(0)])            # (recurso, orden) → [monto, cantidad en exceso]
+    perdida = defaultdict(lambda: [D(0), D(0)])            # (recurso, orden, elemento) → [monto, cantidad en exceso]
+    comp = previos.get("COMPONENTES") or {}
+    entradas_comp = set(comp.get("LINEAS_ENTRADA") or ())   # K1: la línea que registra la producción del componente no es consumo
+    sal_comp = comp.get("SALIDAS") or {}                   # K1: salida del kardex → {elemento: monto} (composición heredada)
+    org_comp = comp.get("ORIGEN_SALIDA") or {}             # K2: salida → {entrada: {elemento: monto}}
+    monto_comp = defaultdict(lambda: defaultdict(D))      # recurso componente → {elemento: monto normal}
+    origen_comp = defaultdict(lambda: defaultdict(lambda: defaultdict(D)))   # (recurso, orden|None) → {entrada: {elemento: monto}}
     val = {}
     exceso = {str(k): _d(v) for k, v in (previos.get("EXCESO") or {}).items()}   # merma en exceso: naturaleza PERDIDA (NIC 2 §16 a)
     for t, k, c, v in (previos.get("VALUACION_PROMEDIO") or []):
@@ -142,12 +163,25 @@ def _origenes(hechos, previos, ele, eventos):
         rec, obj, cen = str(r["RECURSO"]), ev["OBJETO"], ev["CENTRO"]
         if e == "MD":
             if not obj: continue          # entradas al almacén (sin OT); una salida de MD sin OT la rechaza K0 (R-51)
+            if entradas_comp and _clave(r["EVENTO"], r["NUMERO"]) in entradas_comp: continue   # K1: entrada de producción
             k = next((kk for kk in val if kk.startswith(f"{r['EVENTO']}-{r['NUMERO']}-")), None)
             if k is None: raise Rechazo(f"P1: la salida {r['EVENTO']}-{r['NUMERO']} de {rec} no tiene valorización (eje VALUACION)")
             q = _d(r["CANTIDAD"]); x = exceso.get(_clave(r["EVENTO"], r["NUMERO"]), D(0))
             parte = (q - x) / q if q and x else D(1)
-            monto[("P1", rec)] += val[k] * parte; consumo[rec][("OBJ", str(obj))] += q - x
-            if x: perdida[(rec, str(obj))][0] += val[k] - val[k] * parte; perdida[(rec, str(obj))][1] += x
+            consumo[rec][("OBJ", str(obj))] += q - x
+            if k in sal_comp:             # K1: el componente llega abierto en sus elementos (MD, PD, SD, CIF) del periodo de producción
+                tot = sum(sal_comp[k].values(), D(0))
+                fr = {b: v / tot for b, v in sal_comp[k].items() if v} if tot else {"MD": D(1)}
+                for b, f in sorted(fr.items()):
+                    monto_comp[rec][b] += val[k] * parte * f
+                    if x: perdida[(rec, str(obj), b)][0] += (val[k] - val[k] * parte) * f; perdida[(rec, str(obj), b)][1] += x * f
+                for ent, por in (org_comp.get(k) or {}).items():
+                    for b, v in por.items():
+                        origen_comp[(rec, None)][ent][b] += v * parte
+                        if x: origen_comp[(rec, str(obj))][ent][b] += v - v * parte
+                continue
+            monto[("P1", rec)] += val[k] * parte
+            if x: perdida[(rec, str(obj), "MD")][0] += val[k] - val[k] * parte; perdida[(rec, str(obj), "MD")][1] += x
         else:
             try:                                  # C38-2: regla única del valor de la línea (monto; si no, cantidad × costo unitario)
                 m = valor_linea(r, mto="LIN_MTO", can="CANTIDAD", cu="COSTO_UNITARIO_DOCUMENTO", eve="EVENTO", num="NUMERO", decimal=True, contraste=False)
@@ -158,7 +192,7 @@ def _origenes(hechos, previos, ele, eventos):
             else:
                 monto[(ELEM_ETAPA[e], rec)] += m
                 if obj: consumo[rec][("OBJ", str(obj))] += _d(r["CANTIDAD"])
-    return monto, consumo, directo_cen, perdida
+    return monto, consumo, directo_cen, perdida, monto_comp, origen_comp
 
 
 NIVELES = {"P1": {"OBJ", "ACT"}, "P2": {"OBJ", "ACT"}, "P3": {"OBJ", "ACT"}, "P4A": {"CEN", "ACT"}, "P4B": {"CEN"},
@@ -250,22 +284,32 @@ def correr(hechos, parametros, previos):
     """Ejecuta ALG-04 en memoria. Devuelve (saldos finales de OBJETO por elemento, aristas, resumen de centros)."""
     per, emp = parametros["PER"], parametros["EMP"]
     ele, cen, obj, act, reglas, med, eventos = _contexto(hechos, per, emp)
-    monto, consumo, directo_cen, perdida = _origenes(hechos, previos, ele, eventos)
+    comp = previos.get("COMPONENTES") or {}
+    for rc in comp.get("RECURSOS") or ():                  # K1: el componente se consume como cualquier material (P1)
+        ele[rc] = "MD"
+    est = _estandares(med)                                 # K8: {criterio: {orden: (nivel, cantidad estándar)}}
+    causas = {(str(c), str(o)): _d(v) for (p_, c, o), v in (previos.get("CAUSAS") or {}).items() if p_ == per}
+    monto, consumo, directo_cen, perdida, monto_comp, origen_comp = _origenes(hechos, previos, ele, eventos)
     saldo = defaultdict(lambda: defaultdict(D))           # (tipo_nodo, codigo) → {elemento: Decimal}
     origen_ini = {}
     for (et, rec), m in monto.items():
         e = {"P1": "MD", "P2": "PD", "P3": "SD", "P4A": "IND"}[et]
         saldo[("REC", rec)][e] += m; origen_ini[("REC", rec)] = et
+    for rec, por in sorted(monto_comp.items()):           # K1: el componente abierto en sus elementos (traza heredada, K2)
+        for b, m in sorted(por.items()): saldo[("REC", rec)][b] += m
+        origen_ini[("REC", rec)] = "P1"
+    detalle_est = OrderedDict()                            # K8: (origen, criterio, orden) → detalle publicado
     aristas = []
     recibido = defaultdict(D); propio = defaultdict(D); distrib = defaultdict(D)
     for (rec, c), m in sorted(directo_cen.items()):
         e = _elemento_llegada("P4A", "IND", "CEN", c, cen)
         saldo[("CEN", c)][e] += m; propio[c] += m
         aristas.append(dict(etapa="K3", origen=rec, org_tipo="REC", org_ele="IND", destino=c, nivel="CEN", elemento=e, criterio="DOCUMENTO", medida=D(1), total=D(1), monto=m, naturaleza="NORMAL"))
-    for (rec, o), (m, x) in sorted(perdida.items()):          # merma en exceso: directo a la orden que la causó (criterio CAUSANTE)
+    for (rec, o, b), (m, x) in sorted(perdida.items()):       # merma en exceso: directo a la orden que la causó (criterio CAUSANTE)
         if m == 0: continue
-        saldo[("OBJ", o)]["MD|PERDIDA"] += m
-        aristas.append(dict(etapa="P1", origen=rec, org_tipo="REC", org_ele="MD|PERDIDA", destino=o, nivel="OBJ", elemento="MD|PERDIDA",
+        le = etiqueta(b, "PERDIDA")
+        saldo[("OBJ", o)][le] += m
+        aristas.append(dict(etapa="P1", origen=rec, org_tipo="REC", org_ele=le, destino=o, nivel="OBJ", elemento=le,
                             criterio="CAUSANTE", medida=x, total=x, monto=m, naturaleza="PERDIDA"))
     ocio_gen = []; reciproco_pub = []
     for paso in PASES:
@@ -294,7 +338,7 @@ def correr(hechos, parametros, previos):
             dd = {}
             for n in elig:
                 c0 = reglas[(et, n[1])]
-                dd[n] = OrderedDict(sorted((k, v) for k, v in med.get(c0, {}).items() if v > 0 and k[0] != "CAP"))
+                dd[n] = OrderedDict(sorted((k, v) for k, v in med.get(c0, {}).items() if v > 0 and _es_destino(k)))
                 _validar_destinos(et, n[1], c0, dd[n], lvl, act, cen)
             if any(k in dd for n in dd for k in dd[n]):
                 recip = _reciproco(sorted(dd), dd)
@@ -308,7 +352,7 @@ def correr(hechos, parametros, previos):
             if crit == "CONSUMO":
                 dest = OrderedDict(sorted((k, v) for k, v in consumo[n[1]].items() if v > 0))
             else:
-                dest = OrderedDict(sorted((k, v) for k, v in med.get(crit, {}).items() if v > 0 and k[0] != "CAP"))
+                dest = OrderedDict(sorted((k, v) for k, v in med.get(crit, {}).items() if v > 0 and _es_destino(k)))
             _validar_destinos(et, n[1], crit, dest, lvl, act, cen)
             T_uso = sum(dest.values())                        # uso del inductor original (para la capacidad)
             crit_cap = crit                                  # R02: la capacidad se busca con el inductor original
@@ -322,7 +366,7 @@ def correr(hechos, parametros, previos):
             c_ocio, dest_ocio = crit, dest
             if f_ocio and reglas.get(("OCIO", n[1])):              # criterio propio del ocio en el libro; si no, el mismo inductor
                 c_ocio = reglas[("OCIO", n[1])]
-                dest_ocio = OrderedDict(sorted((k, v) for k, v in med.get(c_ocio, {}).items() if v > 0 and k[0] != "CAP"))
+                dest_ocio = OrderedDict(sorted((k, v) for k, v in med.get(c_ocio, {}).items() if v > 0 and _es_destino(k)))
                 if not dest_ocio: raise Rechazo(f"OCIO {n[1]}: el criterio {c_ocio} no tiene destinos")
                 _validar_destinos(et, n[1], c_ocio, dest_ocio, lvl, act, cen, pares=False)   # R01-3: el ocio solo baja (sin pares)
             if n[0] == "CEN": distrib[n[1]] += tot_n
@@ -338,23 +382,92 @@ def correr(hechos, parametros, previos):
                     TT = sum(dd.values())
                     for (niv, d), q in dd.items():
                         a = mm * q / TT
-                        le = etiqueta(_elemento_llegada(et, base, niv, d, cen), nn)
-                        saldo[(niv, d)][le] += a
+                        b_ll = _elemento_llegada(et, base, niv, d, cen)
+                        le = etiqueta(b_ll, nn)
                         if nn == "OCIO" and nat == "NORMAL": m_ocio[separar(le)[0]] += a
                         if niv == "CEN":
                             (propio if et == "P4A" else recibido)[d] += a
-                        aristas.append(dict(etapa=et, origen=n[1], org_tipo=n[0], org_ele=e, destino=d, nivel=niv, elemento=le, criterio=cc,
-                                            medida=q, total=TT, monto=a, naturaleza=nn))
+                        trozos = [(a, le, q, nn)]
+                        if nn == "NORMAL" and nat == "NORMAL" and niv == "OBJ" and d in est.get(crit_cap, {}):
+                            trozos = _partir_estandar(a, q, b_ll, le, est[crit_cap][d], causas.get((crit_cap, d), D(0)),
+                                                      detalle_est, (n[1], crit_cap, d), T_uso, cap, tot_n)
+                        for aa, ll, qq, nz in trozos:
+                            saldo[(niv, d)][ll] += aa
+                            aristas.append(dict(etapa=et, origen=n[1], org_tipo=n[0], org_ele=e, destino=d, nivel=niv, elemento=ll, criterio=cc,
+                                                medida=qq, total=TT, monto=aa, naturaleza=nz))
                 saldo[n][e] = D(0)
             if m_ocio:
                 ocio_gen.append(dict(origen=n[1], org_tipo=n[0], etapa=et, criterio=c_ocio, capacidad=cap, usado=T_uso,
                                      monto=sum(m_ocio.values(), D(0)), por_elemento=dict(m_ocio)))
         despues = sum(sum(v.values()) for v in saldo.values())
         if abs(despues - antes) > D("1e-12"): raise Rechazo(f"I1: la etapa {et} no conserva ({antes} → {despues})")
+    inventario = _liquidar_componentes(saldo, aristas, (comp.get("PRODUCTORES") or {}).get(per) or {})   # K1
     varados = [(n, sum(v.values())) for n, v in saldo.items() if n[0] in ("CEN", "ACT", "REC") and any(abs(x) > D("1e-12") for x in v.values())]
     if varados: raise Rechazo("R-53: monto varado en " + ", ".join(f"{n[1]} ({red(m)})" for n, m in sorted(varados)))
     final = {n[1]: dict(v) for n, v in saldo.items() if n[0] == "OBJ"}
-    return final, aristas, dict(propio=propio, recibido=recibido, distribuido=distrib, ocio=ocio_gen, reciproco=reciproco_pub)
+    resumen = dict(propio=propio, recibido=recibido, distribuido=distrib, ocio=ocio_gen, reciproco=reciproco_pub)
+    if est: resumen["estandar"] = list(detalle_est.values())
+    if comp:
+        resumen["inventario_componentes"] = inventario
+        resumen["origen_componentes"] = {k: {e: dict(v) for e, v in por.items()} for k, por in origen_comp.items()}
+    return final, aristas, resumen
+
+
+def _estandares(med):
+    """K8: {criterio: {orden: (EST | EST_E, cantidad)}} desde MEDIDA. Las dos marcas para la misma orden y criterio se rechazan."""
+    est = defaultdict(dict)
+    for crit, m in med.items():
+        for (niv, d), q in m.items():
+            if niv not in NIVELES_ESTANDAR: continue
+            if d in est[crit] and est[crit][d][0] != niv:
+                raise Rechazo(f"K8: la orden {d} tiene estándar sustentado (EST) y estimado (EST_E) para el criterio {crit}; deje uno")
+            est[crit][d] = (niv, q)
+    return {c: v for c, v in est.items() if v}
+
+
+def _partir_estandar(a, q, base, le, nivel_est, causada, detalle, clave, uso, cap, tot):
+    """K8 · M31/M33. a = parte normal de la orden con su uso real q. EST (sustentado): a la orden va estándar × tasa y
+    (real − estándar) × tasa es ineficiencia (negativa = eficiencia). EST_E (estimado): a la orden va lo real menos lo que
+    tiene causa registrada (PARADA); esa parte es ineficiencia y el resto de la diferencia es error de estimación (queda)."""
+    nivel, s = nivel_est
+    tasa = a / q
+    if nivel == "EST":
+        efectivo = s
+    else:
+        efectivo = q - min(max(causada, D(0)), q)
+    std = tasa * efectivo
+    trozos = [(std, le, efectivo, "NORMAL")]
+    if q - efectivo != 0: trozos.append((a - std, etiqueta(base, "INEF"), q - efectivo, "INEF"))
+    g = detalle.setdefault(clave, dict(origen=clave[0], criterio=clave[1], orden=clave[2], nivel=nivel, real=q, estandar=s,
+                                       causada=causada if nivel == "EST_E" else D(0), efectivo=efectivo, uso_total=uso, capacidad=cap,
+                                       costo_origen=tot, producto=D(0), ineficiencia=D(0), por_elemento={}))
+    g["producto"] += std; g["ineficiencia"] += a - std
+    pe = g["por_elemento"].setdefault(base, [D(0), D(0)]); pe[0] += std; pe[1] += a - std
+    return trozos
+
+
+def _liquidar_componentes(saldo, aristas, productores):
+    """K1 · liquidación del componente: el costo de producción NORMAL (MD, PD, SD, CIF) de la orden que lo produjo pasa a
+    existencias del recurso componente (nodo INV), repartido entre sus salidas por unidades. Pérdida, ocio, ineficiencia y
+    gastos del periodo se quedan en la orden (NIC 2 §16; Horngren: la merma anormal no se transfiere). Conserva (I1)."""
+    if not productores: return {}
+    antes = sum(sum(v.values()) for v in saldo.values()); inv = defaultdict(lambda: defaultdict(D))
+    for o in sorted(productores):
+        n = ("OBJ", str(o)); sal = [(str(rc), _d(w)) for rc, w in productores[o] if _d(w) > 0]
+        T = sum(w for _, w in sal)
+        if not sal or T == 0: continue
+        for e in sorted(saldo.get(n, {})):
+            b, nat = separar(e); m = saldo[n][e]
+            if nat != "NORMAL" or b not in PROD_BASE or m == 0: continue
+            for rc, w in sal:
+                x = m * w / T
+                saldo[("INV", rc)][e] += x; inv[rc][e] += x
+                aristas.append(dict(etapa="K1", origen=str(o), org_tipo="OBJ", org_ele=e, destino=rc, nivel="INV", elemento=e,
+                                    criterio="LIQUIDACION", medida=w, total=T, monto=x, naturaleza="NORMAL"))
+            saldo[n][e] = D(0)
+    despues = sum(sum(v.values()) for v in saldo.values())
+    if abs(despues - antes) > D("1e-12"): raise Rechazo(f"I1: la liquidación de componentes no conserva ({antes} → {despues})")
+    return {rc: dict(v) for rc, v in inv.items()}
 
 
 def calcular(hechos, parametros, previos):
@@ -364,7 +477,7 @@ def calcular(hechos, parametros, previos):
     # (metodos.publicar.redondear_alg09), por grupo (método, tipo, concepto).
     for e in ENTREGA["OBJETO"]:
         for o in sorted(final):
-            if e in ("PERDIDA", "OCIO"): x = sum((v for k, v in final[o].items() if separar(k)[1] == e), D(0))
+            if e in ("PERDIDA", "OCIO", "INEF"): x = sum((v for k, v in final[o].items() if separar(k)[1] == e), D(0))
             else: x = final[o].get(e, D(0))
             if x != 0: res.append(("OBJETO", o, e, float(x)))
     ocio_cen = defaultdict(D)
@@ -409,12 +522,24 @@ def interno(hechos, parametros, previos):
     return correr(hechos, parametros, previos)[0]
 
 
-def trazar(hechos, parametros, previos, tipo, clave, concepto):
+def trazar(hechos, parametros, previos, tipo, clave, concepto, corrida=None):
     """ALG-11: líneas que explican (tipo, clave, concepto). Cada arista lleva su monto atribuido: la parte de su monto que
-    termina en el valor pedido. Las líneas con raiz=True (origen = recurso) suman exactamente el valor interno pedido (I9)."""
-    _, aristas, _ = correr(hechos, parametros, previos)
-    if tipo != "OBJETO": raise ValueError("trazar: en esta versión se traza tipo OBJETO")
-    share = defaultdict(D); share[(("OBJ", str(clave)), concepto)] = D(1)
+    termina en el valor pedido. Las líneas con raiz=True (origen = recurso) suman exactamente el valor interno pedido (I9).
+    tipo OBJETO (orden) o INVENTARIO (existencias de un componente, K1). corrida = salida ya calculada de correr() (opcional).
+    Si parte del concepto sale del nodo (K1: la orden que produjo un componente lo pasa a existencias), se explica solo lo que queda."""
+    _, aristas, _ = corrida or correr(hechos, parametros, previos)
+    nodo = {"OBJETO": "OBJ", "INVENTARIO": "INV"}.get(tipo)
+    if nodo is None: raise ValueError("trazar: en esta versión se traza tipo OBJETO o INVENTARIO")
+    meta = ((nodo, str(clave)), concepto)
+    entra = sum((a["monto"] for a in aristas if ((a["nivel"], a["destino"]), a["elemento"]) == meta), D(0))
+    sale = sum((a["monto"] for a in aristas if ((a["org_tipo"], a["origen"]), a["org_ele"]) == meta), D(0))
+    return trazar_aristas(aristas, {meta: (entra - sale) / entra if sale and entra else D(1)})
+
+
+def trazar_aristas(aristas, semillas):
+    """Recorrido de ALG-11 sobre aristas ya calculadas: semillas = {((nivel, código), elemento): parte}."""
+    share = defaultdict(D)
+    for k, v in semillas.items(): share[k] = v
     salida = defaultdict(D)
     for a in aristas: salida[((a["org_tipo"], a["origen"]), a["org_ele"])] += a["monto"]
     lineas = []

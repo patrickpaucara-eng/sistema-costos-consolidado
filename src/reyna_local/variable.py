@@ -123,7 +123,7 @@ def analizar_libro(libro, resultado, hechos, par, previos, por_periodo, estimaci
             rule = max(active, key=lambda r:int(r.get('RRE_DESDE') or 0)); crit = str(rule.get('RRE_CRIT') or '')
             if crit == 'CONSUMO': x = quantities[(per,rec)]
             else:
-                measures = [m for m in tablas['MEDIDA'] if str(m.get('MED_PER')) == per and m.get('MED_EMP') in (None,'',emp) and str(m.get('MED_CRIT')) == crit and m.get('MED_NIVEL') != 'CAP']
+                measures = [m for m in tablas['MEDIDA'] if str(m.get('MED_PER')) == per and m.get('MED_EMP') in (None,'',emp) and str(m.get('MED_CRIT')) == crit and m.get('MED_NIVEL') not in ('CAP','EST','EST_E')]   # K8: el estándar no es uso
                 if not measures: continue
                 x = sum(float(m.get('MED_CAN') or 0) for m in measures)
             pairs.append((x,costs[(per,rec)]))
