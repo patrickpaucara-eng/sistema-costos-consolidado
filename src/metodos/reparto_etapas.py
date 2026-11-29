@@ -486,7 +486,7 @@ def _liquidar_componentes(saldo, aristas, productores, procesos=None, detalle=No
             e = f["IPR_ELE"]; m = _d(f["IPR_VAL"])
             saldo[n][e] += m
             if m: aristas.append(dict(etapa="IPR", origen=config["anterior"][1], periodo_anterior=config["anterior"][0], org_tipo="IPR", org_ele=e, destino=str(o), nivel="OBJ",
-                                     elemento=e, criterio="INVENTARIO_INICIAL", medida=D(1), total=D(1), monto=m, naturaleza="NORMAL"))
+                                     elemento=e, criterio="APERTURA_DOCUMENTADA" if config.get("apertura_documentada") else "INVENTARIO_INICIAL", medida=D(1), total=D(1), monto=m, naturaleza="NORMAL"))
     antes = sum(sum(v.values()) for v in saldo.values()); inv = defaultdict(lambda: defaultdict(D))
     for o in sorted(productores):
         n = ("OBJ", str(o)); sal = [(str(rc), _d(w)) for rc,w in productores[o] if _d(w)>0]

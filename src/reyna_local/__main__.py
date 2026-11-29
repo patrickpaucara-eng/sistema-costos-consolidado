@@ -784,7 +784,7 @@ class ReynaHandler(BaseHTTPRequestHandler):
                     fila = next((f for f in resultado.get("decidir", {}).get("er_gerencial", {}).get("productos", []) if f["producto"] == producto), None)
                     if fila is None: raise ValueError("Producto sin datos en el panel Decidir.")
                     num = lambda k, d=0.0: float(body.get(k, d) or 0)
-                    if caso == "tercerizar": out = DEC.producir_o_tercerizar(fila, num("unidades"), num("precio_compra"), num("costo_mantener"), num("costo_transicion"))
+                    if caso == "tercerizar": out = DEC.producir_o_tercerizar(fila, num("unidades"), num("precio_compra"), num("costo_mantener"), num("costo_transicion"), fraccion_fijo_evitable=num("fraccion_fijo_evitable", 1), oportunidad_total=num("oportunidad_total"))
                     elif caso == "eliminar": out = DEC.eliminar_linea(fila)
                     else: out = DEC.pedido_especial(fila, num("unidades"), num("precio"), num("cf_incremental"), bool(body.get("capacidad_ociosa", True)), num("unidades_desplazadas"))
             except (ValueError, TypeError) as exc: raise Problem(422, str(exc)) from None

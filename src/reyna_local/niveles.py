@@ -109,9 +109,21 @@ def _niveles(libro, base, rc, cz, base_conjuntos, metodo_proceso):
     # Un cierre de proceso sin T18 también tiene flujo y costo. El IPR
     # identifica de forma explícita la orden/período; no se infiere del código.
     pers = sorted({str(p["CODIGO"]) for p in h.get("PERIODO", []) if p.get("EMPRESA") == emp})
+    apertura = _periodo_anterior(pers[0]) if pers else None
     for fila in t["INV_PROCESO"]:
         orden, per = str(fila.get("IPR_OBJ")), str(fila.get("IPR_PER"))
-        if tipo.get(orden) != "PROCESO" or fila.get("IPR_EMP") not in (None, "", emp): continue
+        if fila.get("IPR_EMP") not in (None, "", emp): continue
+        if per == apertura and tipo.get(orden) != "PROCESO":
+            raise R.Rechazo(f"P1 apertura {per}/{orden}: objeto de proceso inexistente")
+        if tipo.get(orden) != "PROCESO": continue
+        if per == apertura:
+            # Una apertura no puede atribuirse a una OT que empieza después del primer período.
+            periodos_obj = sorted(str(e.get('EVE_PER')) for e in t['EVENTO'] if str(e.get('EVE_OBJ')) == orden)
+            if periodos_obj and periodos_obj[0] > pers[0]:
+                raise R.Rechazo(f"P1 {per}/{orden}: saldo fuera de PERIODO atribuido a una orden futura")
+            if fila.get("IPR_CAN") in (None, "") or fila.get("IPR_AVA") in (None, "") or fila.get("IPR_VAL") in (None, "") or fila.get("IPR_ELE") not in R.PROD_BASE:
+                raise R.Rechazo(f"P1 apertura {per}/{orden}: requiere cantidad, avance, valor y elemento válido")
+            continue
         if fila.get("IPR_CAN") in (None, "") and fila.get("IPR_VAL") in (None, "", 0): continue
         if per not in pers:
             raise R.Rechazo(f"P1 {per}/{orden}: saldo IPR fuera de PERIODO; no se puede acreditar un origen inicial sin período registrado")
@@ -165,7 +177,7 @@ def _niveles(libro, base, rc, cz, base_conjuntos, metodo_proceso):
                 u = upt.get((pro[o], rcx))
                 if u not in (None, "") and can.get(o) not in (None, "") and abs(float(u) * float(can[o]) - float(q)) > 1e-6:
                     avisos.append(f"La orden {o} produjo {float(q):g} de {rcx}; PRODUCTO_PT espera {float(u) * float(can[o]):g} ({float(can[o]):g} × {float(u):g}).")
-    procesos = _configurar_procesos(t, productores, base_conjuntos, emp, metodo_proceso)
+    procesos = _configurar_procesos(t, productores, base_conjuntos, emp, metodo_proceso, apertura=apertura)
     # 3 · por periodo y por altura: fijar el valor de cada entrada con el costo del mismo periodo
     vals, comp_ent = {}, {}
     for p in pers:
@@ -198,7 +210,12 @@ def _niveles(libro, base, rc, cz, base_conjuntos, metodo_proceso):
     return {"VALUACION_PROMEDIO": final["VALUACION_PROMEDIO"], "COMPONENTES": final["COMPONENTES"]}
 
 
-def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
+def _periodo_anterior(per):
+    y, m = map(int, per.split('-'))
+    return f'{y if m > 1 else y-1:04d}-{m-1 if m > 1 else 12:02d}'
+
+
+def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO", *, apertura=None):
     """K2-1 / Oria SEM 05-06: flujo físico en unidad del proceso, no en unidades de coproductos."""
     from reyna_local import procesos
     if base not in ("VNR", "UNIDADES") or metodo not in procesos.METODOS:
@@ -238,6 +255,16 @@ def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
         if clave in ppt and ppt[clave] != ratio: raise R.Rechazo(f"P1 {clave}: ratios de salida ambiguos")
         ppt[clave] = ratio
     configuracion, anterior = {}, {}
+    aperturas = {}
+    for (per, orden), fs in filas.items():
+        if per != apertura: continue
+        producto = str(objetos[orden].get("OBJ_PRO") or orden)
+        if producto in aperturas: raise R.Rechazo(f"P1 apertura {producto}: origen ambiguo")
+        if any(numero(f['IPR_VAL'], 'IPR_VAL') < 0 for f in fs): raise R.Rechazo("P1 apertura: valor negativo")
+        q = D(str(fs[0]['IPR_CAN']))
+        if not q and any(numero(f['IPR_VAL'], 'IPR_VAL') for f in fs): raise R.Rechazo("P1 apertura: valor sin unidades")
+        aperturas[producto] = fs
+        anterior[producto] = (per, orden, q, {str(f['IPR_ELE']): f['IPR_AVA'] for f in fs})
     # WIP requires a unique chain per product. Parallel closed processes are
     # independent, but an unidentified opening balance cannot be assigned.
     for per, ordenes in sorted(productores.items()):
@@ -279,8 +306,12 @@ def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
                                      perdida_normal=float(normal), perdida_anormal=float(perdidas-normal)),
                           avances_final={str(f["IPR_ELE"]): f.get("IPR_AVA") for f in fs},
                           avances_inicial=ant[3] if ant else {}, anterior=ant[:2] if ant else None, inv_inicial=[])
+            if ant and ant[0] == apertura:
+                config['inv_inicial'] = [dict(f, IPR_OBJ=obj['OBJ_NUM']) for f in aperturas.pop(producto)]
+                config['apertura_documentada'] = True
             configuracion.setdefault(per, {})[orden] = config
             anterior[producto] = (per, orden, final, config["avances_final"])
+    if aperturas: raise R.Rechazo("P1 apertura: no existe proceso posterior para el saldo documentado")
     return configuracion
 
 
@@ -396,6 +427,9 @@ def heredar(lineas, prev, h, emp, periodo, corridas=None, _prof=0):
     for l in lineas:
         if l["raiz"] and l["etapa"] == "IPR":
             anterior = l["periodo_anterior"]
+            if l['criterio'] == 'APERTURA_DOCUMENTADA':
+                out.append(dict(l, hechos_fuente=[f"INV_PROCESO:{anterior}/{l['origen']}/{l['elemento']}"]))
+                continue
             sub = R.trazar(h, dict(PER=anterior, EMP=emp), prev, "OBJETO", l["origen"], l["elemento"], corrida=corrida(anterior))
             sub = heredar(sub, prev, h, emp, anterior, corridas, _prof+1)
             total = sum((x["monto_atribuido"] for x in sub if x["raiz"]), D(0))

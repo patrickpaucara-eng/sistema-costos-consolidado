@@ -78,7 +78,10 @@ def producir_o_tercerizar(f, unidades, precio_compra, costo_mantener=0.0, costo_
     if componente is not None:
         return consultar_componente(f, componente, unidades, precio_compra, umbral, costo_mantener, costo_transicion,
                                     fraccion_fijo_evitable=fraccion_fijo_evitable, oportunidad_total=oportunidad_total)
-    producir = (f["cv_unitario"] or 0) * unidades + f["cf_evitable"]
+    from math import isfinite
+    if not isfinite(fraccion_fijo_evitable) or not 0 <= fraccion_fijo_evitable <= 1 or not isfinite(oportunidad_total) or oportunidad_total < 0:
+        raise ValueError("SUPUESTO: fracción evitable entre 0 y 1 y oportunidad total no negativa")
+    producir = (f["cv_unitario"] or 0) * unidades + f["cf_evitable"] * fraccion_fijo_evitable + oportunidad_total
     comprar = (precio_compra + costo_mantener) * unidades + costo_transicion
     return {"costo_producir": round(producir, 2), "costo_comprar": round(comprar, 2), "ahorro_tercerizar": round(producir - comprar, 2),
             "decision": "TERCERIZAR" if comprar < producir else "PRODUCIR",
