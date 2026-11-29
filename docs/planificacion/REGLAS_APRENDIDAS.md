@@ -87,3 +87,9 @@
 
 | RA-K-INT-1 | K6 registraba T15 sin las entradas T18 y consumía antes de terminar el componente; R-50 | Registrar las cantidades producidas y su fecha antes del consumo padre, sin tocar R-50; P1 CONSUMO explícito para los componentes | `tests/test_k1_procesos.py::test_doce_meses_conservan_y_construir` |
 | RA-K-INT-2 | INV_PROCESO guarda importes y no declara flujo físico ni avances por elemento | No inferir avances desde importes; rechazar proceso con WIP hasta contar con los campos autorizados | `tests/test_k1_procesos.py::test_wip_no_se_convierte_en_avance_inventado` |
+| RA-K2-1 | El saldo WIP altera la identidad mensual cerrada | Conservar la regresión sin WIP; probar por separado inicial + período = terminado + final + pérdida anormal. No confundir coladas con suma de unidades de coproductos. | `tests/test_k2_wip.py` |
+| RA-K2-2 | Redondear tramos de raíces independientemente crea céntimos | Distribuir por mayor fracción descartada, conciliando consumo por elemento y total. | `tests/test_k2_wip.py` |
+| RA-K2-3 | Capacidad o clasificación ausente puede inducir una recomendación falsa | Declarar faltantes y bloquear precio mínimo incremental; un precio completo recurrente es una referencia distinta. | `tests/test_c39_publica.py` |
+
+| RA-K2-4 | Regresión de energía sobre criterio de distribución no identifica su comportamiento en marzo | Cuando la fuente separa cargo fijo y consumo, registrar ambos conceptos como recursos con REC_COMPORT F/V, preservando factura y criterio de reparto | `tests/test_k2_cierre.py::test_energia_separada_por_fuente` |
+| RA-K2-5 | ATR sin CU real debe mantener trazabilidad y carga | Comprobar por API variante nueva con historia, ingeniería, peso y cantidad total | `tests/test_k2_cierre.py::test_atr_integrado_api` |

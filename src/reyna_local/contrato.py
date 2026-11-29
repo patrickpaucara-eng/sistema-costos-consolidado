@@ -79,4 +79,7 @@ def validar(r):
         if any(o["financiero"] for o in r["objetos"]): e.append("CONTABLE: gasto financiero en el costo del objeto (NIC 2 lo prohíbe)")
         if any(o.get("perdida") or o.get("ocio") or o.get("ineficiencia") for o in r["objetos"]):
             e.append("CONTABLE: pérdida, ocio o ineficiencia en el costo del objeto (NIC 2 §13, §16 a)")
+    if "planeamiento" in r:
+        from .c39 import validar as validar_c39
+        e.extend(validar_c39(r["planeamiento"], r.get("modelo")))
     return e

@@ -134,3 +134,9 @@ Inicio ofrece Cotizar pedido, Registrar y Planta del costo; conserva las accione
 
 ### K-INTEGRACIÓN · ensambladora y procesos cerrados (T1/T2/T3)
 El libro K6 registra T18 y T15 en secuencia física, con P1 CONSUMO de los componentes. K1 llama la función pura P1 para liquidar los procesos cerrados, por VNR (defecto documentado) o UNIDADES (`resultados.construir(..., base_conjuntos="UNIDADES")`). Evidencia reproducible: [K_INTEGRACION](evidencias/K_INTEGRACION.md), caso SUPUESTO y oráculos existentes; `tests/test_k1_procesos.py` verifica conservación de doce meses y liquidaciones contra P1. Siguiente acción: coordinador valida el ZIP y decide cómo representar cantidades físicas inicial/final, pérdidas y avances por elemento (INV_PROCESO solo tiene importe por elemento); no se agrega entidad ni campo. K5 aún requiere adaptar el resultado de producción transferida a la consulta normal y validar costos evitables; la evidencia usa una vista de esa traza. No se declara compuerta completa ni revisión metodológica aprobada.
+
+### Entrega K2 (29-nov-2026)
+
+K2-1 a K2-7: ver [K2_INTEGRACION](evidencias/K2_INTEGRACION.md). WIP en dos meses, trazas por consumo conciliadas, K5 y C44 con avisos de clasificación, C39 REAL de marzo, cotización por componentes y vistas HTTP. Límites de datos, coproductos, ATR y revisión Chromium expresamente pendientes; no equivale a compuerta completa.
+
+**Cierre K2:** clasificación ENE fija/variable respaldada por generador, consulta K5 calculada, prueba integrada de ATR, prueba de K7 en DOM Chromium (la política de navegación bloquea HTTP local). Ver evidencias del cierre; compuerta general reservada al coordinador.

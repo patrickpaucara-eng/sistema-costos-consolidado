@@ -10,7 +10,7 @@ def _number(value, label):
     return result
 
 
-def cotizar(resultado, medidas, actividades, materiales, precio_mercado, margen_objetivo, producto=None, carpeta_aprendizaje=None, empresa_aprendizaje=None):
+def cotizar(resultado, medidas, actividades, materiales, precio_mercado, margen_objetivo, producto=None, carpeta_aprendizaje=None, empresa_aprendizaje=None, recurrente=False):
     if producto is not None and (not isinstance(producto,str) or not producto.strip()): raise ValueError('Producto inválido')
     if not isinstance(actividades,dict) or not isinstance(materiales,dict): raise ValueError('Las actividades y materiales deben ser mapas de cantidades')
     price = _number(precio_mercado,'Precio de mercado'); margin = _number(margen_objetivo,'Margen objetivo')
@@ -55,8 +55,12 @@ def cotizar(resultado, medidas, actividades, materiales, precio_mercado, margen_
                 warnings.append(f'{code}: existe un estándar aprendido vigente para {producto}; la cantidad solicitada se conserva.')
         lines.append(line)
     total = round(sum(x['importe'] for x in lines),2); target = round(price*(1-margin),2)
-    return {'periodo_base':period,'lineas':lines,'costo_pedido':total,'precio_mercado':price,'margen_objetivo':margin,
+    salida = {'periodo_base':period,'lineas':lines,'costo_pedido':total,'precio_mercado':price,'margen_objetivo':margin,
             'costo_objetivo':target,'brecha':round(total-target,2),'avisos':warnings}
+    if 'planeamiento' in resultado:
+        from .capacidad import escenario, piso_lineas
+        salida['capacidad'] = escenario(resultado, actividades, piso_lineas(resultado, lines, producto), total, recurrente)
+    return salida
 
 
 def cotizar_intervalos_parejos(cantidades, tasas_por_intervalo, meses, intervalo):

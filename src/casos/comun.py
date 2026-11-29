@@ -21,6 +21,7 @@ def num(v):
 
 
 def columnas_dbd():
+    """Lee las columnas vigentes del DBD, incluidos IPR_CAN e IPR_AVA (K2-1)."""
     t = OrderedDict()
     for r in load_workbook(DBD, read_only=True)["DBD_4_Modelo_Interno"].iter_rows(min_row=5, values_only=True):
         if r and r[0]: t.setdefault(r[0], []).append(r[3])

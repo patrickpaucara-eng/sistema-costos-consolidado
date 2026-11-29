@@ -61,7 +61,7 @@ def recursos_componente(libro):
 _DETECTA = {}
 
 
-def aplicar(libro, base, base_conjuntos="VNR"):
+def aplicar(libro, base, base_conjuntos="VNR", metodo_proceso="PROMEDIO"):
     """previos con K1 (kardex de componentes valuado por niveles) y K8 (causas registradas). Sin nada de eso devuelve base.
     La detección se guarda por versión del archivo (ruta, fecha, tamaño): previos() se llama muchas veces por cálculo."""
     k = _llave(libro)
@@ -71,15 +71,15 @@ def aplicar(libro, base, base_conjuntos="VNR"):
     out = dict(base)
     if cz: out["CAUSAS"] = dict(cz)
     if not rc: return out
-    clave = (k, base_conjuntos)
+    clave = (k, base_conjuntos, metodo_proceso)
     if clave not in _CACHE:
-        _CACHE[clave] = _niveles(libro, base, set(rc), cz, base_conjuntos)
+        _CACHE[clave] = _niveles(libro, base, set(rc), cz, base_conjuntos, metodo_proceso)
     out.update(_CACHE[clave])
     return out
 
 
 # ------------------------------------------------------------------------------------------------------------ K1 · niveles
-def _niveles(libro, base, rc, cz, base_conjuntos):
+def _niveles(libro, base, rc, cz, base_conjuntos, metodo_proceso):
     t = _leer(libro, ["EMPRESA", "OBJETO", "EVENTO", "LINEA", "PRODUCTO_PT", "COMPONENTE", "INV_PROCESO", "TARIFA", "AJUSTE_VNR"])
     emp = (t["EMPRESA"] or [{}])[0].get("EMP_COD")
     h = P.leer_conceptos(libro, R.CONSUME)
@@ -155,7 +155,7 @@ def _niveles(libro, base, rc, cz, base_conjuntos):
                 u = upt.get((pro[o], rcx))
                 if u not in (None, "") and can.get(o) not in (None, "") and abs(float(u) * float(can[o]) - float(q)) > 1e-6:
                     avisos.append(f"La orden {o} produjo {float(q):g} de {rcx}; PRODUCTO_PT espera {float(u) * float(can[o]):g} ({float(can[o]):g} × {float(u):g}).")
-    procesos = _configurar_procesos(t, productores, base_conjuntos, emp)
+    procesos = _configurar_procesos(t, productores, base_conjuntos, emp, metodo_proceso)
     # 3 · por periodo y por altura: fijar el valor de cada entrada con el costo del mismo periodo
     vals, comp_ent = {}, {}
     pers = sorted({str(p["CODIGO"]) for p in h.get("PERIODO", []) if p.get("EMPRESA") == emp})
@@ -164,7 +164,13 @@ def _niveles(libro, base, rc, cz, base_conjuntos):
         if not prods_p: continue
         for hgt in sorted({altura.get(pro[o], 0) for o in prods_p}):
             prev = _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avisos, procesos)
-            _, aristas, _ = R.correr(h, dict(PER=p, EMP=emp), prev)
+            _, aristas, resumen = R.correr(h, dict(PER=p, EMP=emp), prev)
+            for orden, detalle in resumen.get("procesos", {}).items():
+                if altura.get(pro[orden], 0) != hgt: continue
+                for futuro in procesos.values():
+                    for config in futuro.values():
+                        if config.get("anterior") == (p, orden):
+                            config["inv_inicial"] = [dict(f, IPR_OBJ=config["objeto"]["OBJ_NUM"]) for f in detalle["inv_proceso"]]
             trans = defaultdict(lambda: defaultdict(D))
             for a in aristas:
                 if a["etapa"] == "K1": trans[(a["origen"], a["destino"])][a["elemento"]] += a["monto"]
@@ -183,39 +189,59 @@ def _niveles(libro, base, rc, cz, base_conjuntos):
     return {"VALUACION_PROMEDIO": final["VALUACION_PROMEDIO"], "COMPONENTES": final["COMPONENTES"]}
 
 
-def _configurar_procesos(tablas, productores, base, emp):
-    """Oria SEM 05/06: adapta procesos terminados; VNR por defecto, UNIDADES opcional.
-
-    INV_PROCESO solo declara valores, no cantidades ni avances. No se deducen
-    unidades equivalentes de importes: se rechaza WIP hasta disponer de esos datos.
-    """
-    if base not in ("VNR", "UNIDADES"):
-        raise R.Rechazo(f"P1 procesos: base de conjuntos desconocida {base!r}")
+def _configurar_procesos(tablas, productores, base, emp, metodo="PROMEDIO"):
+    """K2-1 / Oria SEM 05-06: flujo físico en unidad del proceso, no en unidades de coproductos."""
+    from reyna_local import procesos
+    if base not in ("VNR", "UNIDADES") or metodo not in procesos.METODOS:
+        raise R.Rechazo("P1: método/base de procesos desconocido")
     objetos = {str(o["OBJ_NUM"]): o for o in tablas["OBJETO"]
                if str(o.get("OBJ_TIPO") or "").upper() == "PROCESO"}
-    configuracion = {}
-    for per, ordenes in productores.items():
+    filas = defaultdict(list); sin_cantidad = set()
+    for i in tablas.get("INV_PROCESO", []):
+        if str(i.get("IPR_OBJ")) not in objetos or i.get("IPR_EMP") not in (None, "", emp): continue
+        if i.get("IPR_CAN") in (None, ""):
+            if i.get("IPR_VAL") not in (None, "", 0):
+                raise R.Rechazo("P1: INV_PROCESO no declara cantidades y avances por elemento")
+            sin_cantidad.add((str(i.get("IPR_PER")), str(i["IPR_OBJ"])))
+            continue
+        q = D(str(i["IPR_CAN"]))
+        if not q.is_finite() or q < 0: raise R.Rechazo("P1: IPR_CAN inválido")
+        a = i.get("IPR_AVA")
+        if a not in (None, "") and not D(0) <= D(str(a)) <= D(1): raise R.Rechazo("P1: IPR_AVA inválido")
+        filas[(str(i.get("IPR_PER")), str(i["IPR_OBJ"]))].append(i)
+    for llave, fs in filas.items():
+        if llave in sin_cantidad: raise R.Rechazo(f"P1 {llave}: falta IPR_CAN en una fila de elemento")
+        if len({D(str(f["IPR_CAN"])) for f in fs}) != 1: raise R.Rechazo(f"P1 {llave}: IPR_CAN no coincide")
+    ppt = {(str(r.get("PPT_PRO")), str(r.get("PPT_REC"))): D(str(r.get("PPT_UPT") or 1)) for r in tablas.get("PRODUCTO_PT", [])}
+    configuracion, anterior = {}, {}
+    for per, ordenes in sorted(productores.items()):
         for orden, salidas in ordenes.items():
-            if orden not in objetos:
-                continue
-            obj = objetos[orden]
-            if obj.get("OBJ_EST") != "T" or any(
-                i.get("IPR_OBJ") == orden and i.get("IPR_VAL") not in (None, "", 0)
-                for i in tablas["INV_PROCESO"]
-            ):
-                raise R.Rechazo(f"P1 proceso {orden}: INV_PROCESO no declara cantidades y avances por elemento; WIP no soportado")
-            unidades = D(str(obj.get("OBJ_CAN") or 0))
-            if unidades <= 0:
-                raise R.Rechazo(f"P1 proceso {orden}: OBJ_CAN debe ser positivo")
+            if orden not in objetos: continue
+            obj = objetos[orden]; producto = str(obj.get("OBJ_PRO") or orden)
+            iniciadas = D(str(obj.get("OBJ_CAN") or 0))
+            if iniciadas <= 0: raise R.Rechazo(f"P1 {orden}: OBJ_CAN debe ser positivo")
+            terminadas = {q / ppt.get((producto, rec), D(1)) for rec,q in salidas.items()}
+            if len(terminadas) != 1: raise R.Rechazo(f"P1 {orden}: T18 no coincide en unidades de proceso")
+            term = terminadas.pop(); fs = filas.get((per, orden), [])
+            final = D(str(fs[0]["IPR_CAN"])) if fs else D(0)
+            ant = anterior.get(producto); inicial = ant[2] if ant else D(0)
+            perdidas = inicial + iniciadas - term - final
+            if perdidas < 0: raise R.Rechazo(f"P1 {orden}: flujo físico negativo")
+            tasas = {D(str(r.get("CMP_MERMA") or 0))/100 for r in tablas.get("COMPONENTE", []) if str(r.get("CMP_PRO")) == producto}
+            if perdidas and len(tasas) > 1: raise R.Rechazo(f"P1 {orden}: merma normal ambigua")
+            normal = min(perdidas, iniciadas * next(iter(tasas), D(0)))
             conjuntos = []
             for rec, cantidad in sorted(salidas.items()):
-                producto = dict(codigo=rec, unidades=float(cantidad))
-                if base == "VNR" and len(salidas) > 1:
-                    producto["vnr"] = float(cantidad * _vnr_unitario(tablas, per, rec, emp))
-                conjuntos.append(producto)
-            configuracion.setdefault(per, {})[orden] = dict(
-                objeto=obj, periodo=per, unidades=float(unidades),
-                conjuntos=conjuntos, base=base)
+                item = dict(codigo=rec, unidades=float(cantidad))
+                if base == "VNR" and len(salidas) > 1: item["vnr"] = float(cantidad * _vnr_unitario(tablas, per, rec, emp))
+                conjuntos.append(item)
+            config = dict(objeto=obj, periodo=per, unidades=float(iniciadas), conjuntos=conjuntos, base=base, metodo=metodo,
+                          flujo=dict(inicial=float(inicial), iniciadas=float(iniciadas), terminadas=float(term), final=float(final),
+                                     perdida_normal=float(normal), perdida_anormal=float(perdidas-normal)),
+                          avances_final={str(f["IPR_ELE"]): f.get("IPR_AVA") for f in fs},
+                          avances_inicial=ant[3] if ant else {}, anterior=ant[:2] if ant else None, inv_inicial=[])
+            configuracion.setdefault(per, {})[orden] = config
+            anterior[producto] = (per, orden, final, config["avances_final"])
     return configuracion
 
 
@@ -318,7 +344,7 @@ def heredar(lineas, prev, h, emp, periodo, corridas=None, _prof=0):
     componente se queda como material (raíz)."""
     comp = prev.get("COMPONENTES") or {}
     rc = set(comp.get("RECURSOS") or ())
-    if not rc or not any(l["raiz"] and l["etapa"] == "P1" and l["origen"] in rc for l in lineas): return lineas
+    if not rc or not any(l["raiz"] and (l["etapa"] == "IPR" or (l["etapa"] == "P1" and l["origen"] in rc)) for l in lineas): return lineas
     if _prof > 30: raise R.Rechazo("K2: la traza heredada no termina (revise la estructura de componentes)")
     corridas = {} if corridas is None else corridas
 
@@ -329,6 +355,16 @@ def heredar(lineas, prev, h, emp, periodo, corridas=None, _prof=0):
     entradas = comp.get("ENTRADAS") or {}
     out = []
     for l in lineas:
+        if l["raiz"] and l["etapa"] == "IPR":
+            anterior = l["periodo_anterior"]
+            sub = R.trazar(h, dict(PER=anterior, EMP=emp), prev, "OBJETO", l["origen"], l["elemento"], corrida=corrida(anterior))
+            sub = heredar(sub, prev, h, emp, anterior, corridas, _prof+1)
+            total = sum((x["monto_atribuido"] for x in sub if x["raiz"]), D(0))
+            if not total: raise R.Rechazo("K2: inventario inicial sin origen valorizado")
+            out.append(dict(l, raiz=False))
+            out.extend(dict(x, monto_atribuido=x["monto_atribuido"]*l["monto_atribuido"]/total,
+                            heredada=True, periodo_componente=anterior) for x in sub)
+            continue
         if not (l["raiz"] and l["etapa"] == "P1" and l["origen"] in rc):
             out.append(l); continue
         b, nat = R.separar(l["elemento"])
@@ -346,25 +382,38 @@ def heredar(lineas, prev, h, emp, periodo, corridas=None, _prof=0):
             bruto = sum((a["monto"] for a in ar_k if a["etapa"] == "K1" and a["origen"] == x["orden"] and a["org_ele"] == b), D(0))
             if not bruto:                                 # comprado o saldo inicial: el componente es material
                 hijas.append(dict(l, monto_atribuido=c, heredada=True, componente=l["origen"], entrada=ent)); continue
-            sub = R.trazar_aristas(ar_k, {(("OBJ", x["orden"]), b): D(1)})
+            entrada_total = sum((a["monto"] for a in ar_k if a["nivel"] == "OBJ" and a["destino"] == x["orden"] and a["elemento"] == b), D(0))
+            sub = R.trazar_aristas(ar_k, {(("OBJ", x["orden"]), b): bruto / entrada_total})
             sub = heredar(sub, prev, h, emp, x["periodo"], corridas, _prof + 1)
             k = c / bruto
             for s_ in sub:
                 hijas.append(dict(s_, monto_atribuido=s_["monto_atribuido"] * k, heredada=True,
                                   componente=s_.get("componente") or l["origen"], orden_componente=s_.get("orden_componente") or x["orden"],
                                   periodo_componente=s_.get("periodo_componente") or x["periodo"], via=l["origen"], consumido_en=l["destino"]))
-        raiz = {i: y["monto_atribuido"] for i, y in enumerate(hijas) if y["raiz"]}
-        pub = R.alg09(raiz)                               # Σ tramos raíz publicados = el tramo del consumo, al céntimo
-        for i, v in pub.items(): hijas[i]["monto_atribuido"] = v
         out += hijas
     return out
+
+
+def mayor_residuo(brutos, objetivo=None):
+    """K2-2: redondeo por mayor fracción descartada, sin perder céntimos."""
+    from decimal import ROUND_FLOOR
+    if not brutos: return {}
+    cent = D("0.01")
+    publicados = {k: v.quantize(cent, rounding=ROUND_FLOOR) for k,v in brutos.items()}
+    objetivo = R.red(sum(brutos.values(), D(0))) if objetivo is None else objetivo
+    pasos = int((objetivo-sum(publicados.values(), D(0)))/cent)
+    orden = sorted(brutos, key=lambda k: (-(brutos[k]-publicados[k]), str(k)))
+    if pasos < 0 or pasos > len(orden):
+        raise R.Rechazo("K2: objetivo de redondeo incompatible con los tramos")
+    for k in orden[:pasos]: publicados[k] += cent
+    return publicados
 
 
 # ------------------------------------------------------------------------------------------------------------ contrato
 def _f(x, n=2): return round(float(x), n)
 
 
-def publicar(prev, periodo, corrida, kardex, nom, objetos_info):
+def publicar(prev, periodo, corrida, kardex, nom, objetos_info, hechos=None, emp=None):
     """Sección «componentes» del contrato (K1): órdenes que produjeron componentes en el periodo (costo completo, costo
     unitario y composición), consumos de cada orden padre (abiertos por elemento), existencias y avisos."""
     comp = prev.get("COMPONENTES")
@@ -387,8 +436,30 @@ def publicar(prev, periodo, corrida, kardex, nom, objetos_info):
     for a in aristas:
         if a["etapa"] == "P1" and a["org_tipo"] == "REC" and a["origen"] in rc and a["nivel"] == "OBJ":
             cons[(a["destino"], a["origen"])][R.separar(a["elemento"])[0]] += a["monto"]
-    consumos = [dict(orden=o, recurso=r_, recurso_nombre=nom.get(r_, r_), md=_f(v.get("MD", 0)), mod=_f(v.get("PD", 0) + v.get("SD", 0)),
-                     cif=_f(v.get("CIF", 0)), importe=_f(sum(v.values(), D(0)))) for (o, r_), v in sorted(cons.items())]
+    consumos = []
+    corridas = {periodo: corrida}
+    for (o, recurso), v in sorted(cons.items()):
+        publicados = mayor_residuo(dict(v))
+        fila = dict(orden=o, recurso=recurso, recurso_nombre=nom.get(recurso, recurso),
+                    md=_f(publicados.get("MD", 0)), mod=_f(publicados.get("PD", 0)+publicados.get("SD", 0)),
+                    cif=_f(publicados.get("CIF", 0)), importe=_f(sum(publicados.values(), D(0))),
+                    elementos={e:float(m) for e,m in publicados.items()})
+        if hechos is not None:
+            traza = []
+            for e, objetivo in publicados.items():
+                seleccion = [a for a in aristas if a["etapa"] == "P1" and a["origen"] == recurso and a["destino"] == o and R.separar(a["elemento"])[0] == e]
+                lineas = [dict(etapa=a["etapa"], origen=recurso, destino=o, elemento=a["elemento"], criterio=a["criterio"],
+                              cantidad_destino=a["medida"], total_criterio=a["total"], tasa=a["monto"]/a["medida"] if a["medida"] else D(0),
+                              monto_atribuido=a["monto"], raiz=True) for a in seleccion]
+                lineas = heredar(lineas, prev, hechos, emp, periodo, corridas)
+                raices = {i:l["monto_atribuido"] for i,l in enumerate(lineas) if l["raiz"]}
+                pub = mayor_residuo(raices, objetivo)
+                for i,l in enumerate(lineas):
+                    traza.append(dict(elemento=e, origen=l["origen"], destino=l["destino"], etapa=l["etapa"],
+                                      raiz=l["raiz"], monto=float(pub.get(i,R.red(l["monto_atribuido"]))),
+                                      heredada=bool(l.get("heredada")), periodo_componente=l.get("periodo_componente")))
+            fila["traza"] = traza
+        consumos.append(fila)
     exist = []
     for r_ in sorted(rc):
         fil = [k for k in kardex or [] if k["material"] == r_]

@@ -179,12 +179,12 @@ def simular():
     return {'meses': meses, 'filas': filas, 'esfuerzo': esfuerzo, 'rng': rng}
 
 
-def generar(plantilla, salida):
+def generar(plantilla, salida, con_wip=False):
     sim = simular(); rng = sim['rng']
     shutil.copyfile(plantilla, salida)
     w = load_workbook(salida)
     nombres = ['EMPRESA', 'PERIODO', 'OBJETO', 'RECURSO', 'EVENTO', 'LINEA', 'KARDEX', 'REGLA_REPARTO', 'CRITERIO', 'MEDIDA', 'CENTRO',
-               'ACTIVIDAD', 'VENTA', 'CLIENTE', 'COMPONENTE', 'ASIGNACION', 'EXISTENCIA', 'KARDEX_SALDO', 'PRODUCTO_PT', 'TARIFA']
+               'ACTIVIDAD', 'VENTA', 'CLIENTE', 'COMPONENTE', 'INV_PROCESO', 'ASIGNACION', 'EXISTENCIA', 'KARDEX_SALDO', 'PRODUCTO_PT', 'TARIFA']
     for nom in nombres:
         if w[nom].max_row > 1: w[nom].delete_rows(2, w[nom].max_row - 1)
     cabeceras = {}
@@ -199,16 +199,17 @@ def generar(plantilla, salida):
     if 'MAT_DIR' not in tipos: put('TIPO_RECURSO', TRE_COD='MAT_DIR', TRE_ELE='MAT', TRE_CAP=0, TRE_INV='S')
     # recursos
     for cod, (des, uni, *_r) in MATERIALES.items():
-        put('RECURSO', REC_COD=cod, REC_DES=des, REC_TRE='MAT_DIR', REC_UNI=uni, REC_ACTIVO='S')
+        put('RECURSO', REC_COD=cod, REC_DES=des, REC_TRE='MAT_DIR', REC_UNI=uni, REC_ACTIVO='S', REC_COMPORT='V')
     recursos_cmp = {}
     for cod in COMPONENTES: recursos_cmp[cod] = f'CMP_{cod}'
     for cod in recursos_cmp.values(): put('RECURSO', REC_COD=cod, REC_DES=f'Componente {cod[4:]} (fabricado)', REC_TRE='PRODUCTO', REC_UNI='u', REC_COMP='S', REC_ACTIVO='S')
     for cod, _, _, _ in CONJUNTOS:
         put('RECURSO', REC_COD=cod, REC_DES=f'Conjunto de fundición {cod[4:]}', REC_TRE='PRODUCTO', REC_UNI='u', REC_COMP='S', REC_ACTIVO='S')
     for cod, des, tre, uni in [('MOD', 'Personal directo de planta', 'PERS_DIR', 'S/'), ('ALQ', 'Alquiler de planta', 'INDIRECTO', 'S/'),
-                               ('ENE', 'Energía', 'INDIRECTO', 'S/'), ('DEP_MAQ', 'Depreciación de maquinaria', 'INDIRECTO', 'S/'),
+                               ('ENE', 'Energía: cargo fijo', 'INDIRECTO', 'S/'), ('ENE_VAR', 'Energía: consumo variable', 'INDIRECTO', 'S/'), ('DEP_MAQ', 'Depreciación de maquinaria', 'INDIRECTO', 'S/'),
                                ('SUP', 'Supervisión', 'INDIRECTO', 'S/'), ('ADM01', 'Administración', 'INDIRECTO', 'S/')]:
-        put('RECURSO', REC_COD=cod, REC_DES=des, REC_TRE=tre, REC_UNI=uni, REC_ACTIVO='S')
+        put('RECURSO', REC_COD=cod, REC_DES=des, REC_TRE=tre, REC_UNI=uni, REC_ACTIVO='S',
+            REC_COMPORT='V' if cod in ('MOD', 'ENE_VAR') else 'F')
     # centros y actividades
     for cod, _ in CENTROS: put('CENTRO', CEN_COD=cod, CEN_TIPO='PRO', CEN_FUN='PRD', CEN_ORD=2, CEN_ACTIVO='S')
     for cod, tipo, fun, orden in [('CA_MANT', 'APR', 'PRD', 1), ('ADM_ENS', 'ADM', 'ADM', 2), ('ALM_ENS', 'ALM', 'ALM', 0)]:
@@ -233,7 +234,7 @@ def generar(plantilla, salida):
     for mat in list(MATERIALES) + list(recursos_cmp.values()) + [r[0] for r in CONJUNTOS]:
         regla('P1', mat, 'CONSUMO')
     regla('P2', 'MOD', 'HORAS_MOD')
-    for rec, crit in [('ALQ', 'DIST_ALQ'), ('ENE', 'DIST_ENE'), ('SUP', 'DIST_SUP'), ('DEP_MAQ', 'DIST_DEP'), ('ADM01', 'DIR_ADM')]: regla('P4A', rec, crit)
+    for rec, crit in [('ALQ', 'DIST_ALQ'), ('ENE', 'DIST_ENE'), ('ENE_VAR', 'DIST_ENE'), ('SUP', 'DIST_SUP'), ('DEP_MAQ', 'DIST_DEP'), ('ADM01', 'DIR_ADM')]: regla('P4A', rec, crit)
     regla('P4B', 'CA_MANT', 'MANT')
     for cen, _ in CENTROS: regla('P4D', cen, f'USO_{cen[2:]}')
     for act, des, *_ in ACTIVIDADES:
@@ -273,7 +274,14 @@ def generar(plantilla, salida):
         fin = int(f'{ANIO}{m:02d}{_fin(m)}')
         for ot in [PROCESO] + COMPONENTES + list(PRODUCTOS):
             termina = fin if ot in PRODUCTOS else int(f'{ANIO}{m:02d}{12 if ot in (PROCESO, "RECUBRIMIENTO") else 20}')
-            put('OBJETO', OBJ_NUM=ot_de(ot, per), OBJ_PRO=ot, OBJ_CAN=n[ot], OBJ_EST='T', OBJ_TIPO=tipo_ot(ot), OBJ_FEC_TER=termina)
+            iniciadas = n[ot] + (2 if con_wip and ot == PROCESO and m in (3, 4) else 0)
+            if con_wip and ot == PROCESO and m == 5: iniciadas -= 1
+            put('OBJETO', OBJ_NUM=ot_de(ot, per), OBJ_PRO=ot, OBJ_CAN=iniciadas, OBJ_EST='T', OBJ_TIPO=tipo_ot(ot), OBJ_FEC_TER=termina)
+        if con_wip and m in (3, 4):
+            # SUPUESTO de prueba: una colada en proceso al cierre; avance por elemento.
+            for elemento, avance in [('MD', 1), ('PD', .5), ('CIF', .5)]:
+                put('INV_PROCESO', IPR_PER=per, IPR_OBJ=ot_de(PROCESO, per), IPR_ELE=elemento,
+                    IPR_CAN=1, IPR_AVA=avance, IPR_VAL=0)
         for i, (prod, (linea, pvp, *_r, cli)) in enumerate(PRODUCTOS.items(), 1):
             put('VENTA', VTA_EVE=m, VTA_LIN=i, VTA_PER=per, VTA_CLI=cli, VTA_REC=prod, VTA_CAN=n[prod],
                 VTA_ING=round(n[prod] * pvp * math.exp(rng.gauss(0, 0.01)), 2), VTA_CANAL='DIRECTO' if cli == 'CLI_FLOTA' else 'CONCESIONARIO')
@@ -314,7 +322,13 @@ def generar(plantilla, salida):
                   ('SUP', 15500), ('ADM01', 19000)]
         for rec, monto in gastos:
             eid, _ = evento(per, 28, 'T17')
-            put('LINEA', LIN_EVE=eid, LIN_NUM=1, LIN_REC=rec, LIN_CAN=1, LIN_CU_DOC=monto, LIN_MTO=monto)
+            # La función de energía sembrada ya distingue cargo fijo y consumo.
+            # Dos recursos, una factura, idéntico criterio de distribución.
+            if rec == 'ENE':
+                for i, (codigo, valor) in enumerate((('ENE', 5500), ('ENE_VAR', round(monto - 5500, 2))), 1):
+                    put('LINEA', LIN_EVE=eid, LIN_NUM=i, LIN_REC=codigo, LIN_CAN=1, LIN_CU_DOC=valor, LIN_MTO=valor)
+            else:
+                put('LINEA', LIN_EVE=eid, LIN_NUM=1, LIN_REC=rec, LIN_CAN=1, LIN_CU_DOC=monto, LIN_MTO=monto)
         # medidas de distribución a centros
         cen_dist = [c for c, _ in CENTROS] + ['CA_MANT']
         base_ene = (900, 380, 520, 300, 180, 650, 70)
@@ -346,4 +360,5 @@ def generar(plantilla, salida):
 
 if __name__ == '__main__':
     print(generar(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'casos/plantilla_dbd.xlsx',
-                  Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'casos/libros/ensambladora.xlsx'))
+                  Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / 'casos/libros/ensambladora.xlsx',
+                  con_wip='--wip' in sys.argv[3:]))

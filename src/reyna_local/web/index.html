@@ -297,7 +297,7 @@ main#principal{padding-top:0}
           <button type="submit">Consultar periodos</button>
         </form><p id="periodos-estado" role="status"></p><div id="periodos-resultados"></div>
       </section>
-      <section id="costos" class="panel stack section-link"><h2>Órdenes del periodo</h2><p>Detalle por persona: registra cada operario como recurso; si la fuente solo trae la planilla total, no hay detalle individual.</p><p class="legend">Busca por producto u orden y haz clic en una fila para ver su ficha (Masiva → Detalle).</p><input id="buscar-orden" class="buscador" type="search" placeholder="Buscar producto u orden…" aria-label="Buscar orden"><p id="result-sintesis-nota"></p><div id="result-estimacion"></div><div id="result-objetos" class="result-table"></div></section>
+      <section id="costos" class="panel stack section-link"><h2>Órdenes del periodo</h2><p>Detalle por persona: registra cada operario como recurso; si la fuente solo trae la planilla total, no hay detalle individual.</p><p class="legend">Busca por producto u orden y haz clic en una fila para ver su ficha (Masiva → Detalle).</p><input id="buscar-orden" class="buscador" type="search" placeholder="Buscar producto u orden…" aria-label="Buscar orden"><p id="result-sintesis-nota"></p><div id="result-estimacion"></div><div id="result-objetos" class="result-table"></div><h3>Niveles de fabricación y traza</h3><div id="k7-niveles" class="result-table"></div><h3>Variantes · comparación de medidas por unidad</h3><div id="k7-variantes" class="result-table"></div><h3>Inductores propuestos (no cambian el libro)</h3><div id="k7-inductores" class="result-table"></div></section>
       <section id="analisis" class="panel stack section-link"><h2>Análisis y relevancia</h2><div id="result-relevancia" class="result-table"></div><h3>Costeo variable</h3><p id="variable-resumen"></p><div id="variable-productos" class="result-table"></div><h3>No controlables</h3><div id="variable-no-controlables" class="result-table"></div></section>
       <section id="familias" class="panel stack section-link"><h2>Familias de componentes</h2><p>La receta para cotizar es la familia parametrizada del libro. El análisis de historia es diagnóstico y no sustituye esa receta.</p><label>Familia del libro <select id="fam-familia"><option value="">Selecciona una familia</option></select></label><p id="fam-ultima" role="status">Sin cotización de esta familia en esta sesión.</p><p>Para diagnosticar, ingresa historia por recurso o actividad como {"CODIGO": [10, 11, 9]}. La historia no se guarda.</p><p class="legend" id="c33-limite-familias" role="note">Supone que el proceso no cambió; si cambió máquina, proveedor o método, reinicie la historia de la familia.</p><label>Historia de la familia <textarea id="fam-historia" rows="4" placeholder='{"ACT": [10, 11, 9, 10, 10]}'></textarea></label><label>Componente a comprobar (opcional) <textarea id="fam-componente" rows="2" placeholder='{"ACT": 11.5}'></textarea></label><label>Otra familia para comparar (opcional) <textarea id="fam-comparar" rows="3" placeholder='{"ACT": [10.2, 9.8, 10.5]}'></textarea></label><button type="button" id="fam-analizar">Analizar historia</button><p id="fam-estado" role="status"></p><div id="fam-receta" class="result-table"></div><p id="fam-decision"></p><button type="button" id="fam-usar">Usar receta en cotizador</button><button type="button" id="fam-quitar">Quitar selección</button></section>
       <section id="cotizador" class="panel stack section-link">
@@ -1795,8 +1795,35 @@ main#principal{padding-top:0}
       });
     }
   }
+  function pintarK7(r) {
+    const root=$('k7-niveles'); root.replaceChildren();
+    const c=r.componentes;
+    if (!c) cell(root,'p','No hay componentes publicados.');
+    else {
+      const arbol=(padre,orden,visitados)=>{
+        if(visitados.has(orden)) return;
+        const vistos=new Set(visitados); vistos.add(orden);
+        for(const consumo of c.consumos.filter(x=>x.orden===orden)) {
+          const nodo=cell(padre,'details','');
+          const productoras=c.ordenes.filter(x=>x.recurso===consumo.recurso);
+          const cu=productoras.length===1 ? ` · CU S/ ${value(productoras[0].costo_unitario)}` : '';
+          cell(nodo,'summary',`${consumo.recurso_nombre||consumo.recurso} · S/ ${value(consumo.importe)}${cu}`);
+          const t=document.createElement('table'); const h=t.createTHead().insertRow();
+          ['Elemento','Origen','Destino','Etapa','Raíz','S/'].forEach(x=>cell(h,'th',x));
+          const b=t.createTBody(); (consumo.traza||[]).forEach(x=>{const tr=b.insertRow(); ['elemento','origen','destino','etapa','raiz','monto'].forEach(k=>cell(tr,'td',value(x[k])));}); nodo.appendChild(t);
+          for(const o of productoras) {const sub=cell(nodo,'details','');cell(sub,'summary',`${o.producto} · ${o.orden} · CU S/ ${value(o.costo_unitario)}`);arbol(sub,o.orden,vistos);}
+        }
+      };
+      for(const o of (r.objetos||[]).filter(x=>x.tipo!=='COMPONENTE'&&c.consumos.some(y=>y.orden===x.codigo))) {const n=cell(root,'details',''); cell(n,'summary',`${o.producto} · ${o.codigo} · CU S/ ${value(o.costo_unitario)}`);arbol(n,o.codigo,new Set());}
+    }
+    const filas=[];
+    for(const g of r.variantes||[]) for(const [actividad,pares] of Object.entries(g.por_actividad||{})) for(const p of pares) filas.push({familia:g.familia,actividad,a:p.a,b:p.b,welch:p.welch_p==null?'—':p.welch_p.toPrecision(4),tost:p.tost_p==null?'—':p.tost_p.toPrecision(4),holm:p.p_tost_ajustado==null?'—':p.p_tost_ajustado.toPrecision(4),veredicto:({'equivalentes':'Equivalentes dentro del margen','distintas':'Diferencia relevante','sin evidencia':'Evidencia insuficiente: conservar separadas'})[p.veredicto]});
+    table('k7-variantes',filas,[['familia','Familia (inferida)'],['actividad','Actividad'],['a','A'],['b','B'],['welch','p Welch'],['tost','p TOST'],['holm','p TOST Holm'],['veredicto','Decisión']]);
+    table('k7-inductores',(r.inductores_propuestos||[]).map(x=>({actividad:x.actividad,actual:x.actual?.criterio,ra:x.actual?.r2_ajustado,na:x.actual?.nivel_inductor,propuesto:x.propuesto?.criterio,rp:x.propuesto?.r2_ajustado,np:x.propuesto?.nivel_inductor,decision:x.decision})),[['actividad','Actividad'],['actual','Actual'],['ra','R² ajustado'],['na','Nivel'],['propuesto','Propuesto'],['rp','R² ajustado'],['np','Nivel'],['decision','Propuesta']]);
+  }
   function render(r,empresa) {
     resultadoActual = r;
+    pintarK7(r);
     planta(r);
     propuestasPorDecisor(r,empresa); pintarDecidir(r); pintarMargenCapas(r);
     const est=r.estrategico||{}, coq=est.coq||{}, gobierno=est.gobierno_dato||{};

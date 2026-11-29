@@ -147,3 +147,21 @@ def analizar_libro(libro, resultado, hechos, par, previos, por_periodo, estimaci
                     if t.get('raiz'):
                         traces.append({'objeto':oid,'elemento':e,'origen':t['origen'],'monto':float(t['monto_atribuido']),'raiz':True})
     return calcular(resultado['objetos'], amounts, traces, resources, resultado['propuestas'], history, gastos_fijos)
+
+
+def fracciones_publicadas(recursos, regresiones):
+    """K2-3: misma clasificación de calcular(), reutilizando sus regresiones del período."""
+    fracciones, faltantes = {}, []
+    for r in recursos:
+        cod = str(r['REC_COD']); modo = str(r.get('REC_COMPORT') or '').strip().upper()
+        if modo == 'V': f = 1.0
+        elif modo == 'F': f = 0.0
+        elif modo == 'M': f = float(r['REC_PCT_VAR'])/100
+        else:
+            reg = regresiones.get(cod, {})
+            f = reg.get('fraccion_variable', 0.0)
+            if reg.get('r2') is None or reg['r2'] < .7:
+                if str(r.get('REC_COMP') or '').upper() != 'S':
+                    faltantes.append(f'clasificación variable de {cod}: sin REC_COMPORT ni regresión sustentada')
+        fracciones[cod] = f
+    return fracciones, faltantes

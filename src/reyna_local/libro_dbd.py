@@ -16,7 +16,7 @@ VERSION = "1.0-MN01"
 # tablas que la empresa debe llenar (las demás son configuración del método o salidas del sistema)
 OBLIGATORIAS = ["EMPRESA", "PERIODO", "OBJETO", "RECURSO", "TIPO_RECURSO", "EVENTO", "LINEA", "REGLA_REPARTO", "CRITERIO", "MEDIDA", "VENTA"]
 OPCIONALES = ["CENTRO", "ACTIVIDAD", "KARDEX", "CLIENTE", "BLOQUE"]
-COLUMNAS_OPCIONALES = {"ACT_NIVEL", "REC_COMPORT", "REC_PCT_VAR", "REC_CTRL", "REC_EVIT", "REC_COQ", "CRI_RESP", "CRI_EVID"}     # Modelo 3 (Oria): vacío = actividad operativa; los libros anteriores siguen válidos
+COLUMNAS_OPCIONALES = {"ACT_NIVEL", "REC_COMPORT", "REC_PCT_VAR", "REC_CTRL", "REC_EVIT", "REC_COQ", "CRI_RESP", "CRI_EVID", "IPR_CAN", "IPR_AVA"}     # Modelo 3 (Oria): vacío = actividad operativa; los libros anteriores siguen válidos
 # C38-1: dominio de TRE_ELE. Elementos de costo MD/MAT, PD/MOD, SD, IND; PT (producto terminado inventariable de la
 # plantilla) y CAP (cargos capitalizables en compras) se conservan: no son reparto directo pero no se pierden.
 ELEMENTOS_RECURSO = frozenset({"MD", "MAT", "PD", "MOD", "SD", "IND", "PT", "CAP"})
@@ -122,6 +122,24 @@ def validar(libro):
                 detalle = ", ".join(f"{c} «{v}»" for c, v in zip(columnas, valores))
                 err.append(f"Hoja {nombre}, fila {fila['_fila_excel']}: clave {detalle} repetida (ya está en la fila {vistas[llave]}).")
             else: vistas[llave] = fila["_fila_excel"]
+    # K2-1: las columnas nuevas son opcionales para los libros históricos.
+    cantidades_wip = {}
+    for fila in g("INV_PROCESO"):
+        clave = tuple(fila.get(k) for k in ("IPR_EMP", "IPR_PER", "IPR_OBJ"))
+        cantidad, avance = fila.get("IPR_CAN"), fila.get("IPR_AVA")
+        if cantidad not in (None, ""):
+            if not _num(cantidad) or cantidad < 0:
+                err.append(f"INV_PROCESO {clave}: IPR_CAN debe ser no negativo y finito")
+            elif clave in cantidades_wip and cantidades_wip[clave] != cantidad:
+                err.append(f"INV_PROCESO {clave}: IPR_CAN no coincide entre elementos")
+            else:
+                cantidades_wip[clave] = cantidad
+        if avance not in (None, "") and (not _num(avance) or not 0 <= avance <= 1):
+            err.append(f"INV_PROCESO {clave}: IPR_AVA debe estar entre 0 y 1")
+    for fila in g("INV_PROCESO"):
+        clave = tuple(fila.get(k) for k in ("IPR_EMP", "IPR_PER", "IPR_OBJ"))
+        if clave in cantidades_wip and fila.get("IPR_CAN") in (None, ""):
+            err.append(f"INV_PROCESO {clave}: falta IPR_CAN en una fila de elemento")
     emp = [r["EMP_COD"] for r in g("EMPRESA")]
     if len(emp) != 1: err.append("Hoja EMPRESA: debe tener exactamente una empresa.")
     pers = {str(r["PER_COD"]) for r in g("PERIODO")}

@@ -459,6 +459,10 @@ class ReynaHandler(BaseHTTPRequestHandler):
                 if (validar(result) or result.get('periodo_actual') != per or result.get('sintesis') != 'REAL'
                         or len(data['EMPRESA']) != 1 or result['empresa'].get('codigo') != data['EMPRESA'][0].get('EMP_COD')):
                     raise ValueError('Resultado publicado incompatible con el periodo o la empresa.')
+                if es_pedido and "componentes" in body:
+                    from .pedido import cotizar_componentes
+                    self._json(HTTPStatus.OK, cotizar_componentes(libro,result,data["MEDIDA"],body))
+                    return
                 if es_pedido:
                     from openpyxl import load_workbook
                     from .recetas_pedido import leer_familias_de_libro, resolver_parametros
@@ -584,7 +588,7 @@ class ReynaHandler(BaseHTTPRequestHandler):
                                                body.get('precio_mercado'), body.get('margen_objetivo'), int(body['meses']), int(body.get('intervalo') or 3),
                                                body.get('curva') or 'pareja', body.get('contrato') or 'CERRADO', familia=body.get('familia'), unidades=body.get('unidades'))
                 elif not es_pedido:
-                    quote = cotizar(result, data['MEDIDA'], body.get('actividades'), body.get('materiales'), body.get('precio_mercado'), body.get('margen_objetivo'), producto=body.get('producto'), carpeta_aprendizaje=store.root, empresa_aprendizaje=empresa)
+                    quote = cotizar(result, data['MEDIDA'], body.get('actividades'), body.get('materiales'), body.get('precio_mercado'), body.get('margen_objetivo'), producto=body.get('producto'), carpeta_aprendizaje=store.root, empresa_aprendizaje=empresa,recurrente=body.get("recurrente",False))
                 if sin_precio:
                     quote.update(precio_mercado=None, costo_objetivo=None, brecha=None)
                     quote.setdefault('avisos', []).append('Sin precio de mercado: el costo es válido; objetivo y brecha no se calculan.')

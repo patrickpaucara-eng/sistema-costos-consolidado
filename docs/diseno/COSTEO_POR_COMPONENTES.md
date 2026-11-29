@@ -66,6 +66,9 @@ Revisé el libro DBD vigente: **los campos ya existen y ningún código los usa*
 - C42-2 a C42-4 siguen después de la MN 01.
 
 ## 4. Ampliación validada (29-nov): costeo por procesos integrado en las OT
+
+**29-nov-2026 — autorizado por Claude, K2-1:** `INV_PROCESO.IPR_CAN` (unidades físicas al cierre, iguales por objeto/período/elemento) e `IPR_AVA` (avance de cada elemento entre 0 y 1). Si falta avance: MD=1 y otros=0.5, SUPUESTO explícito. No se crea entidad.
+
 **Propuesta del dueño:** el **proceso** es otro objeto de costo del mismo mecanismo. A la orden solo le importa el resultado del proceso, no cómo se calculó; el usuario sí puede ver el detalle.
 - **Proceso** = objeto de costo del período en un centro productivo continuo. Recibe recursos y actividades por el mismo reparto P1–P7.
 - Al cierre se calcula su costo unitario con **producción equivalente** (promedio ponderado) y con merma normal o anormal.

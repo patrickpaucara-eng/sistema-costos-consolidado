@@ -223,6 +223,9 @@ def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido, estimacio
         },
         "recomendacion_precio": recomendacion,
     }
+    if "planeamiento" in resultado and not meses:
+        from .capacidad import escenario,piso_lineas
+        salida["capacidad"] = escenario(resultado,actividades,piso_lineas(resultado,base["lineas"],producto),costo_abc,pedido.get("recurrente",False))
     if estimacion is not None:
         salida["metodo_cantidades"] = "ATRIBUTOS"
         salida["atributos"] = estimacion["atributos"]
@@ -237,3 +240,84 @@ def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido, estimacio
             "limite": "Sin P05–P95: la regla de ingeniería no tiene error medido. Fuera del rango de la historia la regla aprendida extrapola.",
         }
     return salida
+
+
+def cotizar_componentes(libro, resultado, medidas, pedido):
+    """K4: cantidades totales solicitadas; componentes valorizados una sola vez.
+    Carga de fabricación explota las recetas, sin sumar sus costos nuevamente.
+    """
+    from collections import defaultdict
+    from .cotizador import cotizar
+    from .capacidad import escenario, piso_lineas
+    c=resultado.get('costos_relevantes') or {}; p=resultado.get('planeamiento') or {}
+    if not p: raise ValueError('Falta C39 para cotizar componentes')
+    items=pedido.get('componentes');
+    if not isinstance(items,list) or not items: raise ValueError('Indica componentes y cantidades')
+    unit={x['producto']:x for x in p['costos_unitarios']}; alias=c['aliases']; recetas=defaultdict(list)
+    for x in p['recetas']: recetas[x['producto']].append(x)
+    # Los coproductos de una colada comparten horas: el lote necesario es el máximo
+    # de las demandas/ratios, no la suma de dos recetas de fundición.
+    from .niveles import _leer
+    salidas=defaultdict(dict)
+    for f in _leer(libro,['PRODUCTO_PT'])['PRODUCTO_PT']:
+        salidas[f['PPT_PRO']][f['PPT_REC']]=float(f.get('PPT_UPT') or 1)
+    conjuntos={rec:(prod,ratio) for prod,rs in salidas.items() if len(rs)>1 for rec,ratio in rs.items()}
+    demanda_conjunta=defaultdict(lambda:defaultdict(float))
+    horas=defaultdict(float); avisos=[]; lineas=[]; piso=0.; completo=0.; preliminar=False; piso_conocido=True
+    def carga(cod,q,camino):
+        if cod in camino: raise ValueError('Ciclo de receta')
+        for x in recetas[cod]:
+            n=q*x['cantidad']*(1+x['merma'])
+            if x['tipo']=='ACTIVIDAD': horas[x['insumo']]+=n
+            elif x['tipo']=='COMPONENTE':
+                if x['insumo'] in recetas: carga(x['insumo'],n,camino|{cod})
+                elif x['insumo'] in conjuntos:
+                    pr,ratio=conjuntos[x['insumo']]; demanda_conjunta[pr][x['insumo']]+=n/ratio
+                else: avisos.append(f"{x['insumo']}: falta receta independiente para carga interna")
+    for it in items:
+        if isinstance(it,(list,tuple)) and len(it)==2: it={'componente':it[0],'cantidad':it[1]}
+        if not isinstance(it,dict): raise ValueError('Componente inválido')
+        nombre=it.get('componente') or it.get('variante'); cod=alias.get(nombre,nombre); q=_number(it.get('cantidad'),'Cantidad de componente',False)
+        if cod in unit:
+            u=unit[cod]; monto=q*u['completo']; piso+=q*(u['variable']+u['fijo_especifico']); completo+=monto
+            lineas.append(dict(tipo='componente',codigo=cod,cantidad=q,tasa=u['completo'],importe=round(monto,2),fuente='REAL'))
+            if it.get('fabricar',True):
+                if cod in recetas: carga(cod,q,set())
+                elif cod in conjuntos:
+                    pr,ratio=conjuntos[cod]; demanda_conjunta[pr][cod]+=q/ratio
+                else: avisos.append(f'{cod}: sin receta de fabricación interna')
+        else:
+            from openpyxl import load_workbook
+            from .atributos import leer_modelos, leer_historia, resolver_atributos, estimar, K_CREDIBILIDAD
+            wb=load_workbook(libro,read_only=True,data_only=True)
+            try:
+                modelos=leer_modelos(wb); fam=it.get('familia') or nombre
+                if fam not in modelos: raise ValueError(f'{nombre}: sin costo REAL ni familia ATR')
+                mod=modelos[fam]; at,_=resolver_atributos(mod,it.get('atributos') or {},it.get('items') or []); est=estimar(mod,leer_historia(wb,mod),at,it.get('credibilidad_k',K_CREDIBILIDAD))
+            finally: wb.close()
+            # ATR con ítems explícitos ya devuelve cantidades agregadas. Sin ítems,
+            # los atributos describen una unidad y se escalan a la cantidad pedida.
+            if it.get('items') and len(it['items'])!=q: raise ValueError('Cantidad no coincide con ítems ATR')
+            escala=1 if it.get('items') else q
+            aa,mm=_mapear_inductores({k:v*escala for k,v in est['cantidades'].items()},resultado)
+            base=cotizar(resultado,medidas,aa,mm,0,0,producto=nombre); monto=base['costo_pedido']; completo+=monto
+            pi=piso_lineas(resultado,base['lineas'],nombre); piso_conocido=piso_conocido and pi is not None; piso+=pi or 0
+            if it.get('fabricar', True):
+                for a,v in aa.items(): horas[a]+=v
+            avisos.extend(est['avisos'])
+            lineas.append(dict(tipo='componente',codigo=nombre,cantidad=q,tasa=monto/q,importe=monto,fuente='PRELIMINAR ATR',credibilidad=est['k'],detalle=est['lineas'])); preliminar=True
+    for pr,dem in list(demanda_conjunta.items()):
+        if pr in recetas: carga(pr,max(dem.values()),set())
+        else: avisos.append(f'{pr}: sin receta de proceso conjunto')
+    propias=pedido.get('actividades') or {}; mat=pedido.get('materiales') or {}
+    base=cotizar(resultado,medidas,propias,mat,pedido.get('precio_mercado') or 0,pedido.get('margen_objetivo') or 0,producto=pedido.get('producto'))
+    completo+=base['costo_pedido']; lineas+=base['lineas']; pi=piso_lineas(resultado,base['lineas'],pedido.get('producto')); piso_conocido=piso_conocido and pi is not None; piso+=pi or 0
+    for a,v in propias.items(): horas[a]+=_number(v,a)
+    cap=escenario(resultado,horas,piso if piso_conocido else None,completo,pedido.get('recurrente',False))
+    if c.get('faltantes'):
+        cap['avisos_clasificacion']=c['faltantes']
+        if not pedido.get('recurrente',False):
+            cap.update(escenario='NO_DISPONIBLE',precio_minimo=None,margen_sacrificado=None)
+            cap['faltantes']+=c['faltantes']
+    if avisos and not pedido.get('recurrente',False): cap.update(escenario='NO_DISPONIBLE',precio_minimo=None,margen_sacrificado=None); cap['faltantes']+=avisos
+    return dict(estado='PRELIMINAR' if preliminar or avisos or cap['precio_minimo'] is None else 'CALCULADA',cotizacion_firme=False,periodo_base=resultado['periodo_actual'],producto=pedido.get('producto'),costo_abc=round(completo,2),costo_pedido=round(completo,2),lineas=lineas,horas= dict(horas),capacidad=cap,avisos=avisos+base['avisos'])

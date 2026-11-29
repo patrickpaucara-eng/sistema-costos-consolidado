@@ -401,13 +401,15 @@ def correr(hechos, parametros, previos):
                                      monto=sum(m_ocio.values(), D(0)), por_elemento=dict(m_ocio)))
         despues = sum(sum(v.values()) for v in saldo.values())
         if abs(despues - antes) > D("1e-12"): raise Rechazo(f"I1: la etapa {et} no conserva ({antes} → {despues})")
+    detalle_procesos = {}
     inventario = _liquidar_componentes(saldo, aristas, (comp.get("PRODUCTORES") or {}).get(per) or {},
-                                       (comp.get("PROCESOS") or {}).get(per) or {})   # K1
+                                       (comp.get("PROCESOS") or {}).get(per) or {}, detalle_procesos)   # K1
     varados = [(n, sum(v.values())) for n, v in saldo.items() if n[0] in ("CEN", "ACT", "REC") and any(abs(x) > D("1e-12") for x in v.values())]
     if varados: raise Rechazo("R-53: monto varado en " + ", ".join(f"{n[1]} ({red(m)})" for n, m in sorted(varados)))
     final = {n[1]: dict(v) for n, v in saldo.items() if n[0] == "OBJ"}
     resumen = dict(propio=propio, recibido=recibido, distribuido=distrib, ocio=ocio_gen, reciproco=reciproco_pub)
     if est: resumen["estandar"] = list(detalle_est.values())
+    if detalle_procesos: resumen["procesos"] = detalle_procesos
     if comp:
         resumen["inventario_componentes"] = inventario
         resumen["origen_componentes"] = {k: {e: dict(v) for e, v in por.items()} for k, por in origen_comp.items()}
@@ -447,59 +449,78 @@ def _partir_estandar(a, q, base, le, nivel_est, causada, detalle, clave, uso, ca
     return trozos
 
 
-def _pesos_proceso(saldo, config):
-    """Oria SEM 05/06: producción equivalente y liquidación de un proceso cerrado.
-
-    La función pura determina las proporciones; el reparto conserva los Decimal
-    originales por elemento para no introducir residuos binarios en I1/K2.
-    """
+def _costear_proceso(saldo, config):
+    """Oria SEM 05/06 y Horngren cap.18: producción equivalente por elemento."""
     from reyna_local import procesos
-    montos = {e: float(m) for e, m in saldo.items()
-              if separar(e)[0] in PROD_BASE and separar(e)[1] == "NORMAL"}
-    if not montos:
-        montos = {"MD": 0.0}
-    avances = {e: {"avance_final": 0} for e in montos}
-    cantidad = config["unidades"]
-    resultado = procesos.costear_objeto_proceso(
-        config["objeto"], config["periodo"], montos, [],
-        {"iniciadas": cantidad, "terminadas": cantidad}, avances,
-        recurso=config["conjuntos"][0]["codigo"],
-        conjuntos=config["conjuntos"] if len(config["conjuntos"]) > 1 else None, base=config["base"])
-    liquidacion = resultado["liquidacion"]
-    if len(config["conjuntos"]) == 1:
-        return {config["conjuntos"][0]["codigo"]: D(1)}
-    if resultado["resultado"]["costo_terminadas"] == 0:
-        liquidacion = procesos.repartir_conjuntos(1, config["conjuntos"], config["base"])
-        return {f["codigo"]: D(str(f["costo"])) for f in liquidacion}
-    return {f["recurso"]: D(str(f["costo"])) for f in liquidacion}
+    montos = {e: float(m) for e,m in saldo.items() if e in PROD_BASE}
+    inicial = config.get("inv_inicial", [])
+    nombres = set(montos) | {f["IPR_ELE"] for f in inicial}
+    if not nombres: montos = {"MD": 0.0}; nombres = set(montos)
+    avances = {}; supuestos = []
+    for e in sorted(nombres):
+        avances[e] = {}
+        for tipo in ("final", "inicial"):
+            v = config["avances_"+tipo].get(e)
+            if v in (None, ""):
+                v = 1.0 if e == "MD" else 0.5
+                if config["flujo"][tipo]: supuestos.append(f"SUPUESTO: avance {tipo} {e}={v}")
+            avances[e]["avance_"+tipo] = float(v)
+    resultado = procesos.costear_objeto_proceso(config["objeto"], config["periodo"], montos, inicial,
+                  config["flujo"], avances, metodo=config["metodo"], recurso=config["conjuntos"][0]["codigo"],
+                  conjuntos=config["conjuntos"] if len(config["conjuntos"]) > 1 else None, base=config["base"])
+    for f in resultado["inv_proceso"]:
+        f.update(IPR_CAN=config["flujo"]["final"], IPR_AVA=avances[f["IPR_ELE"]]["avance_final"])
+    resultado["supuestos"] = supuestos
+    return resultado
 
 
-def _liquidar_componentes(saldo, aristas, productores, procesos=None):
-    """K1 · liquidación del componente: el costo de producción NORMAL (MD, PD, SD, CIF) de la orden que lo produjo pasa a
-    existencias del recurso componente (nodo INV), repartido entre sus salidas por unidades. Pérdida, ocio, ineficiencia y
-    gastos del periodo se quedan en la orden (NIC 2 §16; Horngren: la merma anormal no se transfiere). Conserva (I1)."""
+def _liquidar_componentes(saldo, aristas, productores, procesos=None, detalle=None):
+    """K1/K2-1: transfiere solo terminadas; WIP queda en proceso y pérdida anormal en resultados."""
     if not productores: return {}
-    procesos = procesos or {}
+    procesos = procesos or {}; detalle = {} if detalle is None else detalle
+    # El saldo inicial es una entrada del período distinta de los recursos consumidos.
+    for o, config in procesos.items():
+        n = ("OBJ", str(o))
+        resultado = _costear_proceso(saldo[n], config); detalle[o] = resultado
+        for f in config.get("inv_inicial", []):
+            e = f["IPR_ELE"]; m = _d(f["IPR_VAL"])
+            saldo[n][e] += m
+            if m: aristas.append(dict(etapa="IPR", origen=config["anterior"][1], periodo_anterior=config["anterior"][0], org_tipo="IPR", org_ele=e, destino=str(o), nivel="OBJ",
+                                     elemento=e, criterio="INVENTARIO_INICIAL", medida=D(1), total=D(1), monto=m, naturaleza="NORMAL"))
     antes = sum(sum(v.values()) for v in saldo.values()); inv = defaultdict(lambda: defaultdict(D))
     for o in sorted(productores):
-        n = ("OBJ", str(o)); sal = [(str(rc), _d(w)) for rc, w in productores[o] if _d(w) > 0]
-        T = sum(w for _, w in sal)
-        if not sal or T == 0: continue
-        pesos = _pesos_proceso(saldo[n], procesos[o]) if o in procesos else dict(sal)
+        n = ("OBJ", str(o)); sal = [(str(rc), _d(w)) for rc,w in productores[o] if _d(w)>0]
+        if not sal: continue
+        config = procesos.get(o); res = detalle.get(o)
+        pesos = dict(sal)
+        if config and len(sal)>1:
+            from reyna_local.procesos import repartir_conjuntos
+            pesos = {f["codigo"]: _d(f["peso"]) for f in repartir_conjuntos(1, config["conjuntos"], config["base"])}
         total_pesos = sum(pesos.values(), D(0))
         for e in sorted(saldo.get(n, {})):
             b, nat = separar(e); m = saldo[n][e]
-            if nat != "NORMAL" or b not in PROD_BASE or m == 0: continue
-            for rc, w in sal:
-                x = m * pesos[rc] / total_pesos
+            if nat != "NORMAL" or b not in PROD_BASE or not m: continue
+            transferir = m
+            if res:
+                ele = res["resultado"]["elementos"][e]
+                total = ele["costo_total"]
+                transferir = m * _d(ele["terminadas"]) / _d(total) if total else D(0)
+                perdida = m * _d(ele["perdida_anormal"]) / _d(total) if total else D(0)
+                if perdida:
+                    etiqueta_perdida = etiqueta(e,"PERDIDA")
+                    saldo[n][etiqueta_perdida] += perdida
+                    aristas.append(dict(etapa="K1_PERDIDA", origen=str(o), org_tipo="OBJ", org_ele=e, destino=str(o), nivel="OBJ", elemento=etiqueta_perdida,
+                                        criterio="MERMA_ANORMAL", medida=D(1), total=D(1), monto=perdida, naturaleza="PERDIDA"))
+                    saldo[n][e] -= perdida
+            for rc,w in sal:
+                x = transferir * pesos[rc] / total_pesos
                 saldo[("INV", rc)][e] += x; inv[rc][e] += x
                 aristas.append(dict(etapa="K1", origen=str(o), org_tipo="OBJ", org_ele=e, destino=rc, nivel="INV", elemento=e,
-                                    criterio=procesos[o]["base"] if o in procesos else "LIQUIDACION",
-                                    medida=pesos[rc], total=total_pesos, monto=x, naturaleza="NORMAL"))
-            saldo[n][e] = D(0)
+                                    criterio=config["base"] if config else "LIQUIDACION", medida=pesos[rc], total=total_pesos, monto=x, naturaleza="NORMAL"))
+            saldo[n][e] -= transferir
     despues = sum(sum(v.values()) for v in saldo.values())
     if abs(despues - antes) > D("1e-12"): raise Rechazo(f"I1: la liquidación de componentes no conserva ({antes} → {despues})")
-    return {rc: dict(v) for rc, v in inv.items()}
+    return {rc:dict(v) for rc,v in inv.items()}
 
 
 def calcular(hechos, parametros, previos):
@@ -574,16 +595,21 @@ def trazar_aristas(aristas, semillas):
     for k, v in semillas.items(): share[k] = v
     salida = defaultdict(D)
     for a in aristas: salida[((a["org_tipo"], a["origen"]), a["org_ele"])] += a["monto"]
+    # Un proceso puede conservar WIP; al retroceder desde una salida, el denominador es todo lo recibido.
+    entrada_obj = defaultdict(D)
+    for a in aristas:
+        if a["nivel"] == "OBJ": entrada_obj[(("OBJ", a["destino"]), a["elemento"])] += a["monto"]
     lineas = []
     for a in reversed(aristas):
         s_ = share.get(((a["nivel"], a["destino"]), a["elemento"]), D(0))
         if s_ == 0: continue
         org = ((a["org_tipo"], a["origen"]), a["org_ele"])
         att = a["monto"] * s_
-        share[org] += att / salida[org]
+        share[org] += att / (entrada_obj[org] if org[0][0] == "OBJ" and entrada_obj[org] > salida[org] else salida[org])
         lineas.append(dict(etapa=a["etapa"], origen=a["origen"], destino=a["destino"], elemento=a["elemento"], criterio=a["criterio"],
                            cantidad_destino=a["medida"], total_criterio=a["total"], tasa=(a["monto"] / a["medida"]) if a["medida"] else D(0),
-                           monto_atribuido=att, raiz=a["org_tipo"] == "REC",
+                           monto_atribuido=att, raiz=a["org_tipo"] in ("REC", "IPR"),
+                           **({"periodo_anterior": a["periodo_anterior"]} if "periodo_anterior" in a else {}),
                            hechos_fuente=([f"LINEA:{a['origen']}"] if a["org_tipo"] == "REC" else []) +
                                          ([f"MEDIDA:{a['criterio']}|{a['destino']}"] if a["criterio"] not in ("CONSUMO", "DOCUMENTO") else [])))
     lineas.reverse()
