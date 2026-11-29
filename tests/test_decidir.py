@@ -44,3 +44,22 @@ def test_casos_de_decision():
 def test_sin_clasificacion_declarada_se_marca_supuesto():
     p = D.panel(_r(), [dict(REC_COD="MAT", elemento="MD"), dict(REC_COD="MOD", elemento="PD"), dict(REC_COD="LUZ", elemento="IND")])
     assert set(p["recursos_supuestos"]) == {"MAT", "MOD", "LUZ"}
+
+
+def _r_componente():
+    """K5. Componente MOTOR: 50 u; MAT 2,500 (V), MOD 1,000 (F, evitable), LUZ 500 (F, no evitable) → CV 50/u, CF evitable 1,000."""
+    t = lambda rec, m, ele: dict(objeto="OT-MOTOR", elemento=ele, origen=rec, monto=m, raiz=True)
+    return dict(objetos=[dict(codigo="OT-MOTOR", producto="MOTOR", cantidad=50, ingreso=0, md=2500, mod=1000, cif=500)],
+                trazas=[t("MAT", 2500, "MD"), t("MOD", 1000, "PD"), t("LUZ", 500, "CIF")])
+
+
+def test_producir_o_tercerizar_componente():
+    rec = [dict(REC_COD="MAT", REC_COMPORT="V"), dict(REC_COD="MOD", REC_COMPORT="F", REC_EVIT="S"), dict(REC_COD="LUZ", REC_COMPORT="F")]
+    r = D.producir_o_tercerizar_componente(_r_componente(), rec, "MOTOR", precio_compra=70)
+    # producir = 50×50 + 1,000 = 3,500 ; comprar = 70×50 = 3,500 → empate: no conviene cambiar
+    assert (r["cv_unitario"], r["cf_evitable"], r["costo_producir"], r["costo_comprar"], r["ahorro_tercerizar"], r["decision"]) == (50.0, 1000.0, 3500.0, 3500.0, 0.0, "PRODUCIR")
+    r = D.producir_o_tercerizar_componente(_r_componente(), rec, "MOTOR", 65, unidades=40, costo_transicion=100)
+    # producir = 50×40 + 1,000 = 3,000 ; comprar = 65×40 + 100 = 2,700 → tercerizar ahorra 300
+    assert (r["costo_producir"], r["costo_comprar"], r["ahorro_tercerizar"], r["decision"]) == (3000.0, 2700.0, 300.0, "TERCERIZAR")
+    assert r["recursos_supuestos"] == [] and r["componente"] == "MOTOR"
+    with pytest.raises(ValueError): D.producir_o_tercerizar_componente(_r_componente(), rec, "NO_EXISTE", 10)
