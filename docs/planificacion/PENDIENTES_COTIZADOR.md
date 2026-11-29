@@ -10,3 +10,16 @@ Origen: evaluación del modelo de cotización por atributos (DeepSeek) en `docs/
 | C42-4 | **Registro del cotizador**: quién cotizó, qué ajustó a mano y por qué; medir el sesgo humano frente al modelo. | Cierra el ciclo de aprendizaje; alimenta C41. | Después de la MN 01 |
 
 No adoptar: GBM cuantílico/SHAP (SERVITEC tiene unas 16 órdenes; con pocos datos manda el modelo lineal) ni las cifras de las 142 OT del documento (inventadas). Las actividades siguen siendo necesarias: atributos → horas por actividad → costo.
+
+## Planteados el 28-nov (sin aprobar; no se toca código)
+
+| Id | Qué | Estado |
+|---|---|---|
+| E52 | Sin familias, el indicador de tres pasos (Qué pide · Resultado · Aceptar) queda visible pero la cotización por actividades no pasa por ellos. Ocultarlo o llevar esa cotización a Resultado/Aceptar; verificar que «Aceptar» cree la OT. | Hallazgo del dueño |
+| C43-1 | Ficha estadística por actividad: n, R², pendiente con intervalo (bootstrap), error fuera de muestra (dejar un mes fuera), semáforo (sin datos n<6 · débil · sustentado). | Planteado |
+| C43-2 | Prueba central: costo por orden ABC (Oria) contra tasa única tradicional (CIF ÷ horas MOD), mismas órdenes, error fuera de muestra (MAE/WAPE, marco C41) y distorsión por producto. | Planteado; falta decidir la base del tradicional |
+| C43-3 | Curva de aprendizaje: error ABC y tradicional contra meses de historia. | Planteado |
+| C43-4 | Escalera de evidencia para la monografía: mes 1 causal por juicio · 6+ meses R² y pendiente con intervalo · 12+ meses comparación de inductores. | Planteado |
+| C44 | Cotizador con dos cifras: piso (variable + fijos específicos [+ margen sacrificado]) y costo ABC completo; escenario elegido por el sistema según horas libres de cada actividad (capacidad práctica − comprometida) frente a las del pedido. Une Cotizador y Decidir (E41). Horas extra con recargo = R35, aún sin datos. | Planteado |
+
+Mapa visual: `docs/diagramas/mapa-cotizar.html`.
