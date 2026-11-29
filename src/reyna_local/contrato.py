@@ -47,6 +47,10 @@ def validar(r):
                     finales = sum(x['monto'] for x in g['envios'] if not x.get('par'))
                     if abs(finales - sum(c['propio'] for c in g['centros'])) > 0.05 * max(1, len(g['envios'])):
                         e.append(f"reciproco {g['etapa']}: lo enviado a destinos finales ≠ Σ costo propio")
+    if 'fundamento' in r:                                # R1: opcional
+        fu = r['fundamento']
+        if not isinstance(fu, dict) or not isinstance(fu.get('actividades'), list) or not isinstance(fu.get('materiales'), list):
+            e.append('fundamento: estructura incompleta')
     if 'costeo_variable' in r:
         cv = r['costeo_variable']
         if not isinstance(cv, dict) or any(k not in cv for k in ('productos', 'fijos_periodo', 'punto_equilibrio_ventas', 'regresiones', 'no_controlables')):

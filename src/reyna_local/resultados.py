@@ -242,6 +242,11 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     r['costeo_variable'], r['propuestas'] = CV.analizar_libro(libro, r, h, par, prev, por_per, est, inc, nats)
     from reyna_local import estrategico as E
     r['estrategico'] = E.desde_libro(r, libro)
+    try:                                                   # R1: ficha de fundamento (solo lectura; no cambia costos)
+        from reyna_local import fundamento as FUN
+        r['fundamento'] = FUN.construir(libro, h, emp, periodo, prev, r)
+    except Exception as e:
+        r['fundamento'] = dict(error=str(e), actividades=[], materiales=[])
     from reyna_local.aprendizaje import aplicar as aplicar_aprendizaje
     return aplicar_aprendizaje(r, libro, series, pro, h, par, prev, por_per, est, inc, nats)
 

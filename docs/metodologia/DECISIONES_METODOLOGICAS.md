@@ -57,3 +57,6 @@ R-02 del proyecto sigue vigente: una afirmación de una IA sin fuente verificabl
 
 ## Pendiente de completar
 Faltan por revisar las decisiones antiguas que puedan estar dentro de las OT C01–C36. Hay que leer `ordenes/` y agregar aquí cualquier decisión de método que no figure (por ejemplo: costo normal, tramos, NIIF 18).
+
+## Agregadas el 28-nov (R1, ficha de fundamento)
+| M30 | Prueba de proporcionalidad por actividad | Regresión costo de la actividad ~ cantidad del criterio, mes a mes, con R² ajustado e intervalo 95 % de la pendiente; nivel «sustentado» exige R² ajustado ≥ 0.70 y pendiente positiva con certeza 95 %; si el costo no varía entre meses (fijo) se informa que no se puede medir | Asumir proporcionalidad | Oria-caso (método): SEM 03 MINCUAD, reproducido al 1e-8 en `tests/test_r1_fundamento.py`. Umbrales: Nuestra | `fundamento.py` | Si el costo de la actividad es fijo en el mes, ¿cómo prueba usted la proporcionalidad del criterio? |
