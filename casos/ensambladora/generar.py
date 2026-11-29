@@ -31,10 +31,10 @@ CORRELACIONES SEMBRADAS (inductor verdadero por actividad; el costo de la activi
                     ahí sirve el compuesto B·C; en ARMAR_MOT y ENSAMBLAR solo P acompaña)
   El inductor verdadero explica R² ≥ 0.9 y supera al segundo mejor por ≥ 0.15 (lo verifica tests/test_k6_ensambladora.py).
 
-LO QUE ESTE LIBRO ESPERA DE K1 (el motor actual NO lo calcula: solo se carga y se valida)
+LO QUE ESTE LIBRO ESPERA DE K1 (integración por niveles)
   1. Niveles derivados del grafo OBJETO.OBJ_PRO → COMPONENTE.CMP_REC → PRODUCTO_PT.PPT_REC/PPT_PRO, ciclo = error.
-  2. La salida de cada OT COMPONENTE/PROCESO entra al kardex por su liquidación (no hay T18/T23 en el libro) y la T15 del padre
-     (línea sin valor) se valora con el costo unitario del componente del mismo período; no hay REGLA_REPARTO P1 para CMP_*.
+  2. La salida de cada OT COMPONENTE/PROCESO entra al kardex por su liquidación (T18 con valor provisional cero) y la T15 del padre
+     (línea sin valor) se valora con el costo unitario del componente del mismo período; P1 usa CONSUMO también para CMP_*.
   3. Proceso con conjuntos: el costo de FUNDICION se reparte entre CMP_BLOQUE_ALU y CMP_CULATA_ALU; este libro NO declara el
      parámetro «VNR o unidades físicas» (K1/P1 define su nombre); los precios VNR están en TARIFA (TAR_TIPO = 'VNR').
   4. MEDIDA con MED_NIVEL 'EST'/'EST_E' no pertenece al reparto: no debe sumarse a las medidas reales del criterio.
@@ -230,7 +230,8 @@ def generar(plantilla, salida):
             criterios[cod] = 1; put('CRITERIO', CRI_COD=cod, CRI_DES=des, CRI_UNI=uni, CRI_ACTIVO='S')
     def regla(etapa, origen, crit, fuente='Diseño K6 (SUPUESTO)'):
         put('REGLA_REPARTO', RRE_ETAPA=etapa, RRE_ORIGEN=origen, RRE_CRIT=crit, RRE_DESDE=19000101, RRE_FUENTE=fuente); criterio(crit, crit, 'h')
-    for mat in MATERIALES: regla('P1', mat, 'CONSUMO')
+    for mat in list(MATERIALES) + list(recursos_cmp.values()) + [r[0] for r in CONJUNTOS]:
+        regla('P1', mat, 'CONSUMO')
     regla('P2', 'MOD', 'HORAS_MOD')
     for rec, crit in [('ALQ', 'DIST_ALQ'), ('ENE', 'DIST_ENE'), ('SUP', 'DIST_SUP'), ('DEP_MAQ', 'DIST_DEP'), ('ADM01', 'DIR_ADM')]: regla('P4A', rec, crit)
     regla('P4B', 'CA_MANT', 'MANT')
@@ -271,7 +272,7 @@ def generar(plantilla, salida):
         put('PERIODO', PER_COD=per, PER_INI=int(f'{ANIO}{m:02d}01'), PER_FIN=int(f'{ANIO}{m:02d}{_fin(m)}'), PER_EST='A')
         fin = int(f'{ANIO}{m:02d}{_fin(m)}')
         for ot in [PROCESO] + COMPONENTES + list(PRODUCTOS):
-            termina = fin if ot in PRODUCTOS else int(f'{ANIO}{m:02d}{12 if ot == PROCESO else 20}')
+            termina = fin if ot in PRODUCTOS else int(f'{ANIO}{m:02d}{12 if ot in (PROCESO, "RECUBRIMIENTO") else 20}')
             put('OBJETO', OBJ_NUM=ot_de(ot, per), OBJ_PRO=ot, OBJ_CAN=n[ot], OBJ_EST='T', OBJ_TIPO=tipo_ot(ot), OBJ_FEC_TER=termina)
         for i, (prod, (linea, pvp, *_r, cli)) in enumerate(PRODUCTOS.items(), 1):
             put('VENTA', VTA_EVE=m, VTA_LIN=i, VTA_PER=per, VTA_CLI=cli, VTA_REC=prod, VTA_CAN=n[prod],
@@ -285,13 +286,21 @@ def generar(plantilla, salida):
             eid, fecha = evento(per, 3, 'T14'); q = round(total_mat[(m, mat)] * 1.03, 3); p = precio(mat, m)
             put('LINEA', LIN_EVE=eid, LIN_NUM=1, LIN_REC=mat, LIN_CAN=q, LIN_CU_DOC=p, LIN_MTO=round(q * p, 2), LIN_EXC=0)
             put('KARDEX', KDX_EVE=eid, KDX_LIN=1, KDX_ALM='ALM_ENS', KDX_PER=per, KDX_FEC=fecha, KDX_TRX='T14', KDX_CPB='COMPRA', KDX_REC=mat, KDX_CAN=q, KDX_VAL=round(q * p, 2))
-        # consumos T15: proceso y componentes antes que los padres (día 8/10/24)
-        for ot in [PROCESO] + COMPONENTES + list(PRODUCTOS):
-            dia = 8 if ot == PROCESO else 24 if ot in PRODUCTOS else 10
+        # T15 y T18: los niveles inferiores terminan antes del consumo de sus padres.
+        for ot in [PROCESO, "RECUBRIMIENTO"] + [c for c in COMPONENTES if c != "RECUBRIMIENTO"] + list(PRODUCTOS):
+            dia = 8 if ot in (PROCESO, "RECUBRIMIENTO") else 24 if ot in PRODUCTOS else 15
             eid, fecha = evento(per, dia, 'T15', ot_de(ot, per))
             for k, (rec, q) in enumerate(consumos[(m, ot)], 1):
                 put('LINEA', LIN_EVE=eid, LIN_NUM=k, LIN_REC=rec, LIN_CAN=q, LIN_EXC=0)
                 put('KARDEX', KDX_EVE=eid, KDX_LIN=k, KDX_ALM='ALM_ENS', KDX_PER=per, KDX_FEC=fecha, KDX_TRX='T15', KDX_REC=rec, KDX_CAN=-q)
+            if ot not in PRODUCTOS:
+                # Horngren / K1: registrar producción física; el motor fija el valor.
+                salidas = [(r, n[ot] * u) for r, u, _, _ in CONJUNTOS] if ot == PROCESO else [(recursos_cmp[ot], n[ot])]
+                eid, fecha = evento(per, 12 if dia == 8 else 20, 'T18', ot_de(ot, per))
+                for k, (rec, q) in enumerate(salidas, 1):
+                    put('LINEA', LIN_EVE=eid, LIN_NUM=k, LIN_REC=rec, LIN_CAN=q, LIN_CU_DOC=0, LIN_MTO=0, LIN_EXC=0)
+                    put('KARDEX', KDX_EVE=eid, KDX_LIN=k, KDX_ALM='ALM_ENS', KDX_PER=per, KDX_FEC=fecha,
+                        KDX_TRX='T18', KDX_CPB='PRODUCCION', KDX_REC=rec, KDX_CAN=q, KDX_VAL=0)
         # TARIFA VNR de los conjuntos
         for rec, _, vnr, gasto in CONJUNTOS:
             put('TARIFA', TAR_REC=rec, TAR_TIPO='VNR', TAR_PER=per, TAR_VAL=round(vnr * (1 + 0.01 * math.sin(m + len(rec))), 2), TAR_GAS=gasto,

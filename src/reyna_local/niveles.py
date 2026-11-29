@@ -61,7 +61,7 @@ def recursos_componente(libro):
 _DETECTA = {}
 
 
-def aplicar(libro, base):
+def aplicar(libro, base, base_conjuntos="VNR"):
     """previos con K1 (kardex de componentes valuado por niveles) y K8 (causas registradas). Sin nada de eso devuelve base.
     La detección se guarda por versión del archivo (ruta, fecha, tamaño): previos() se llama muchas veces por cálculo."""
     k = _llave(libro)
@@ -71,14 +71,16 @@ def aplicar(libro, base):
     out = dict(base)
     if cz: out["CAUSAS"] = dict(cz)
     if not rc: return out
-    if k not in _CACHE: _CACHE[k] = _niveles(libro, base, set(rc), cz)
-    out.update(_CACHE[k])
+    clave = (k, base_conjuntos)
+    if clave not in _CACHE:
+        _CACHE[clave] = _niveles(libro, base, set(rc), cz, base_conjuntos)
+    out.update(_CACHE[clave])
     return out
 
 
 # ------------------------------------------------------------------------------------------------------------ K1 · niveles
-def _niveles(libro, base, rc, cz):
-    t = _leer(libro, ["EMPRESA", "OBJETO", "EVENTO", "LINEA", "PRODUCTO_PT", "COMPONENTE"])
+def _niveles(libro, base, rc, cz, base_conjuntos):
+    t = _leer(libro, ["EMPRESA", "OBJETO", "EVENTO", "LINEA", "PRODUCTO_PT", "COMPONENTE", "INV_PROCESO", "TARIFA", "AJUSTE_VNR"])
     emp = (t["EMPRESA"] or [{}])[0].get("EMP_COD")
     h = P.leer_conceptos(libro, R.CONSUME)
     hv = P.leer_conceptos(libro, V.CONSUME)
@@ -153,6 +155,7 @@ def _niveles(libro, base, rc, cz):
                 u = upt.get((pro[o], rcx))
                 if u not in (None, "") and can.get(o) not in (None, "") and abs(float(u) * float(can[o]) - float(q)) > 1e-6:
                     avisos.append(f"La orden {o} produjo {float(q):g} de {rcx}; PRODUCTO_PT espera {float(u) * float(can[o]):g} ({float(can[o]):g} × {float(u):g}).")
+    procesos = _configurar_procesos(t, productores, base_conjuntos, emp)
     # 3 · por periodo y por altura: fijar el valor de cada entrada con el costo del mismo periodo
     vals, comp_ent = {}, {}
     pers = sorted({str(p["CODIGO"]) for p in h.get("PERIODO", []) if p.get("EMPRESA") == emp})
@@ -160,7 +163,7 @@ def _niveles(libro, base, rc, cz):
         prods_p = productores.get(p)
         if not prods_p: continue
         for hgt in sorted({altura.get(pro[o], 0) for o in prods_p}):
-            prev = _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avisos)
+            prev = _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avisos, procesos)
             _, aristas, _ = R.correr(h, dict(PER=p, EMP=emp), prev)
             trans = defaultdict(lambda: defaultdict(D))
             for a in aristas:
@@ -175,12 +178,66 @@ def _niveles(libro, base, rc, cz):
             avisos.append(f"La entrada {cod} de {x['recurso']} es del periodo {x['periodo']}, que no está en PERIODO: queda con su valor provisional.")
         elif vals.get(cod, D(0)) == 0:
             avisos.append(f"La orden {x['orden']} no tiene costo de producción en {x['periodo']}: su entrada {cod} de {x['recurso']} vale 0.")
-    final = _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avisos)
+    final = _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avisos, procesos)
     final["COMPONENTES"]["NIVEL"] = dict(nivel)
     return {"VALUACION_PROMEDIO": final["VALUACION_PROMEDIO"], "COMPONENTES": final["COMPONENTES"]}
 
 
-def _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avisos):
+def _configurar_procesos(tablas, productores, base, emp):
+    """Oria SEM 05/06: adapta procesos terminados; VNR por defecto, UNIDADES opcional.
+
+    INV_PROCESO solo declara valores, no cantidades ni avances. No se deducen
+    unidades equivalentes de importes: se rechaza WIP hasta disponer de esos datos.
+    """
+    if base not in ("VNR", "UNIDADES"):
+        raise R.Rechazo(f"P1 procesos: base de conjuntos desconocida {base!r}")
+    objetos = {str(o["OBJ_NUM"]): o for o in tablas["OBJETO"]
+               if str(o.get("OBJ_TIPO") or "").upper() == "PROCESO"}
+    configuracion = {}
+    for per, ordenes in productores.items():
+        for orden, salidas in ordenes.items():
+            if orden not in objetos:
+                continue
+            obj = objetos[orden]
+            if obj.get("OBJ_EST") != "T" or any(
+                i.get("IPR_OBJ") == orden and i.get("IPR_VAL") not in (None, "", 0)
+                for i in tablas["INV_PROCESO"]
+            ):
+                raise R.Rechazo(f"P1 proceso {orden}: INV_PROCESO no declara cantidades y avances por elemento; WIP no soportado")
+            unidades = D(str(obj.get("OBJ_CAN") or 0))
+            if unidades <= 0:
+                raise R.Rechazo(f"P1 proceso {orden}: OBJ_CAN debe ser positivo")
+            conjuntos = []
+            for rec, cantidad in sorted(salidas.items()):
+                producto = dict(codigo=rec, unidades=float(cantidad))
+                if base == "VNR" and len(salidas) > 1:
+                    producto["vnr"] = float(cantidad * _vnr_unitario(tablas, per, rec, emp))
+                conjuntos.append(producto)
+            configuracion.setdefault(per, {})[orden] = dict(
+                objeto=obj, periodo=per, unidades=float(unidades),
+                conjuntos=conjuntos, base=base)
+    return configuracion
+
+
+def _vnr_unitario(tablas, per, rec, emp):
+    """NIC 2 / Oria: AVN_VNR unitario o tarifa neta vigente del periodo."""
+    ajustes = [r for r in tablas["AJUSTE_VNR"] if str(r.get("AVN_PER")) == per
+               and r.get("AVN_REC") == rec and r.get("AVN_EMP") in (None, "", emp)]
+    tarifas = [r for r in tablas["TARIFA"] if str(r.get("TAR_PER")) == per
+               and r.get("TAR_REC") == rec and r.get("TAR_TIPO") == "VNR"
+               and r.get("TAR_EMP") in (None, "", emp)]
+    if len(ajustes) == 1:
+        vnr = D(str(ajustes[0]["AVN_VNR"]))
+    elif not ajustes and len(tarifas) == 1:
+        vnr = D(str(tarifas[0]["TAR_VAL"])) - D(str(tarifas[0].get("TAR_GAS") or 0))
+    else:
+        raise R.Rechazo(f"P1 proceso {per}/{rec}: VNR ausente o ambiguo")
+    if not vnr.is_finite() or vnr <= 0:
+        raise R.Rechazo(f"P1 proceso {per}/{rec}: VNR debe ser positivo")
+    return vnr
+
+
+def _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avisos, procesos):
     """previos para el motor: kardex con las entradas de componentes ya valuadas y composición de cada salida de componente."""
     filas = [dict(r, KDX_VAL=vals[c]) if (c := f"{r['KDX_EVE']}-{r['KDX_LIN']}-{r['ALMACEN']}") in vals else r
              for r in hv["(sin MCD) KARDEX"]]
@@ -205,7 +262,7 @@ def _previo(base, hv, vals, comp_ent, entradas, rc, productores, cz, altura, avi
         RECURSOS=sorted(rc), LINEAS_ENTRADA=sorted({x["linea"] for x in entradas.values()}), SALIDAS=salidas, ORIGEN_SALIDA=origen,
         PRODUCTORES={p: {o: sorted(r.items()) for o, r in por.items()} for p, por in productores.items()},
         ENTRADAS={c: dict(x, valor=vals.get(c), composicion=dict(comp_ent.get(c, {}))) for c, x in entradas.items()},
-        ALTURA=dict(altura), AVISOS=list(dict.fromkeys(avisos)))
+        PROCESOS=procesos, ALTURA=dict(altura), AVISOS=list(dict.fromkeys(avisos)))
     return prev
 
 

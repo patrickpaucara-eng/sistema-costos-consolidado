@@ -13,7 +13,7 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 def _f(x): return float(round(D(x), 2))
 
 
-def previos(libro):
+def previos(libro, base_conjuntos="VNR"):
     """Entradas previas del reparto: valuación del kardex (ALG-01) y merma en exceso registrada por el motor operativo
     (LINEA.LIN_EXC, NIC 2 §16 a): esa parte no va a la orden, es pérdida del periodo."""
     exc = {}
@@ -28,11 +28,11 @@ def previos(libro):
                             f"{donde}: LIN_EXC = {x:g} es negativo")
         if x > 0: exc[R._clave(l["LIN_EVE"], l["LIN_NUM"])] = x
     from reyna_local import niveles as NIV                # K1/K8: componentes por niveles y causas registradas (sin ellos, igual que antes)
-    return NIV.aplicar(libro, {"VALUACION_PROMEDIO": valuacion_alg01(libro), "EXCESO": exc})
+    return NIV.aplicar(libro, {"VALUACION_PROMEDIO": valuacion_alg01(libro), "EXCESO": exc}, base_conjuntos=base_conjuntos)
 
 
-def calcular_periodos(libro, emp):
-    prev = previos(libro); h = P.leer_conceptos(libro, R.CONSUME)
+def calcular_periodos(libro, emp, base_conjuntos="VNR"):
+    prev = previos(libro, base_conjuntos); h = P.leer_conceptos(libro, R.CONSUME)
     pers = sorted({str(r["CODIGO"]) for r in h.get("PERIODO", [])})
     por = _PorPeriodo({p: R.interno(h, dict(PER=p, EMP=emp), prev) for p in pers})
     por.rechazos = _rechazos_a_perdida(libro, emp, por)
@@ -111,7 +111,7 @@ def _incluidos(sintesis):
     return PROD + OPER + FIN if sintesis in ("REAL", "ESTIMADO") else PROD
 
 
-def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sintesis="REAL", _cache=None):
+def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sintesis="REAL", _cache=None, base_conjuntos="VNR"):
     """REAL     costo integral = MD + MOD + CIF + administración + ventas + financieros (gerencial, precio objetivo).
     CONTABLE costo del inventario = MD + MOD + CIF (NIC 2 §10-16); el resto es gasto del periodo; estado de resultados NIIF 18.
     ESTIMADO costo más fiel según la historia (estadística, fuera de muestra), con banda; no es un estándar.
@@ -120,10 +120,10 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
     if sintesis not in ("REAL", "CONTABLE", "ESTIMADO"): raise ValueError("síntesis desconocida")
     e0 = (P.leer(libro, ["EMPRESA"]).get("EMPRESA") or [{}])[0]          # la empresa sale del libro DBD, no del código
     emp = emp or e0.get("EMP_COD"); nombre = nombre or e0.get("EMP_NOM") or emp
-    por_per, h = _cache or calcular_periodos(libro, emp)
+    por_per, h = _cache or calcular_periodos(libro, emp, base_conjuntos)
     pers = sorted(por_per); periodo = periodo or pers[-1]
     objs = P.leer(libro, ["OBJETO"])["OBJETO"]
-    prev = previos(libro)                                 # K1: con componentes, el kardex ya valuado por niveles
+    prev = previos(libro, base_conjuntos)                  # K1: con componentes, el kardex ya valuado por niveles
     comp = prev.get("COMPONENTES") or {}
     productoras = {x["orden"] for x in (comp.get("ENTRADAS") or {}).values()}   # órdenes que producen componentes (no se venden)
     can = {r["OBJ_NUM"]: float(r["OBJ_CAN"] or 0) for r in objs}; pro = {r["OBJ_NUM"]: str(r["OBJ_PRO"] or r["OBJ_NUM"]) for r in objs}
@@ -189,7 +189,7 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
           dict(categoria="OPERACION", concepto="Gastos de administración", importe=-t["GAD"]),
           dict(categoria="OPERACION", concepto="Gastos de ventas", importe=-t["GVT"]),
           dict(categoria="FINANCIACION", concepto="Gastos financieros", importe=-t["GFI"])]
-    perd = _perdidas(libro, periodo)
+    perd = _perdidas(libro, periodo, prev)
     corrida = R.correr(h, dict(PER=periodo, EMP=emp), prev)    # una sola corrida del periodo: la usan ocio, trazas y controles
     _, ar_, res_ = corrida
     # revisión R01-4: el ocio de administración, ventas o financieros ya está en su propio gasto; la línea «capacidad ociosa»
@@ -517,10 +517,10 @@ def _datos_libro(libro, periodo, nom):
         clientes=[dict(codigo=c.get("CLI_COD"), nombre=c.get("CLI_NOM"), canal=c.get("CLI_CANAL"), region=c.get("CLI_REGION")) for c in t.get("CLIENTE", [])])
 
 
-def _perdidas(libro, periodo):
+def _perdidas(libro, periodo, prev=None):
     """Merma en exceso del estándar (COMPONENTE: estándar × unidades × (1 + merma normal)) que el motor operativo separó al
     registrar el consumo: es gasto del periodo, nunca costo del producto (NIC 2 §16 a), en REAL y en CONTABLE."""
-    prev = previos(libro); val = {}
+    prev = prev if prev is not None else previos(libro); val = {}
     for t, k, c, v in prev["VALUACION_PROMEDIO"]:
         if c == "MONTO": val["-".join(str(k).split("-")[:2])] = float(v)
     t = P.leer(libro, ["EVENTO", "LINEA"]); ev = {R._clave(e["EVE_NUM"], 0).split("-")[0]: e for e in t.get("EVENTO", [])}

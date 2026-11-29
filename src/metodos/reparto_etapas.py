@@ -401,7 +401,8 @@ def correr(hechos, parametros, previos):
                                      monto=sum(m_ocio.values(), D(0)), por_elemento=dict(m_ocio)))
         despues = sum(sum(v.values()) for v in saldo.values())
         if abs(despues - antes) > D("1e-12"): raise Rechazo(f"I1: la etapa {et} no conserva ({antes} → {despues})")
-    inventario = _liquidar_componentes(saldo, aristas, (comp.get("PRODUCTORES") or {}).get(per) or {})   # K1
+    inventario = _liquidar_componentes(saldo, aristas, (comp.get("PRODUCTORES") or {}).get(per) or {},
+                                       (comp.get("PROCESOS") or {}).get(per) or {})   # K1
     varados = [(n, sum(v.values())) for n, v in saldo.items() if n[0] in ("CEN", "ACT", "REC") and any(abs(x) > D("1e-12") for x in v.values())]
     if varados: raise Rechazo("R-53: monto varado en " + ", ".join(f"{n[1]} ({red(m)})" for n, m in sorted(varados)))
     final = {n[1]: dict(v) for n, v in saldo.items() if n[0] == "OBJ"}
@@ -446,24 +447,55 @@ def _partir_estandar(a, q, base, le, nivel_est, causada, detalle, clave, uso, ca
     return trozos
 
 
-def _liquidar_componentes(saldo, aristas, productores):
+def _pesos_proceso(saldo, config):
+    """Oria SEM 05/06: producción equivalente y liquidación de un proceso cerrado.
+
+    La función pura determina las proporciones; el reparto conserva los Decimal
+    originales por elemento para no introducir residuos binarios en I1/K2.
+    """
+    from reyna_local import procesos
+    montos = {e: float(m) for e, m in saldo.items()
+              if separar(e)[0] in PROD_BASE and separar(e)[1] == "NORMAL"}
+    if not montos:
+        montos = {"MD": 0.0}
+    avances = {e: {"avance_final": 0} for e in montos}
+    cantidad = config["unidades"]
+    resultado = procesos.costear_objeto_proceso(
+        config["objeto"], config["periodo"], montos, [],
+        {"iniciadas": cantidad, "terminadas": cantidad}, avances,
+        recurso=config["conjuntos"][0]["codigo"],
+        conjuntos=config["conjuntos"] if len(config["conjuntos"]) > 1 else None, base=config["base"])
+    liquidacion = resultado["liquidacion"]
+    if len(config["conjuntos"]) == 1:
+        return {config["conjuntos"][0]["codigo"]: D(1)}
+    if resultado["resultado"]["costo_terminadas"] == 0:
+        liquidacion = procesos.repartir_conjuntos(1, config["conjuntos"], config["base"])
+        return {f["codigo"]: D(str(f["costo"])) for f in liquidacion}
+    return {f["recurso"]: D(str(f["costo"])) for f in liquidacion}
+
+
+def _liquidar_componentes(saldo, aristas, productores, procesos=None):
     """K1 · liquidación del componente: el costo de producción NORMAL (MD, PD, SD, CIF) de la orden que lo produjo pasa a
     existencias del recurso componente (nodo INV), repartido entre sus salidas por unidades. Pérdida, ocio, ineficiencia y
     gastos del periodo se quedan en la orden (NIC 2 §16; Horngren: la merma anormal no se transfiere). Conserva (I1)."""
     if not productores: return {}
+    procesos = procesos or {}
     antes = sum(sum(v.values()) for v in saldo.values()); inv = defaultdict(lambda: defaultdict(D))
     for o in sorted(productores):
         n = ("OBJ", str(o)); sal = [(str(rc), _d(w)) for rc, w in productores[o] if _d(w) > 0]
         T = sum(w for _, w in sal)
         if not sal or T == 0: continue
+        pesos = _pesos_proceso(saldo[n], procesos[o]) if o in procesos else dict(sal)
+        total_pesos = sum(pesos.values(), D(0))
         for e in sorted(saldo.get(n, {})):
             b, nat = separar(e); m = saldo[n][e]
             if nat != "NORMAL" or b not in PROD_BASE or m == 0: continue
             for rc, w in sal:
-                x = m * w / T
+                x = m * pesos[rc] / total_pesos
                 saldo[("INV", rc)][e] += x; inv[rc][e] += x
                 aristas.append(dict(etapa="K1", origen=str(o), org_tipo="OBJ", org_ele=e, destino=rc, nivel="INV", elemento=e,
-                                    criterio="LIQUIDACION", medida=w, total=T, monto=x, naturaleza="NORMAL"))
+                                    criterio=procesos[o]["base"] if o in procesos else "LIQUIDACION",
+                                    medida=pesos[rc], total=total_pesos, monto=x, naturaleza="NORMAL"))
             saldo[n][e] = D(0)
     despues = sum(sum(v.values()) for v in saldo.values())
     if abs(despues - antes) > D("1e-12"): raise Rechazo(f"I1: la liquidación de componentes no conserva ({antes} → {despues})")
