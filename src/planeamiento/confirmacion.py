@@ -32,6 +32,8 @@ def posiciones(version):
         k = (t['ot'], t['actividad'])
         out[k] = dict(out.get(k, {}), ot=t['ot'], actividad=t['actividad'],
                       tarea=ident, recurso=x['recurso'], turno=x['inicio'])
+        if 'nivel' in t:
+            out[k]['nivel'] = t['nivel']
     con_actividad = {v.get('ot') for v in out.values()}
     for ot, periodo in version.get('programacion', {}).items():
         if ot not in con_actividad:
@@ -92,6 +94,8 @@ def aprobacion_automatica(politica, propuesta, vigente):
     autorizado = politica.get('autorizado_por')
     if not isinstance(autorizado, str) or not autorizado.strip():
         return False
+    if propuesta.get('red_integrada'):
+        return type(politica.get('n')) is int and len(propuesta['cambios']) < politica['n'] and modo in ('AUTO','AUTO_SI_CAMBIOS_MENORES_A')
     if modo == 'AUTO':
         return True
     return modo == 'AUTO_SI_CAMBIOS_MENORES_A' and len(propuesta['cambios']) < politica['n']

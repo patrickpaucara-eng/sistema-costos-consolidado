@@ -1,0 +1,7 @@
+............{"version_a": "71c4538e46843209ee84054cdbd0c27930b2dd7fd02cd6a28a34ce672b535170", "modo_prueba": true, "revision": 0, "huella_publicacion": "a69fb3daff671c4d000928d16f4c465e4e9ca8ac5e2411cea64bed6a90813cf0"}
+{"id": "CORRIDA-0", "revision": 0, "estado": "Optimal", "version_a": "71c4538e46843209ee84054cdbd0c27930b2dd7fd02cd6a28a34ce672b535170"}
+{"id": "V-0", "revision": 0, "estado": "vigente", "aprobador": "G", "aprobado_en": "2026-11-29T22:52:19.469519+00:00"}
+{"archivo": "/tmp/pytest-of-root/pytest-8/test_cli_sin_A_excel0/salida.xlsx", "condicion": "ENSAYO; no instrucción real"}
+.S18 reprogramación CBC (o backend diagnóstico explícito): 0.496990 s
+.
+14 passed in 5.18s

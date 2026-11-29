@@ -304,6 +304,11 @@ def _periodos_publicados(plan, b):
 def armar_modelo(bloque, plan):
     """Combina publicación A y políticas B explícitas; no habilita ejecución sin K4."""
     b = validar_bloque(bloque)
+    if isinstance(plan, dict) and 'red_integrada' in plan:
+        if plan.get('activar_s14') is not True:
+            raise ValueError('S14 experimental desactivada: usar PLAN V3 o activar_s14=True')
+        from .modelo_red_c39 import armar_red_c39
+        return armar_red_c39(b, plan)
     if not isinstance(plan, dict) or not {'periodos', 'caja_inicial', 'caja_min', 'M', 'ordenes'} <= plan.keys():
         raise ValueError('PLAN: períodos, caja inicial/mínima, cota y datos por OT requeridos')
     periodos = _periodos_publicados(plan, b)

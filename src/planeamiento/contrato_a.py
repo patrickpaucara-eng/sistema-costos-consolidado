@@ -46,6 +46,9 @@ def _leer_c39(r, contenido, plan):
     if envoltura:
         salida.update({k: r[k] for k in ('empresa', 'moneda', 'sintesis', 'actividades', 'objetos') if k in r})
         salida['periodo'] = r['periodo_actual']
+        if modelo is not None:
+            from .elementos_cedulas import adjuntar_elementos
+            adjuntar_elementos(modelo, salida)
     return salida
 
 

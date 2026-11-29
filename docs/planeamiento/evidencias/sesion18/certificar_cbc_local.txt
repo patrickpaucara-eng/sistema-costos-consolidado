@@ -1,0 +1,1 @@
+CERTIFICACIÓN S18: NO COMPLETADA: No module named 'pulp'

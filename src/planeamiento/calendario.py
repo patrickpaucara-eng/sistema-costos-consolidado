@@ -121,6 +121,8 @@ def referencia_temporal(modelo):
         if len(fechas) != len(modelo['cercano']['periodos']) or fechas != sorted(set(fechas)):
             raise ValueError('Fechas de slots incompletas o duplicadas')
         slots = [s.isoformat() for s in fechas]
+    if 'red_cercana' in modelo:
+        slots = [a.isoformat() for a,b in _intervalos(modelo['red_cercana']['slots'], exigir_nivel=False)]
     return dict(periodos=periodos, slots=slots)
 
 

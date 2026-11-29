@@ -1,0 +1,17 @@
+...sssss...s...ssssssssss...s                                            [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/planeamiento/test_s13_s14.py:72: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s13_s14.py:89: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s13_s14.py:102: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s13_s14.py:119: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s13_s14.py:130: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s13b_cedulas.py:71: requiere PuLP/CBC (certifica Claude)
+SKIPPED [4] tests/planeamiento/test_s15_s18.py:134: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s15_s18.py:166: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s15_s18.py:188: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s15_s18.py:237: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s15_s18.py:256: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s15_s18.py:275: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s15_s18.py:298: requiere PuLP/CBC (certifica Claude)
+SKIPPED [1] tests/planeamiento/test_s18_revision.py:79: requiere PuLP/CBC (certifica Claude)
+12 passed, 17 skipped in 0.51s

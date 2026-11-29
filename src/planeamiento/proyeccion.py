@@ -16,7 +16,10 @@ def verificar_flujos(filas, inicial, minimo):
     for t,f in enumerate(filas):
         if f['periodo']!=t or not all(isfinite(f[k]) and f[k]>=-1e-6 for k,_,_ in CAJA):raise ValueError('movimientos de caja inválidos')
         v=ant+sum(f[k] for k in ('cobros','desembolsos','aportes'))-sum(f[k] for k in ('pagos','amortizacion','interes','igv','ir','dividendos'))
-        if abs(v-f['caja_final'])>1e-5 or f['caja_final']<minimo[t]-1e-5:raise ValueError('flujo de caja no concilia o perfora colchón')
+        # Tolerancia escalada a la precisión de CBC (~8 dígitos): 0.000327 en S/ 87,939 (RA-S18-1).
+        escala=max([1.0,abs(v),abs(f['caja_final'])]+[f[k] for k,_,_ in CAJA])
+        holgura=1e-5+1e-7*escala
+        if abs(v-f['caja_final'])>holgura or f['caja_final']<minimo[t]-holgura:raise ValueError('flujo de caja no concilia o perfora colchón')
         ant=f['caja_final']
     return True
 
