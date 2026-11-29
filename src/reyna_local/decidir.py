@@ -217,3 +217,18 @@ def panel(resultado, recursos):
     return {"er_gerencial": {"productos": filas, "total": tot}, "punto_equilibrio": punto_equilibrio(filas),
             "relevancia": relevancia_10(resultado), "recursos_supuestos": sup,
             "nota": "Clasificación SUPUESTA en los recursos listados: declara REC_COMPORT, REC_CTRL y REC_EVIT en el libro para precisarla."}
+
+
+def producir_o_tercerizar_componente(resultado, recursos, componente, precio_compra, unidades=None, costo_mantener=0.0, costo_transicion=0.0):
+    """K5. Fabricar o comprar un COMPONENTE (OBJ_TIPO=COMPONENTE): alimenta `producir_o_tercerizar` con el costo variable unitario
+    y el costo fijo evitable del componente, leídos del resultado REAL (trazas raíz de la OT del componente). `unidades` por defecto
+    = lo producido en el periodo. No recalcula costos."""
+    filas, supuestos = estructura(resultado, recursos)
+    f = next((x for x in filas if x["producto"] == componente), None)
+    if f is None: raise ValueError(f"No hay costo del componente {componente} en el resultado.")
+    if not f["cantidad"]: raise ValueError(f"El componente {componente} no tiene unidades producidas en el periodo.")
+    u = float(f["cantidad"] if unidades in (None, "") else unidades)
+    r = producir_o_tercerizar(f, u, precio_compra, costo_mantener, costo_transicion)
+    return {"componente": componente, "unidades": u, "cv_unitario": f["cv_unitario"], "cf_evitable": f["cf_evitable"], **r,
+            "recursos_supuestos": supuestos,
+            "nota": "Variable = recursos V/M (o por defecto materiales y servicios directos, SUPUESTO); fijo evitable = REC_EVIT = S. Declare REC_COMPORT y REC_EVIT para precisarlo."}
