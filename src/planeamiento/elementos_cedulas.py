@@ -10,6 +10,26 @@ def _valido(v):
     return type(v) in (int, float) and isfinite(v) and v >= 0
 
 
+def _ordenes_componente(lectura):
+    """Órdenes de componente/proceso publicadas por A (bloque `componentes`, K1).
+
+    C39 nombra los componentes por su recurso (CMP_*), y su costo de producción por elemento
+    está en `componentes.ordenes` (md/mod/cif de lo que entró a existencias), no en `objetos`,
+    donde la orden del componente figura con MD/MOD/CIF = 0 porque ya los transfirió.
+    Un proceso con coproductos publica una fila por salida. Se agrupan por (orden, recurso).
+    """
+    comp = lectura.get('componentes')
+    filas = comp.get('ordenes') if isinstance(comp, dict) else None
+    if not isinstance(filas, list):
+        return []
+    salida = []
+    for o in filas:
+        if isinstance(o, dict) and o.get('recurso') and o.get('orden'):
+            salida.append(dict(producto=o['recurso'], codigo=f"{o['orden']}·{o['recurso']}",
+                               md=o.get('md'), mod=o.get('mod'), cif=o.get('cif')))
+    return salida
+
+
 def proporciones_real(lectura, productos):
     """Suma elementos de todas las órdenes del producto; no promedia porcentajes.
 
@@ -27,6 +47,9 @@ def proporciones_real(lectura, productos):
     for o in objetos:
         if isinstance(o, dict):
             por[o.get('producto')].append(o)
+    for o in _ordenes_componente(lectura):
+        if o['producto'] not in por:
+            por[o['producto']].append(o)
     for producto in sorted(set(productos)):
         filas = por[producto]
         if not filas or any(not all(_valido(o.get(k)) for k in ELEMENTOS) for o in filas):

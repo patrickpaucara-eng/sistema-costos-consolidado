@@ -44,7 +44,7 @@ def _leer_c39(r, contenido, plan):
                   sha256_archivo=hashlib.sha256(contenido).hexdigest(),
                   faltantes=bloque['faltantes'], fixture=supuesto, estado=estado)
     if envoltura:
-        salida.update({k: r[k] for k in ('empresa', 'moneda', 'sintesis', 'actividades', 'objetos') if k in r})
+        salida.update({k: r[k] for k in ('empresa', 'moneda', 'sintesis', 'actividades', 'objetos', 'componentes') if k in r})
         salida['periodo'] = r['periodo_actual']
         if modelo is not None:
             from .elementos_cedulas import adjuntar_elementos
