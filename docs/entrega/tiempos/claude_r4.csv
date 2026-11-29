@@ -1,0 +1,4 @@
+fecha,inicio,termino,actividad,etapa,responsable,resultado
+2026-11-28,22:28,22:36,R4 lectura de traspaso y diseño sobre el motor (P10 y SERVITEC),Monografía,Claude,diseño por cambio de reglas en copia
+2026-11-28,22:36,22:45,R4 abc_vs_tradicional.py + 18 pruebas + evidencia + M19/M20,Monografía,Claude,6 cifras de Oria reproducidas; conserva
+2026-11-28,22:36,22:57,R4 compuerta completa,Monografía,Claude,VERDE 630 pruebas
