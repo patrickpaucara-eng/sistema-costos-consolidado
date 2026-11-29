@@ -1,7 +1,7 @@
 import json
 # datos cortos (≤4 palabras) por módulo: entradas [texto, fuente], salidas, decisión, semáforo, hallazgos cortos
 D=[('Pedido','#3b7dd8',[
- ('cotizador','Cotizar pedido',[('Qué, cuánto, cuándo','decision'),('Familia y medidas','decision'),('Capacidad libre','repite'),('Lote, flete, margen…','supuesto'),('Actividades a mano','tecnico'),('Tasas del mes','calc')],['Costo ± rango','Precio sugerido','Plazo','Orden nueva'],'Aceptar o no',['bad','ok','bad','warn','bad'],['37 campos','Pide lo que ya sabe','Tramos sin conectar']),
+ ('cotizador','Cotizar pedido',[('Actividades y cantidades','decision'),('Tasas del mes','calc'),('Último costo del material','calc'),('Precio (opcional)','decision'),('Capacidad libre','repite')],['Costo del pedido','Objetivo y brecha','Orden nueva'],'A cuánto vender',['warn','warn','ok','ok','warn'],['Un solo escenario (C44)','Pasos sobrantes (E52)','Sin evidencia R² (C43)']),
  ('costos','Órdenes',[('Resultado','calc')],['Costo por orden','Margen'],'Qué orden pierde',['ok','ok','ok','warn','warn'],[]),
  ('ruta','Ruta de la orden',[('Orden','decision'),('Trazas','calc')],['Hoja de costos','Ruta del sol'],'Qué la encarece',['ok','warn','ok','na','bad'],['Cifra no reproducible'])]),
 ('Operación','#7a5bd1',[
@@ -20,7 +20,7 @@ D=[('Pedido','#3b7dd8',[
  ('laboratorio','Laboratorio',[('Hechos de prueba','decision')],['Diferencias'],'Probar antes',['ok','na','warn','warn','warn'],['Preliminar']),
  ('familias','Familias',[('Familia','decision')],['Receta'],'Cotizar parecido',['ok','warn','warn','warn','warn'],['Dos mecanismos']),
  ('comparar','Comparar síntesis',[('Resultado','calc')],['Real vs contable'],'Explicar diferencia',['ok','ok','ok','warn','warn'],[]),
- ('decidir','Decidir',[('Caso, precio','decision'),('¿Capacidad ociosa?','repite'),('Demanda ×1.5','supuesto'),('Margen','calc')],['Mejor opción','Mezcla óptima'],'Elegir opción',['bad','ok','warn','ok','warn'],['Pide lo que ya sabe','Supuesto inventado','Repite pedido']),
+ ('decidir','Decidir',[('Caso, precio','decision'),('¿Capacidad ociosa?','repite'),('Demanda','decision'),('Margen','calc')],['Mejor opción','Mezcla óptima'],'Elegir opción',['warn','ok','warn','ok','warn'],['Pide lo que ya sabe (E35)','No habla con el Cotizador']),
  ('propuestas','Propuestas',[('Variaciones','calc')],['Propuesta'],'Aprobar mejora',['ok','ok','ok','ok','warn'],[])]),
 ('Aprendizaje','#d14f8a',[
  ('aprendido','Lo que aprendió',[('Errores medidos','calc')],['Calibraciones'],'Cuánto confiar',['ok','na','ok','warn','warn'],[]),

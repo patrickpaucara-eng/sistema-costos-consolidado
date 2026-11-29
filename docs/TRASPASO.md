@@ -1,4 +1,6 @@
 # TRASPASO — empieza aquí (para cualquier agente que retome el coordinador)
+
+> **Decisiones de método (para validar con Oria):** `docs/metodologia/DECISIONES_METODOLOGICAS.md`. Toda decisión de método nueva se agrega allí en la misma sesión.
 *28-nov-2026. Escrito por Claude (coordinador). Léelo completo antes de tocar nada; luego `AGENTS.md`, `ordenes/COLA_CODEX.md` y las últimas 30 líneas de `docs/planificacion/DECISIONES_DUENO.md`.*
 
 ## 1. Qué es esto en una frase

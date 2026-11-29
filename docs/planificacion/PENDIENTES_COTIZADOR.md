@@ -17,9 +17,9 @@ No adoptar: GBM cuantílico/SHAP (SERVITEC tiene unas 16 órdenes; con pocos dat
 |---|---|---|
 | E52 | Sin familias, el indicador de tres pasos (Qué pide · Resultado · Aceptar) queda visible pero la cotización por actividades no pasa por ellos. Ocultarlo o llevar esa cotización a Resultado/Aceptar; verificar que «Aceptar» cree la OT. | Hallazgo del dueño |
 | C43-1 | Ficha estadística por actividad: n, R², pendiente con intervalo (bootstrap), error fuera de muestra (dejar un mes fuera), semáforo (sin datos n<6 · débil · sustentado). | Planteado |
-| C43-2 | Prueba central: costo por orden ABC (Oria) contra tasa única tradicional (CIF ÷ horas MOD), mismas órdenes, error fuera de muestra (MAE/WAPE, marco C41) y distorsión por producto. | Planteado; falta decidir la base del tradicional |
+| C43-2 | Prueba central: costo por orden ABC contra tradicional, mismas órdenes, error fuera de muestra (MAE/WAPE, marco C41) y **subvención cruzada** por producto (sobre/subcosteo). El mecanismo ya existe como paquete de reglas (Oria P10: tasa única de planta sobre horas de personal directo, `tests/test_regresion_oria.py`); falta aplicarlo a SERVITEC/Frenosa y agregar variante departamental cuando haya varios centros productivos. | Planteado (M7) |
 | C43-3 | Curva de aprendizaje: error ABC y tradicional contra meses de historia. | Planteado |
 | C43-4 | Escalera de evidencia para la monografía: mes 1 causal por juicio · 6+ meses R² y pendiente con intervalo · 12+ meses comparación de inductores. | Planteado |
-| C44 | Cotizador con dos cifras: piso (variable + fijos específicos [+ margen sacrificado]) y costo ABC completo; escenario elegido por el sistema según horas libres de cada actividad (capacidad práctica − comprometida) frente a las del pedido. Une Cotizador y Decidir (E41). Horas extra con recargo = R35, aún sin datos. | Planteado |
+| C44 | **Cotización por escenarios de capacidad** (no una suma): el sistema elige el escenario y muestra la cifra que corresponde, con la otra como referencia: piso (variable + fijos específicos [+ margen sacrificado]) y costo ABC completo; escenario elegido por el sistema según horas libres de cada actividad (capacidad práctica − comprometida) frente a las del pedido. Une Cotizador y Decidir (E41). Horas extra con recargo = R35, aún sin datos. | Planteado |
 
-Mapa visual: `docs/diagramas/mapa-cotizar.html`.
+Mapa visual: integrado en `docs/diagramas/mapa-detalle-mn01.html` (secciones C44 y C43 · A→B).
