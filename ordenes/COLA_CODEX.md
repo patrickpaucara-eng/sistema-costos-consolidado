@@ -15,6 +15,7 @@ Regla: termina una orden (PRs abiertos con compuerta VERDE) y pasa a la siguient
 3. **Manual de usuario (entregable 10)** `docs/entrega/MANUAL_USUARIO.docx`: pantalla por pantalla con capturas del EXE final; se hace DESPUÉS de que Claude una C37 y C38.
 
 ## MONOGRAFÍA 2
+3a. **OT-C43** pantallas de cierre de A (R2, R3, R5, E52, E53): `ordenes/OT-C43_PANTALLAS_CIERRE_A.md`. PRIORIDAD sobre C39 y B.
 3b. **OT-C39** contrato A → B (capacidad, recetas, órdenes abiertas con fecha de entrega). (después del 9-dic, salvo que la cola de MN 1 termine antes)
 4. **B por el plan `docs/diseno/B_PLAN_DESARROLLO.md`** (N1→N10, oráculos Marbell y Superiora en `docs/entrega/otra_ia/B/oraculos/`). Reemplaza el orden de piezas 5–23 de la bitácora para el núcleo.
 4b. **Retomar B** — misión resuelta (`docs/diseno/B_TRES_DECISIONES.md`, resolución del §1): toda línea de ticket lleva devengo, caja, clase y estado; los presupuestos son síntesis del catálogo SINTESIS de `spec.py` (pieza 6 y B8 las generan con `docs/entrega/otra_ia/B/sintesis.py`, ya hecha y probada 9/9; ver el pendiente del 28-nov al final de BITACORA_B.md: eventos y calculadora deben producir líneas con los 7 campos). desde `docs/entrega/otra_ia/B/BITACORA_B.md`: piezas 5–18 y 19–23 tal como están escritas ahí (spec: `tools/mapa_b/spec.py`; B vive solo en `src/planeamiento/`, `tests/planeamiento/`, `docs/planeamiento/`; piezas 1, 2 y 4 ya hechas y verificadas en `docs/entrega/otra_ia/B/`, moverlas en la pieza 19). Reemplaza a OT-B01.
