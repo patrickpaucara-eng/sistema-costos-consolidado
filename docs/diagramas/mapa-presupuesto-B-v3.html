@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del presupuesto (B) · V3 para validar</title>
+<style>
+body{margin:0;background:#f7f6f2;color:#1d2433;font:14px/1.35 "Segoe UI",system-ui,sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 6px}
+.sub{color:#5b6474;margin:0 0 10px}
+.badge{display:inline-block;font-size:12px;padding:2px 10px;border-radius:12px;background:#d6453d;color:#fff;vertical-align:middle;margin-left:6px}
+.cols{display:grid;grid-template-columns:1fr 46px 1.25fr 46px 1fr;align-items:start;gap:0}
+.col h3{font-size:12px;letter-spacing:.8px;color:#5b6474;margin:0 0 8px}
+.b{border:1.6px solid #6b8fc9;background:#e6eefb;border-radius:9px;padding:7px 10px;margin:0 0 8px;text-align:center}
+.b>b{display:block;font-size:14px}.b small{color:#3f4a5c;font-size:12px}
+.ok{border-color:#3a9a5b;background:#d7efdc}.nuevo{border-color:#6b8fc9;background:#e6eefb}
+.plata{border-color:#d08a1e;background:#fde3b0}.dec{border:1.6px dashed #c0392b;background:#fff}
+.a2{border-color:#7a5bd1;background:#efe9fb}
+.arrow{display:flex;align-items:center;justify-content:center;font-size:26px;color:#8d95a3;height:100%;padding-top:120px}
+.loop{border:1.6px solid #d6457d;background:#fff;border-radius:9px;padding:7px 12px;text-align:center;margin:6px auto 0;max-width:560px}
+.prio{display:flex;gap:6px;justify-content:center;margin-top:6px}.prio span{background:#fff;border:1px solid #d08a1e;border-radius:6px;padding:2px 6px;font-size:12px}
+.pipe{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.pipe .b{margin:0;min-width:120px}.pipe i{font-style:normal;color:#8d95a3;font-size:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}th,td{border:1px solid #d5d9e0;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef1f5}
+.ley{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#5b6474;margin:8px 0}.ley i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid}
+.tag{font-size:11px;padding:1px 6px;border-radius:8px;color:#fff}.t-ok{background:#3a9a5b}.t-par{background:#d08a1e}.t-no{background:#8a8f98}.t-dec{background:#d6453d}
+</style></head><body><div class="w">
+<h1>Mapa del presupuesto (B) · V3 <span class="badge">para validar · sin aprobar</span></h1>
+<p class="sub">29-nov-2026. Consolida V2, V2.1, V2.2 y la revisión de DeepSeek, con las cifras verificadas. Los casos de Marbell y Superiora son <b>pruebas</b> (sus números verifican el cálculo), no el diseño: sus simplificaciones no son reglas de B (ver «Contaminación»).</p>
+
+<h2>Vista del gerente · ¿qué hace B, en palabras simples?</h2>
+<p class="sub"><b>Misión:</b> entregar la programación de los recursos comprometidos para cumplir los objetivos. Los presupuestos son <b>vistas</b> de ese plan. Se lee de izquierda a derecha.</p>
+<div class="cols">
+ <div class="col"><h3>1 · LO QUE PASA</h3>
+  <div class="b a2"><b>Se acepta un pedido</b><small>nace en el Cotizador de A → llega a B como compromiso</small></div>
+  <div class="b"><b>Llega material</b><small>a tiempo, tarde o incompleto</small></div>
+  <div class="b"><b>Se para una máquina</b><small>esa capacidad queda en 0 esos días</small></div>
+  <div class="b"><b>Cobramos o pagamos</b><small>contado, crédito, descuento, incobrable</small></div>
+  <div class="b"><b>Algo sale mal hecho</b><small>reproceso: más horas y material</small></div>
+  <div class="b"><b>Cambia un dato</b><small>precio, tasa, capacidad (con vigencia)</small></div>
+  <p class="sub" style="font-size:12px;text-align:center">Cada hecho indica <b>qué tickets afecta</b> (puede ser más de uno).</p>
+ </div>
+ <div class="arrow">→</div>
+ <div class="col"><h3>2 · EL PLAN</h3>
+  <div class="b"><b>El plan = tickets con fecha, agrupados en una versión</b><small>producir una OT · comprar material · préstamo (con sus cuotas) · inversión · impuesto · dividendo<br>cada línea: monto, fecha en que se gana o gasta (devengo), fecha en que entra o sale la plata (caja), clase y estado</small></div>
+  <div class="b plata"><b>La calculadora del plan</b><small>decide qué producir, cuándo y en qué recurso, qué comprar y cuánto pedir prestado</small>
+   <div class="prio"><span>1° cumplir lo comprometido y la caja mínima</span><span>2° menor atraso y multa</span><span>3° mayor utilidad</span></div>
+   <small style="display:block;margin-top:4px">cada OT ocupa horas en <b>todas</b> sus actividades (bobinado y pruebas…) · préstamos por tipo (cuota fija, línea revolvente) · impuesto anual con arrastre de pérdidas · IGV</small></div>
+  <div class="b ok"><b>Cuánto cuesta cada hora y cada material</b><small>lo publica el sistema de costos (A): tasa ABC, receta por atributos, capacidad, stock valorizado · se lee, no se copia</small></div>
+  <div class="b dec"><b>Aprobar la versión del plan</b><small>el gerente aprueba en bloque → lo propuesto pasa a comprometido · el presupuesto maestro = la versión aprobada</small></div>
+ </div>
+ <div class="arrow">→</div>
+ <div class="col"><h3>3 · LO QUE RECIBE LA GERENCIA</h3>
+  <div class="b"><b>Programa de trabajo</b><small>qué se hace, en qué recurso y qué semana</small></div>
+  <div class="b plata"><b>Plata semana a semana</b><small>cuánta habrá, cuándo falta, cuánto prestar y por qué</small></div>
+  <div class="b plata"><b>¿Conviene invertir?</b><small>VAN, TIR y período de recuperación · CPPC calculado</small></div>
+  <div class="b"><b>Presupuestos</b><small>operativo · efectivo · inversiones · financiero · control (programado / comprometido / ejecutado / disponible)</small></div>
+  <div class="b"><b>Estados proyectados</b><small>resultados y balance mes a mes, con apertura real</small></div>
+  <div class="b"><b>Rango de riesgo</b><small>simulación: qué tan mal puede ir la caja (P05–P95)</small></div>
+ </div>
+</div>
+<div class="loop"><b>Lo hecho frente a lo planeado</b> · si se aleja más que el umbral, se crea una <b>versión nueva</b> desde hoy · las próximas semanas quedan congeladas para no reprogramar todo por cualquier cosa · la versión anterior se guarda (linaje)</div>
+<div class="ley"><span><i style="background:#d7efdc;border-color:#3a9a5b"></i>ya existe en A</span><span><i style="background:#e6eefb;border-color:#6b8fc9"></i>por construir en B</span><span><i style="background:#fde3b0;border-color:#d08a1e"></i>plata y préstamos</span><span><i style="background:#efe9fb;border-color:#7a5bd1"></i>viene de A (frontera)</span><span><i style="background:#fff;border-color:#c0392b;border-style:dashed"></i>acto del gerente</span></div>
+
+<h2>Vista del técnico · cómo se calcula (en este orden)</h2>
+<div class="pipe">
+ <div class="b"><b>1 Tickets</b><small>de la versión</small></div><i>→</i>
+ <div class="b"><b>2 Kardex</b><small>promedio ponderado</small></div><i>→</i>
+ <div class="b"><b>3 Resultado</b><small>devengado + depreciación</small></div><i>→</i>
+ <div class="b"><b>4 Impuesto</b><small>anual · arrastre A/B</small></div><i>→</i>
+ <div class="b plata"><b>5 Caja</b><small>plazos · IGV · préstamos</small></div><i>→</i>
+ <div class="b"><b>6 Balance</b><small>apertura + movimientos</small></div><i>→</i>
+ <div class="b"><b>7 Vistas</b><small>catálogo en PLAN.xlsx</small></div>
+</div>
+<p class="sub" style="margin-top:6px">En la calculadora, los pasos 2–6 son restricciones lineales (MILP, PuLP/CBC). El objetivo es la utilidad neta devengada + el valor terminal de las inversiones; la caja es una restricción. Aportes y dividendos son política: mueven caja y patrimonio, nunca el objetivo.</p>
+
+<div class="grid2">
+<div><h2>Frontera A → B (contrato)</h2>
+<table><tr><th>Lo que B necesita de A</th><th>Estado</th></tr>
+<tr><td>Tasa por actividad, su base y el ocio (ficha de fundamento)</td><td><span class="tag t-ok">hecho · R1</span></td></tr>
+<tr><td>Horas por actividad de un producto nuevo (por atributos)</td><td><span class="tag t-ok">hecho · ATR</span></td></tr>
+<tr><td>Costo tradicional o ABC según la configuración del caso</td><td><span class="tag t-ok">hecho · R4</span></td></tr>
+<tr><td>Capacidad práctica de todas las actividades</td><td><span class="tag t-par">parcial · C39</span></td></tr>
+<tr><td>Stock inicial valorizado · OT abiertas · tasas proyectadas · fijo/variable</td><td><span class="tag t-no">C39</span></td></tr>
+<tr><td>Versión del resultado leído (sello)</td><td><span class="tag t-no">C39</span></td></tr>
+<tr><td>La fecha de entrega vive en el ticket de B, no en A</td><td><span class="tag t-ok">decidido</span></td></tr>
+</table></div>
+<div><h2>Estado de B</h2>
+<table><tr><th>Pieza</th><th>Estado</th></tr>
+<tr><td>Eventos, calculadora (prototipo), líneas, síntesis · 61 pruebas</td><td><span class="tag t-par">prototipo fuera del EXE</span></td></tr>
+<tr><td>Calculadora sin impuesto, préstamo de un mes, un solo recurso, material al comprar</td><td><span class="tag t-dec">brecha confirmada → V3</span></td></tr>
+<tr><td>N0–N11 del plan V3</td><td><span class="tag t-no">no empezado</span></td></tr>
+<tr><td>Pruebas mes a mes de Marbell y Superiora; instancias (a)–(g) resueltas a mano</td><td><span class="tag t-ok">definidas</span></td></tr>
+<tr><td>Enunciado oficial de Oria para la MN 02</td><td><span class="tag t-dec">falta (16-dic)</span></td></tr>
+</table></div>
+</div>
+
+<h2>Contaminación: qué vino de los ejercicios y cómo queda en el diseño</h2>
+<table><tr><th>Lo que traía el ejercicio</th><th>Riesgo si se copia</th><th>Cómo queda en B</th></tr>
+<tr><td>Marbell decide todo por mes y con políticas fijas (inventario final = 50 % de las ventas del mes siguiente)</td><td>B sería un presupuesto maestro anual y no la programación de lo comprometido</td><td>Período configurable: <b>días o semanas cerca, meses lejos</b>. Las políticas fijas solo sirven en el modo réplica (prueba); en operación son restricciones</td></tr>
+<tr><td>Objetivo «utilidad del año» (Marbell, Superiora)</td><td>Sacrificar entregas comprometidas por ganar más</td><td>Prioridades: 1° compromisos y caja mínima, 2° atraso y multa, 3° utilidad</td></tr>
+<tr><td>Préstamos en múltiplos de 1,000, tasa nominal mensual, dividendo de 20 % en mayo</td><td>Volver regla un dato del caso</td><td>Parámetros de un <b>perfil de préstamo</b> y de la política de dividendos</td></tr>
+<tr><td>Sin IGV, costo de material constante, 2 productos</td><td>Un plan que no sirve a una PYME peruana</td><td>IGV como parámetro (18 % por defecto, 0 en las pruebas); costo promedio que varía; productos y actividades desde A</td></tr>
+<tr><td>CIF con tasa única por hora-hombre (Marbell)</td><td>Dos motores de costeo</td><td>Un solo motor: A configurado en tradicional solo para la prueba; en operación, ABC</td></tr>
+<tr><td>Anomalías del PDF (CIF sobreaplicado, incobrable como activo)</td><td>Repetir errores</td><td>Solo en la conciliación de la prueba; B registra lo correcto</td></tr>
+<tr><td>Casos determinísticos y sin reprogramación</td><td>Un plan que se rompe con el primer imprevisto</td><td>El ciclo hecho → desviación → versión nueva, la zona congelada y la simulación son el centro, no un extra</td></tr>
+</table>
+
+<h2>Lo que decide el dueño para aprobar</h2>
+<p class="sub">1) Orden de prioridades del objetivo (compromisos → atraso → utilidad). 2) Período base del plan (propuesta: semana; días las primeras 2 semanas; meses más allá de 3 meses). 3) Zona congelada (propuesta: 1 semana). 4) Sistema de arrastre de pérdidas por defecto (A o B). 5) Que la otra IA empiece desde N0 con este V3.</p>
+</div></body></html>

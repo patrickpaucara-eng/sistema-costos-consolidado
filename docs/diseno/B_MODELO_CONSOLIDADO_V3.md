@@ -26,6 +26,20 @@ Consolida V2, V2.1, V2.2 y la entrega de DeepSeek «V2.2 completa», **después 
 - La línea, el ticket, la versión del plan, la apertura y «disponible» son los de `B_PLAN_V2_RESPUESTA_CRITICA.md`, Parte 2.
 - La partición de evento a líneas es la tabla de DeepSeek (crítica 2, sección 4) **más** las dos líneas de conciliación M-1 y M-2. Ambas son solo de conciliación: **B no las registra como hechos**.
 
+## 1b. Corrección por contaminación de los ejercicios (29-nov, pedido del dueño)
+Los casos de Marbell y Superiora son pruebas, no el diseño. En operación:
+- **Prioridades lexicográficas del objetivo:**
+  1. cumplir lo comprometido y la caja mínima (restricciones duras);
+  2. minimizar el atraso y la multa;
+  3. maximizar la utilidad.
+
+  La utilidad no puede comprarse a costa de un compromiso.
+- **Período configurable:** días o semanas cerca, meses lejos.
+- **Políticas fijas de Marbell:** solo en el modo réplica (prueba).
+- **Ciclo hecho → desviación → versión nueva con zona congelada:** es el núcleo del sistema.
+
+Mapa visual: `docs/diagramas/mapa-presupuesto-B-v3.html`.
+
 ## 2. MILP V3 (plan agregado por períodos)
 
 **Índices:** t (período), y (ejercicio: un conjunto de períodos), o (OT), a (actividad), r ∈ R(a) (recursos que pueden hacer la actividad a), m (material), s (préstamo tomado en el período s) con su perfil de pago, k (inversión).
