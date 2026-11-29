@@ -1,6 +1,7 @@
 # OT-C45 · Cierre MN 01 + B en el servidor · Codex · 29-nov-2026 · coordinador: Claude
 **Base:** `desarrollo/mono`, que ya trae K1–K5 de costos y B S4–S12 de planeamiento con COMPUERTA VERDE.
 **Rama:** `codex/C45`. Abre **un PR por tarea** contra `desarrollo/mono`. No unas nada.
+**Reasignación (29-nov, Codex sin créditos hasta el miércoles 2-dic):** C45-2 (B en el servidor) y C45-4 (guía del dueño) pasan a la IA de costos dentro de OT-K6. A Codex le quedan C45-1 (EXE, 2-dic) y C45-3 (documentos, 7-dic); si la IA de costos no entregó C45-2 el 4-dic, Codex lo retoma.
 **Tarea pesada:** sí. Hazla **en serie y sin preguntar**. Si algo te bloquea, anótalo en el PR y sigue con la siguiente.
 
 Reglas de AGENTS.md (barreras):
