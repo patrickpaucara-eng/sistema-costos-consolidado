@@ -38,9 +38,8 @@ import sys
 from collections import defaultdict, deque
 from datetime import date, timedelta
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sintesis as S  # noqa: E402
-from sintesis import LineaInvalida  # noqa: E402
+from . import sintesis as S
+from .sintesis import LineaInvalida
 
 TOL = 1e-6
 
@@ -87,7 +86,7 @@ def lineas_desde_plan(salida_calculadora, calendario, datos):
     """Líneas del plan óptimo. `datos` es el mismo dict que recibió calculadora.plan(): la salida no trae
     precio, plazo de cobro, costo por hora ni costo del material, así que se leen de ahí normalizados
     con calculadora._leer (los mismos valores por defecto que usó la calculadora)."""
-    import calculadora as C
+    from planeamiento.legado import calculadora as C
     res = salida_calculadora
     if not isinstance(res, dict) or not res.get("factible"):
         msg = res.get("mensaje", "") if isinstance(res, dict) else ""

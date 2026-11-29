@@ -1,6 +1,7 @@
 from decimal import Decimal
 import pytest
-from planeamiento import spec, eventos
+from planeamiento import eventos
+from planeamiento.especificacion import spec
 from planeamiento.lineas import linea
 from planeamiento.sintesis import sintetizar, control_ejecucion, autorizar_compromiso, LineaInvalida, validar
 

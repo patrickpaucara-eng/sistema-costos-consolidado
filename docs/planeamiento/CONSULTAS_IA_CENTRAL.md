@@ -29,23 +29,26 @@
 4. Emitir versión aprobada únicamente cuando el coordinador confirme todas las compuertas.
 
 ## Actualización sesión 3 (no elimina consultas originales)
-- C03: mitigación CBC vía CasADi + SciPy; ambos superan a–g y dominancia fixture; PuLP oficial sigue ausente. M52.
-- C04: C38 original pasa, hash de archivo separado de sello; C39 y R1 siguen ausentes. M60.
-- C09: reproyección de caja y libros disponible con historia preservada; resultado sigue supuesto, sin oráculo independiente. M57.
-- C11: entregas parciales, pagos negativos, snapshot, revisiones y K4 probados; falta adaptador real, corrección/replay, seguridad y MCD. M58–M59/M63.
-- C12: matriz integrada de turnos/agregado y dominancia Marbell fixture probadas, sin capacidad real; queda caja y material por slot, generalización y líneas PRES. M55–M56.
-- C13: cotas derivadas, pérdidas de apertura y pasivos terminales probados; descuento IGV y valor futuro de deuda no cerrados. M53–M54.
-- C15: riesgo con crédito limitado y cuantiles condicionados; parámetros de sensibilidad no calibrados. M62.
-- C17: XLSX técnico de entrada/salida general probado; falta servidor persistente y seguridad/EXE. M61.
+- C03: mitigación CBC vía CasADi + SciPy; ambos superan a–g y dominancia fixture; PuLP oficial sigue ausente. H52.
+- C04: C38 original pasa, hash de archivo separado de sello; C39 y R1 siguen ausentes. H60.
+- C09: reproyección de caja y libros disponible con historia preservada; resultado sigue supuesto, sin oráculo independiente. H57.
+- C11: entregas parciales, pagos negativos, snapshot, revisiones y K4 probados; falta adaptador real, corrección/replay, seguridad y MCD. H58–H59/H63.
+- C12: matriz integrada de turnos/agregado y dominancia Marbell fixture probadas, sin capacidad real; queda caja y material por slot, generalización y líneas PRES. H55–H56.
+- C13: cotas derivadas, pérdidas de apertura y pasivos terminales probados; descuento IGV y valor futuro de deuda no cerrados. H53–H54.
+- C15: riesgo con crédito limitado y cuantiles condicionados; parámetros de sensibilidad no calibrados. H62.
+- C17: XLSX técnico de entrada/salida general probado; falta servidor persistente y seguridad/EXE. H61.
 - C01, C02, C05–C08, C10, C14, C16: mantienen su alcance original.
 
-Calificar medidas M52–M63 individualmente en `REVISION_MEDIDAS_SESION3.md`.
+Calificar medidas H52–H63 individualmente en `REVISION_MEDIDAS_SESION3.md`.
 
 ## Actualización sesión 4 — prevalece sobre descripciones previas
-- C04: R1 **sí está como código** en `fuentes/contrato_A/fundamento.py`. El JSON C38 carece de la ficha calculada; C39 a cargo de Claude; no inferir tasa PRU 19. Marcador [SUPUESTO: falta C39]. M64.
-- C03/N0: nombres y máquinas V3 explícitos; 34 pruebas sin solver pasan. PuLP y revisión íntegra de equivalencias V2/V3 pendientes. M65.
-- C05–C07: tres políticas separadas con 12 conciliaciones; variante CIF incurrido a 30 días es supuesto verificable, no reemplaza oráculo PDF; balance final verificado por cada rubro. M66–M67.
-- C11/C12: replay de rectificación, reconstrucción del modelo, flujos de matriz y vistas PRES conectados; queda adaptador C39, detalle intra-slot y restricciones reales. M68–M69.
-- C17: servidor conectado al coordinador y exportación de versiones probados; EXE no probado en Windows. M70.
-- N5/N10: balance genérico disponible si A/B entrega partidas completas; sin ellas se declara la salvedad. M71.
-- Publicación: la base solicitada no se resuelve en GitHub (404); no se creó rama desde otra base. M72.
+- C04: R1 **sí está como código** en `fuentes/contrato_A/fundamento.py`. El JSON C38 carece de la ficha calculada; C39 a cargo de Claude; no inferir tasa PRU 19. Marcador [SUPUESTO: falta C39]. M40.
+- C03/N0: nombres y máquinas V3 explícitos; 34 pruebas sin solver pasan. PuLP y revisión íntegra de equivalencias V2/V3 pendientes. M41.
+- C05–C07: tres políticas separadas con 12 conciliaciones; variante CIF incurrido a 30 días es supuesto verificable, no reemplaza oráculo PDF; balance final verificado por cada rubro. M42–M43.
+- C11/C12: replay de rectificación, reconstrucción del modelo, flujos de matriz y vistas PRES conectados; queda adaptador C39, detalle intra-slot y restricciones reales. M44–M45.
+- C17: servidor conectado al coordinador y exportación de versiones probados; EXE no probado en Windows. M46.
+- N5/N10: balance genérico disponible si A/B entrega partidas completas; sin ellas se declara la salvedad. M47.
+- Publicación: la base solicitada no se resuelve en GitHub (404); no se creó rama desde otra base. M48.
+
+### Actualización S5 (29-nov-2026)
+Repositorio correcto `sistema-costos-consolidado`. Rama `codex/B-S5` creada desde `desarrollo/planeamiento-b`, sin publicación. C1–C10 y sus evidencias en `PR_DESCRIPCION_S5.md`. No se requiere decisión para adaptar datos sintéticos C9/C10; no se deben tomar como contrato A. Claude conserva C39 y corre la compuerta con PuLP/CBC. La documentación histórica sobre servidor/EXE y CasADi ya no describe el producto S5.

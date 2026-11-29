@@ -28,7 +28,7 @@ Solo N0–N11 y N6b. No N12–N19. Fuentes originales conservadas; código en `s
 - Pytest integral: error de colección `ModuleNotFoundError: pulp`. Se verificó el MILP por HiGHS y CBC/CasADi; no sustituye la compuerta oficial PuLP/CBC.
 - N4/N5: variante réplica PDF y variante de financiación mínima separadas; CIF incurrido pagado a 30 días como supuesto explícito. Conciliación de 12 meses y balance anual contra cuadro 18 corregido. Falta evidencia de calendario real y ER mensual independiente.
 - N9/N10: integración demostrada de Excel, modelo, corrida, aprobación, hecho, replay y exportación persistente. No certifica impactos reales de A ni caja/materiales intraperíodo; balance genérico requiere partidas explícitas conciliadas.
-- Medidas M64–M72 en `REVISION_MEDIDAS_SESION4.md`; consultas y supuestos en `CONSULTAS_IA_CENTRAL.md` y `DECISIONES_METODOLOGICAS.md`. Resultados reproducibles en `evidencias/sesion4/`.
+- Medidas M40–M48 en `REVISION_MEDIDAS_SESION4.md`; consultas y supuestos en `CONSULTAS_IA_CENTRAL.md` y `DECISIONES_METODOLOGICAS.md`. Resultados reproducibles en `evidencias/sesion4/`.
 
 ## Bloqueo de publicación
 Acceso push confirmado al repositorio privado `patrickpaucara-eng/sistema-costos-reyna`. Enumeración de 292 ramas y lectura directa de `desarrollo/mono`: 404 `No commit found for the ref desarrollo/mono`. No se creó rama desde otra base. No se subió código, no hay PR y no hubo merge. El git remoto del contenedor no resuelve github.com.

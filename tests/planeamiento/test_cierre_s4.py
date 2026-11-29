@@ -1,9 +1,8 @@
 """Aceptación local MN02: las pruebas de integración no sustituyen C39 ni PuLP."""
+import importlib.util
 from copy import deepcopy
 from io import BytesIO
 from pathlib import Path
-from urllib.request import urlopen, Request
-from threading import Thread
 import json
 import pytest
 from openpyxl import load_workbook
@@ -16,8 +15,7 @@ from planeamiento.optimizador import optimizar
 from planeamiento.proyeccion import vistas, verificar_flujos
 from planeamiento.sintesis import sintetizar
 from planeamiento.plan_operativo import exportar_version, escribir, ejecutar
-from planeamiento.servicio import adaptar_demo
-from planeamiento.__main__ import servidor
+from planeamiento.sesion import adaptar_demo, SesionPlaneamiento
 from planeamiento.transiciones import transicion
 
 
@@ -56,7 +54,7 @@ def test_n5_no_acepta_libro_descuadrado(campo):
 def test_n4_rechaza_cobro_invalido(dato):
     with pytest.raises(ValueError):caja_revolvente(10,0,.01,100,[dato],[0])
 
-@pytest.mark.parametrize('backend',['scipy','cbc_casadi'])
+@pytest.mark.parametrize('backend',['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
 def test_n8_n9_n10_flujos_pers(backend):
     d=modelo();d['aportes']=[10,0];d['dividendos']=[0,5];r=optimizar(d,backend=backend)
     assert r['estado']=='Optimal';assert r['caja']==pytest.approx([190,185]);assert verificar_flujos(r['flujos'],100,[0,0])
@@ -65,31 +63,44 @@ def test_n8_n9_n10_flujos_pers(backend):
     with pytest.raises(ValueError):verificar_flujos(f,100,[0,0])
 
 def test_n0_n9_replay_conciliacion_y_exportacion(tmp_path):
-    p=tmp_path/'snapshot.json';c=Coordinador(p,estado=apertura(),modelo=modelo(),version_a='A-DEMO',adaptador=adaptar_demo,backend='scipy')
+    p=tmp_path/'snapshot.json';c=Coordinador(p,estado=apertura(),modelo=modelo(),version_a='A-DEMO',adaptador=adaptar_demo,backend='pulp')
     assert c.registrar(pago())['corrida']['estado']=='Optimal'
     assert not c.registrar(pago('E2',999))['aceptado'];s=c.estado();clave=next(iter(s['hechos_pendientes']))
     assert c.conciliar_rechazo(clave,motivo='importe digitado incorrecto',gerente='G',hecho_corregido=pago('E3',5))['estado']=='Optimal'
     assert c.verificar_replay();s=c.estado();assert s['estado']['tesoreria']['T']==85;assert s['hechos_pendientes'][clave]['hecho']['monto']==999
     assert s['borrador']['lineas_pres'];buf=BytesIO();exportar_version(s,buf,borrador=True)
     with pytest.raises(ValueError):exportar_version(s,BytesIO())
-    c.aprobar(s['borrador']['id'],s['revision'],'G');c=Coordinador(p,adaptador=adaptar_demo,backend='scipy');assert c.verificar_replay();buf=BytesIO();exportar_version(c.estado(),buf);buf.seek(0)
+    c.aprobar(s['borrador']['id'],s['revision'],'G');c=Coordinador(p,adaptador=adaptar_demo,backend='pulp');assert c.verificar_replay();buf=BytesIO();exportar_version(c.estado(),buf);buf.seek(0)
     w=load_workbook(buf,read_only=True);assert {'VERSION','FLUJOS','PRES'}<=set(w.sheetnames);assert w['VERSION']['B3'].value=='vigente';w.close()
     s=c.estado();s['corridas'][-1]['resultado']['flujos'][0]['caja_final']+=1
     with pytest.raises(ValueError,match='certificable'):exportar_version(s,BytesIO())
 
 
-def test_n10_http_snapshot_extremo_a_extremo(tmp_path):
-    p=tmp_path/'api.json';s=servidor(0,ruta=p,backend='scipy',adaptador=adaptar_demo);h=Thread(target=s.serve_forever,daemon=True);h.start();url='http://127.0.0.1:'+str(s.server_port)+'/api/plan/'
-    def post(r,d):
-        q=Request(url+r,data=json.dumps(d).encode(),headers={'Content-Type':'application/json'});return json.load(urlopen(q,timeout=5))
+def test_n10_api_interna_snapshot_extremo_a_extremo(tmp_path):
+    """C6: misma transacción y exportación que la prueba HTTP, sin servidor."""
+    p = tmp_path / 'api.json'
+    sesion = SesionPlaneamiento(p, backend='pulp', adaptador=adaptar_demo)
+    assert sesion.procesar('cargar', dict(datos=modelo(), estado=apertura(), version_a='A-DEMO'))['cargado']
+    assert sesion.procesar('evento', pago())['corrida']['estado'] == 'Optimal'
+    estado = sesion.procesar('estado', {})
+    assert estado['vigente'] is None and estado['borrador']['flujos']
+    aprobacion = dict(id=estado['borrador']['id'], revision=estado['revision'], gerente='G')
+    assert sesion.procesar('aprobar', aprobacion)['estado'] == 'vigente'
+    assert sesion.procesar('replay', {})['reproducible']
+    buffer = BytesIO()
+    exportar_version(sesion.procesar('estado', {}), buffer)
+    buffer.seek(0)
+    w = load_workbook(buffer, read_only=True)
     try:
-        assert post('cargar',dict(datos=modelo(),estado=apertura(),version_a='A-DEMO'))['cargado'];assert post('evento',pago())['corrida']['estado']=='Optimal';x=post('estado',{});assert x['vigente'] is None and x['borrador']['flujos'];assert post('aprobar',dict(id=x['borrador']['id'],revision=x['revision'],gerente='G'))['estado']=='vigente';assert post('replay',{})['reproducible'];b=urlopen(url+'exportar',timeout=5).read();w=load_workbook(BytesIO(b),read_only=True);assert 'PRES' in w.sheetnames;w.close()
-    finally:s.shutdown();s.server_close();h.join(timeout=3)
-    c=Coordinador(p,adaptador=adaptar_demo,backend='scipy');assert c.estado()['vigente']['id']=='V-1' and c.verificar_replay()
+        assert 'PRES' in w.sheetnames
+    finally:
+        w.close()
+    c = Coordinador(p, adaptador=adaptar_demo, backend='pulp')
+    assert c.estado()['vigente']['id'] == 'V-1' and c.verificar_replay()
 
 
 def test_n10_plan_xlsx_vistas(tmp_path):
-    p=tmp_path/'entrada.xlsx';q=tmp_path/'salida.xlsx';escribir(p,modelo(),version_a='A-DEMO',fuente='[SUPUESTO: falta C39]');r=ejecutar(p,q,backend='scipy');assert r['estado']=='Optimal';w=load_workbook(q,read_only=True);assert {'FLUJOS','PRES'}<=set(w.sheetnames);w.close()
+    p=tmp_path/'entrada.xlsx';q=tmp_path/'salida.xlsx';escribir(p,modelo(),version_a='A-DEMO',fuente='[SUPUESTO: falta C39]');r=ejecutar(p,q,backend='pulp');assert r['estado']=='Optimal';w=load_workbook(q,read_only=True);assert {'FLUJOS','PRES'}<=set(w.sheetnames);w.close()
 
 
 def test_n7_r1_codigo_presente_no_publicacion():
@@ -99,8 +110,7 @@ def test_n7_r1_codigo_presente_no_publicacion():
 
 
 def test_n10_excel_coordinador_ciclo_completo(tmp_path):
-    from planeamiento.servicio import Servicio
-    p=tmp_path/'entrada.xlsx';escribir(p,modelo(),version_a='A-DEMO',fuente='[SUPUESTO: falta C39]');s=Servicio(tmp_path/'snapshot.json',backend='scipy',adaptador=adaptar_demo);s.cargar_xlsx(p,estado=apertura());assert s.procesar('inicial',{})['estado']=='Optimal';assert s.procesar('aprobar',dict(id='V-0',revision=0,gerente='G'))['estado']=='vigente';assert s.procesar('evento',pago())['corrida']['estado']=='Optimal';assert s.procesar('aprobar',dict(id='V-1',revision=1,gerente='G'))['anterior']=='V-0';assert s.c.verificar_replay();q=tmp_path/'vigente.xlsx';exportar_version(s.c.estado(),q);w=load_workbook(q,read_only=True);assert w['VERSION']['B2'].value=='V-1';w.close()
+    p=tmp_path/'entrada.xlsx';escribir(p,modelo(),version_a='A-DEMO',fuente='[SUPUESTO: falta C39]');s=SesionPlaneamiento(tmp_path/'snapshot.json',backend='pulp',adaptador=adaptar_demo);s.cargar_xlsx(p,estado=apertura());assert s.procesar('inicial',{})['estado']=='Optimal';assert s.procesar('aprobar',dict(id='V-0',revision=0,gerente='G'))['estado']=='vigente';assert s.procesar('evento',pago())['corrida']['estado']=='Optimal';assert s.procesar('aprobar',dict(id='V-1',revision=1,gerente='G'))['anterior']=='V-0';assert s.c.verificar_replay();q=tmp_path/'vigente.xlsx';exportar_version(s.c.estado(),q);w=load_workbook(q,read_only=True);assert w['VERSION']['B2'].value=='V-1';w.close()
 
 
 def test_n5_identidad_final_pdf_partida_por_partida():
@@ -113,7 +123,7 @@ def test_n5_identidad_final_pdf_partida_por_partida():
 
 
 def test_n0_rectificacion_replay_preserva_original_y_version(tmp_path):
-    c=Coordinador(tmp_path/'s.json',estado=apertura(),modelo=modelo(),version_a='A-DEMO',adaptador=adaptar_demo,backend='scipy');c.registrar(pago());c.aprobar('V-1',1,'G');c.registrar(pago('E2',5));s=c.estado()
+    c=Coordinador(tmp_path/'s.json',estado=apertura(),modelo=modelo(),version_a='A-DEMO',adaptador=adaptar_demo,backend='pulp');c.registrar(pago());c.aprobar('V-1',1,'G');c.registrar(pago('E2',5));s=c.estado()
     with pytest.raises(ValueError,match='rompe replay'):c.rectificar('E',pago('E3',29),motivo='prueba',gerente='G')
     assert c.estado()==s
     r=c.rectificar('E',pago('E3',8),motivo='importe corregido por fuente',gerente='G');assert r['estado']=='Optimal';x=c.estado();assert x['estado']['tesoreria']['T']==87;assert x['registro_hechos']['E']['monto']==10;assert x['orden_hechos']==['E3','E2'];assert x['vigente']['id']=='V-1';assert c.registrar(pago())['repetido'];assert c.verificar_replay();assert x['modelo']['caja_inicial']==87
@@ -122,14 +132,14 @@ def test_n0_rectificacion_replay_preserva_original_y_version(tmp_path):
 def test_n9_reconstruye_modelo_si_falla_adaptador(tmp_path):
     # El segundo evento no puede ignorar el primero cuando el adaptador falló.
     def falla(m,e,h):raise ValueError('fuente temporalmente ausente')
-    p=tmp_path/'s.json';c=Coordinador(p,estado=apertura(),modelo=modelo(),version_a='A-DEMO',adaptador=falla,backend='scipy');assert c.registrar(pago())['corrida']['estado']=='bloqueada'
+    p=tmp_path/'s.json';c=Coordinador(p,estado=apertura(),modelo=modelo(),version_a='A-DEMO',adaptador=falla,backend='pulp');assert c.registrar(pago())['corrida']['estado']=='bloqueada'
     def incremental(m,e,h):m['caja_inicial']-=h['monto'];return m
-    c=Coordinador(p,adaptador=incremental,backend='scipy');assert c.registrar(pago('E2',5))['corrida']['estado']=='Optimal';assert c.estado()['modelo']['caja_inicial']==85
+    c=Coordinador(p,adaptador=incremental,backend='pulp');assert c.registrar(pago('E2',5))['corrida']['estado']=='Optimal';assert c.estado()['modelo']['caja_inicial']==85
 
 
 def test_n5_balance_generico_conciliado_con_optimo():
     from planeamiento.estado_optimo import proyectar_optimo
-    d=modelo();r=optimizar(d,backend='scipy');c={'C':dict(tipo='ACTIVO',caja=True),'P':dict(tipo='PATRIMONIO'),'I':dict(tipo='INGRESO'),'G':dict(tipo='GASTO')};a={'C':100,'P':-100,'I':0,'G':0}
+    d=modelo();r=optimizar(d,backend='pulp');c={'C':dict(tipo='ACTIVO',caja=True),'P':dict(tipo='PATRIMONIO'),'I':dict(tipo='INGRESO'),'G':dict(tipo='GASTO')};a={'C':100,'P':-100,'I':0,'G':0}
     m=[dict(id='V',periodo=0,fuente='fixture A',partidas=[dict(cuenta='C',debe=100,haber=0),dict(cuenta='I',debe=0,haber=100)]),dict(id='P',periodo=0,fuente='fixture A',partidas=[dict(cuenta='G',debe=20,haber=0),dict(cuenta='C',debe=0,haber=20)])]
     e=proyectar_optimo(r,catalogo=c,apertura=a,movimientos=m);assert e[0]['activo']==180 and e[0]['neto']==80 and e[1]['patrimonio']==180 and e[1]['neto']==0
     with pytest.raises(ValueError,match='no concilia'):proyectar_optimo(r,catalogo=c,apertura=a,movimientos=m[:1])

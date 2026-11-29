@@ -1,7 +1,7 @@
 {
   "nota": "Réplica del caso; CIF incurrido pagado a 30 días [SUPUESTO]. No hay ER mensual original independiente.",
   "modos": {
-    "replica_pdf": {
+    "correcto_b": {
       "politica_cif": "pdf",
       "prestamos": [
         38000,
@@ -896,7 +896,8 @@
             "saldo": 0.0
           }
         ]
-      }
+      },
+      "etiqueta": "Correcto B"
     },
     "minimo_pdf": {
       "politica_cif": "pdf",

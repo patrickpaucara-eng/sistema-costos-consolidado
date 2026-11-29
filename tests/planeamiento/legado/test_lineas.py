@@ -25,18 +25,13 @@ Financiero (caja): p1 +10, p2 −10.2.
 
 Las demás pruebas repiten la conciliación con los casos e, f, g, h, j y el caso aleatorio de 50 OT.
 """
-import os
-import sys
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pytest
 
-pytest.importorskip("pulp")
-import calculadora as C  # noqa: E402
-import lineas as LN  # noqa: E402
-import sintesis as S  # noqa: E402
-import test_calculadora as TC  # noqa: E402
-from eventos import COBRO_PAGO, LLEGA_MATERIAL, PEDIDO, EstadoPlan  # noqa: E402
+from planeamiento.legado import calculadora as C  # noqa: E402
+from planeamiento.legado import lineas as LN  # noqa: E402
+from planeamiento.legado import sintesis as S  # noqa: E402
+from . import test_calculadora as TC  # noqa: E402
+from planeamiento.legado.eventos import COBRO_PAGO, LLEGA_MATERIAL, PEDIDO, EstadoPlan  # noqa: E402
 
 CAL = LN.mensual("2027-01")
 

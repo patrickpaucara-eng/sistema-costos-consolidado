@@ -1,3 +1,4 @@
+import importlib.util
 from copy import deepcopy
 from itertools import product
 from random import Random
@@ -13,18 +14,18 @@ from planeamiento.coordinador import Coordinador
 def base(t=2,**kw):return dict(T=t,M=1,caja_inicial=100,caja_min=0,capacidad={},ordenes=[],**kw)
 def ot(i='A',**kw):return dict(id=i,cantidad=1,precio_total=100,costo_venta_a=20,pago_operativo=20,entrega=0,multa=0)|kw
 
-@pytest.mark.parametrize('backend',['scipy','cbc_casadi'])
+@pytest.mark.parametrize('backend',['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
 def test_matriz_certifica(backend):
     m=Modelo();x=m.var('x',0,1,True);m.restr({x:1},1,1)
     e,v=m.resolver({x:1},backend,2);assert e=='Optimal' and m.verificar(v)
     assert not m.verificar([.5]);assert not m.verificar([float('nan')]);m.restr({x:1},u=0);assert m.resolver({},backend,2)[0]=='Infeasible'
 
-@pytest.mark.parametrize('backend',['scipy','cbc_casadi'])
+@pytest.mark.parametrize('backend',['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
 def test_marbell_politica_y_dominancia(backend):
     r=comparar(backend=backend);assert r['estado']=='Optimal' and r['dominancia'] and r['politica_factible'];assert r['utilidad_politica']==pytest.approx(1166325.618151);assert r['utilidad_optima']==pytest.approx(1176925.644497);assert not r['capacidad_certificada']
     assert max(abs(f['diferencia']) for f in r['estados']['estados'])<1e-5
 
-@pytest.mark.parametrize('backend',['scipy','cbc_casadi'])
+@pytest.mark.parametrize('backend',['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
 def test_integrado_respeta_fino_y_caja(backend):
     d=base();d['capacidad']={'R':[2,2],'S':[2,2]};d['ordenes']=[ot(actividades={'a':{'R':1,'S':1},'b':{'R':1}})]
     d['cercano']=dict(periodos=[0,0,1,1],capacidad={'R':[1,0,1,1],'S':[0,0,1,1]},tareas=[dict(id='a',ot='A',actividad='a',duracion=1,recursos=['R','S']),dict(id='b',ot='A',actividad='b',duracion=1,recursos=['R'],predecesoras=['a'])])
@@ -33,13 +34,13 @@ def test_integrado_respeta_fino_y_caja(backend):
     # No existe una solución financiera con caja inicial cero y pago sin cobro inmediato.
     d['caja_inicial']=0;d['ordenes'][0]['cobranza']=[(2,1)];assert optimizar(d,backend=backend)['estado']=='Infeasible'
 
-@pytest.mark.parametrize('backend',['scipy','cbc_casadi'])
+@pytest.mark.parametrize('backend',['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
 def test_cotas_derivadas_y_terminales(backend):
     d=base(igv=.18,ir=.3,igv_plazo=2,ir_pago={'0':2},perdidas_apertura={'-1':20},materiales={'M':dict(inicial=0,limite_compra=[1,0],precio_compra_a=10,plazo_pago=3)})
     d['ordenes']=[ot(ventana=[0],receta={'M':1},cobranza=[(3,1)])];r=optimizar(d,backend=backend);assert r['estado']=='Optimal'
     assert r['cxc_terminal']==pytest.approx(118);assert r['cxp_terminal']==pytest.approx(11.8);assert r['igv_por_pagar_terminal']==pytest.approx(16.2);assert r['ir_por_pagar_terminal']==pytest.approx(18);assert r['utilidad']==pytest.approx(62)
 
-@pytest.mark.parametrize('backend',['scipy','cbc_casadi'])
+@pytest.mark.parametrize('backend',['pulp', pytest.param('scipy', marks=pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional'))])
 def test_comparacion_enumeracion(backend):
     rng=Random(97)
     for i in range(5):
@@ -50,12 +51,12 @@ def test_comparacion_enumeracion(backend):
 
 @pytest.mark.parametrize('c',[{'T':0},{'ir':1.1},{'arrastre':'X'},{'caja_min':[1]},{'capacidad':{'R':[1,float('nan')]}},{'perfiles':[dict(id='P',limite=100,coef=[(.1,.01)])]},{'ejercicios':[[1],[0]]}])
 def test_rechaza_datos_invalidos(c):
-    with pytest.raises(ValueError):optimizar(base()|c,backend='scipy')
+    with pytest.raises(ValueError):optimizar(base()|c,backend='pulp')
 
 def test_ciclo_precedencias():
     from planeamiento.programacion import programar
     ts=[dict(id='A',duracion=1,recursos=['R'],predecesoras=['B']),dict(id='B',duracion=1,recursos=['R'],predecesoras=['A'])]
-    with pytest.raises(ValueError,match='cíclica'):programar(ts,{'R':[1,1]},backend='scipy')
+    with pytest.raises(ValueError,match='cíclica'):programar(ts,{'R':[1,1]},backend='pulp')
 
 def test_recepcion_parcial_y_variacion():
     s=EstadoPlan(compromisos={'C':dict(id='C',tipo='COMPRA',cantidad=10,estado='comprometido',importe_comprometido=100,partida='P')},partidas={'P':dict(asignado=100,comprometido=100,ejecutado=0)})
@@ -68,17 +69,17 @@ def pago(i='E'):return dict(id=i,tipo=TIPOS_EVENTO[3],fecha='2026-11-29',documen
 def test_coordinador_persistencia_aprobacion_y_obsolescencia(tmp_path):
     f=tmp_path/'s.json';d=base();d['ordenes']=[ot()]
     def adaptar(m,e,h):m['caja_inicial']=float(e['tesoreria']['T']);return m
-    c=Coordinador(f,estado=dict(documentos={'D':dict(tipo='PAGAR',saldo=30)},tesoreria={'T':100}),modelo=d,version_a='A1',adaptador=adaptar,backend='scipy');r=c.registrar(pago());assert r['corrida']['estado']=='Optimal';s=c.estado();assert s['borrador']['estado']=='borrador' and s['vigente'] is None
-    c=Coordinador(f,adaptador=adaptar,backend='scipy');assert c.registrar(pago())['repetido'];assert c.estado()['revision']==1
+    c=Coordinador(f,estado=dict(documentos={'D':dict(tipo='PAGAR',saldo=30)},tesoreria={'T':100}),modelo=d,version_a='A1',adaptador=adaptar,backend='pulp');r=c.registrar(pago());assert r['corrida']['estado']=='Optimal';s=c.estado();assert s['borrador']['estado']=='borrador' and s['vigente'] is None
+    c=Coordinador(f,adaptador=adaptar,backend='pulp');assert c.registrar(pago())['repetido'];assert c.estado()['revision']==1
     b=c.aprobar('V-1',1,'G');assert b['estado']=='vigente'
     c.registrar(pago('E2'));c.registrar(pago('E3'))
     with pytest.raises(ValueError):c.aprobar('V-2',2,'G')
     c.aprobar('V-3',3,'G');assert c.estado()['versiones'][0]['estado']=='sustituida';assert c.estado()['vigente']['anterior']=='V-1'
 
 def test_coordinador_conserva_hecho_sin_solver(tmp_path):
-    f=tmp_path/'s.json';c=Coordinador(f,estado=dict(documentos={'D':dict(tipo='PAGAR',saldo=20)},tesoreria={'T':5}),modelo=base(),version_a='A1',backend='scipy');r=c.registrar(pago());assert r['aceptado'] and r['alertas'] and r['corrida']['estado']=='bloqueada'
+    f=tmp_path/'s.json';c=Coordinador(f,estado=dict(documentos={'D':dict(tipo='PAGAR',saldo=20)},tesoreria={'T':5}),modelo=base(),version_a='A1',backend='pulp');r=c.registrar(pago());assert r['aceptado'] and r['alertas'] and r['corrida']['estado']=='bloqueada'
     assert c.estado()['estado']['tesoreria']['T']==-5;assert c.estado()['borrador'] is None
-    c=Coordinador(f,adaptador=lambda m,e,h:m|{'caja_inicial':float(e['tesoreria']['T'])},backend='scipy');r=c.reintentar();assert r['estado']=='Infeasible';assert c.estado()['estado']['tesoreria']['T']==-5
+    c=Coordinador(f,adaptador=lambda m,e,h:m|{'caja_inicial':float(e['tesoreria']['T'])},backend='pulp');r=c.reintentar();assert r['estado']=='Infeasible';assert c.estado()['estado']['tesoreria']['T']==-5
 
 
 def test_julio_preserva_historia_y_cuadre():
@@ -95,7 +96,7 @@ def test_n2_n10_intercambio_generico(tmp_path):
     from openpyxl import load_workbook
     p=tmp_path/'plan.xlsx';q=tmp_path/'salida.xlsx';d=base();d['ordenes']=[ot()];escribir(p,d,version_a='FIXTURE-A',fuente='[SUPUESTO] datos sintéticos')
     x,meta,f=leer(p);assert x['ordenes']==d['ordenes'] and meta['Version A']=='FIXTURE-A';assert f['ORDENES:A'].startswith('[SUPUESTO]')
-    assert ejecutar(p,q,backend='scipy')['estado']=='Optimal';w=load_workbook(q,read_only=True);assert {'CORRIDA','PROGRAMACION','CAJA','SALDOS'}<=set(w.sheetnames);w.close()
+    assert ejecutar(p,q,backend='pulp')['estado']=='Optimal';w=load_workbook(q,read_only=True);assert {'CORRIDA','PROGRAMACION','CAJA','SALDOS'}<=set(w.sheetnames);w.close()
     w=load_workbook(p);w['ORDENES']['B2']='=1+1';w.save(p);w.close()
     with pytest.raises(ValueError,match='fórmula'):leer(p)
 
@@ -107,7 +108,7 @@ def test_n7_c38_validado_sin_fabricar_c39():
 
 
 def test_rechazo_hecho_invalida_borrador(tmp_path):
-    f=tmp_path/'s.json';c=Coordinador(f,estado=dict(documentos={'D':dict(tipo='PAGAR',saldo=30)},tesoreria={'T':100}),modelo=base(),version_a='A1',adaptador=lambda m,e,h:m|{'caja_inicial':float(e['tesoreria']['T'])},backend='scipy');c.registrar(pago());assert c.estado()['borrador'];assert not c.registrar(pago('E2')|{'monto':999})['aceptado'];assert c.estado()['borrador'] is None
+    f=tmp_path/'s.json';c=Coordinador(f,estado=dict(documentos={'D':dict(tipo='PAGAR',saldo=30)},tesoreria={'T':100}),modelo=base(),version_a='A1',adaptador=lambda m,e,h:m|{'caja_inicial':float(e['tesoreria']['T'])},backend='pulp');c.registrar(pago());assert c.estado()['borrador'];assert not c.registrar(pago('E2')|{'monto':999})['aceptado'];assert c.estado()['borrador'] is None
     with pytest.raises(ValueError,match='conciliar'):c.aprobar('V-1',1,'G')
 
 
@@ -116,8 +117,9 @@ def test_n11_dispersion_cero_con_riesgo():
 
 
 @pytest.mark.parametrize('nombre',['test_n8_instancia_a_ir','test_n8_instancia_b_igv','test_n8_instancia_c_reconstruida','test_n8_instancia_d_actividades','test_n8_instancia_e_prestamo','test_n8_instancia_f_reconstruida','test_n8_instancia_g_contradiccion','test_n8_dominancia_pequena'])
-def test_oraculos_existentes_cbc(nombre,monkeypatch):
-    # Misma expectativa original; solo sustituye el backend de verificación.
+@pytest.mark.skipif(importlib.util.find_spec('scipy') is None, reason='SciPy opcional')
+def test_oraculos_existentes_scipy(nombre,monkeypatch):
+    # Comparación opcional; la prueba original exige PuLP/CBC.
     import test_n1_n11 as t
-    def cbc(d,**kw):return optimizar(d,**(kw|{'backend':'cbc_casadi'}))
-    monkeypatch.setattr(t,'optimizar',cbc);getattr(t,nombre)()
+    def scipy(d,**kw):return optimizar(d,**(kw|{'backend':'scipy'}))
+    monkeypatch.setattr(t,'optimizar',scipy);getattr(t,nombre)()

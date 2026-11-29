@@ -1,0 +1,1 @@
+fatal: unable to access 'https://github.com/patrickpaucara-eng/sistema-costos-consolidado.git/': Could not resolve host: github.com

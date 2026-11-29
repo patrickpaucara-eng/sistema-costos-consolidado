@@ -1,8 +1,6 @@
 """Casos a mano de sintesis.py. Una venta a crédito y una compra a crédito separan devengo de caja."""
-import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pytest
-import sintesis as S
+from planeamiento.legado import sintesis as S
 
 L = [
     dict(ticket="OT-1", recurso="Venta OT-1", monto=1000, fecha_devengo="2027-01-20", fecha_caja="2027-03-20", clase="INGRESO", estado="comprometido"),

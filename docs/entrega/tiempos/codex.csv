@@ -73,3 +73,4 @@ fecha,inicio,termino,actividad,etapa,responsable,resultado
 2026-11-28,09:13,09:35,OT-C37-4 revisión de bloqueo y C37-5 familia en interfaz,Monografía,Codex,"C37-4 pendiente por correspondencia de recurso e intervalos; C37-5 parcial: 4 pruebas focalizadas y compuerta VERDE con 572 pruebas y contrato válido"
 2026-11-28,09:36,09:58,OT-C37-6 accesos y escenarios,Monografía,Codex,"3 pruebas focalizadas y descarga Word en Chromium; compuerta VERDE: 572 pruebas y contrato válido"
 2026-11-28,15:29,15:32,"C41-3 rebase, formulario numérico y revisión focalizada",Monografía,Codex,"8 pruebas focalizadas aprobadas; compuerta completa en curso"
+2026-11-29,12:31,12:49,B-S5 C1-C10 correcciones y evidencia,MN 02,Codex,"160 diagnóstico HiGHS; 49 sin solver; PuLP y compuerta bloqueados, rama creada, sin PR"

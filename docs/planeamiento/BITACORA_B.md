@@ -253,7 +253,7 @@ Autoridad actual: LEEME_PRIMERO y V3 por encima del prototipo y V2. No se usó r
 - Se conservan las salidas reales de los comandos. Se identificaron contradicciones de objetivo (instancia g) y valoración de material (B3), descritas en ESTADO_ENTREGA.md. Las fuentes no se modificaron; los documentos de fuentes son referencia, no software actualizado.
 
 ### Cómo retomar
-Leer ESTADO_ENTREGA.md, M40–M42 y los tres logs pytest. Instalar/aprovisionar PuLP 2.9.0 antes de ejecutar, sin cambiar el solver ni acceder al repositorio para esta fase. Completar integración N0 y actualizar cada prueba histórica según V3; repetir compuerta. No empezar N1 hasta entonces. No se ha iniciado N1–N11. Este ZIP es un checkpoint INCOMPLETO.
+Leer ESTADO_ENTREGA.md, H40–H42 y los tres logs pytest. Instalar/aprovisionar PuLP 2.9.0 antes de ejecutar, sin cambiar el solver ni acceder al repositorio para esta fase. Completar integración N0 y actualizar cada prueba histórica según V3; repetir compuerta. No empezar N1 hasta entonces. No se ha iniciado N1–N11. Este ZIP es un checkpoint INCOMPLETO.
 
 ## Sesión acumulativa 2 — 29/11/2026 — INCOMPLETO
 El dueño autorizó continuar los pendientes y trasladar consultas procesadas a la IA central; se avanzó en piezas independientes aun con N0 abierto (no equivale a aprobar la compuerta ni anular la secuencia exigida por la fuente). No se accedió a GitHub, a otro repositorio ni a internet.
@@ -272,16 +272,19 @@ Leer ENTREGA_B.md, ESTADO_ENTREGA.md y CONSULTAS_IA_CENTRAL.md. Resolver C01–C
 - Se encontró CBC vía CasADi 3.7.2 instalado; no se descargó PuLP. Se comparó con HiGHS, verificó solución por restricciones, enumeró instancias pequeñas y probó oráculos a–g (c/f reconstruidos). Resultado nuevo 86 aprobadas; estructural 11/11. Pytest integral exit 2 por PuLP; legado sin calculadora 33 aprobadas, 1 fallida, 1 omitida. Salidas reales preservadas.
 - Marbell: matriz fixture verifica punto de política factible y doble solver óptimo 1,176,925.64 vs 1,166,325.62. Sin capacidad HH publicada. Sensibilidad con techo política 1,173,391.46. Reproyección julio caja -21,552, cierre 711,931.60; conserva enero–junio, cuadros de 12 meses, balance cuadrado. N11 riesgo condicionado con límites explícitos.
 - Intercambio técnico genérico XLSX y corrida Excel→MILP→Excel; C38 valida JSON original, no C39; snapshot de coordinador no sustituye persistencia física aprobada.
-- M52–M63 y C01–C17 se consolidan en docs/planeamiento/REVISION_MEDIDAS_SESION3.md y CONSULTAS_IA_CENTRAL.md. Consultas previas preservadas en evidencias/sesion3/.
+- H52–H63 y C01–C17 se consolidan en docs/planeamiento/REVISION_MEDIDAS_SESION3.md y CONSULTAS_IA_CENTRAL.md. Consultas previas preservadas en evidencias/sesion3/.
 
 ### Cómo retomar
 1. Leer ENTREGA_B.md, ESTADO_ENTREGA.md y ETAPAS_DESARROLLO_B.md. Ejecutar compuertas alternativas y oficiales indicadas, sin ocultar fallas.
-2. Calificar M52–M63; resolver C01–C17. Obtener C39/R1, MCD/diccionario, rueda PuLP offline y oráculos originales; no accionar sistema real mientras falten.
+2. Calificar H52–H63; resolver C01–C17. Obtener C39/R1, MCD/diccionario, rueda PuLP offline y oráculos originales; no accionar sistema real mientras falten.
 3. Completar adaptación histórica, mapeo de hechos de A, saldo caja/material por slot y líneas PRES desde solución, estados genéricos y diagnósticos. Cerrar corrección/replay y API segura con persistencia transaccional real; probar Windows/EXE.
 4. Repetir oráculos por módulo y pruebas extremo a extremo con datos reales. Emitir nuevo ZIP acumulativo y mantener estados de aceptación honestos. Las presentaciones/Word de sesión 2 son históricos, no informe vigente.
 
 ## Sesión 4 — alcance exclusivo MN 02
-El usuario autoriza rama `desarrollo/planeamiento-b` desde `desarrollo/mono`, PR sin merge. N12–N19 expresamente fuera de alcance. R1 fuente existe; C39 Claude. Se implementan M64–M72 (ver REVISION_MEDIDAS_SESION4.md); 106 pruebas V3 y 34 históricas sin solver aprobadas. Se verificó ciclo PLAN.xlsx → corrida inicial → K4 → evento → nueva versión → K4 → exportación; replay y rectificación preservan hechos previos; estados genéricos condicionados a partidas explícitas. Tres políticas Marbell y conciliación final partida por partida.
+El usuario autoriza rama `desarrollo/planeamiento-b` desde `desarrollo/mono`, PR sin merge. N12–N19 expresamente fuera de alcance. R1 fuente existe; C39 Claude. Se implementan M40–M48 (ver REVISION_MEDIDAS_SESION4.md); 106 pruebas V3 y 34 históricas sin solver aprobadas. Se verificó ciclo PLAN.xlsx → corrida inicial → K4 → evento → nueva versión → K4 → exportación; replay y rectificación preservan hechos previos; estados genéricos condicionados a partidas explícitas. Tres políticas Marbell y conciliación final partida por partida.
 
 ### Cómo retomar
-Usar ZIP S4 con estructura src/tests/docs. Ejecutar `python -m pytest -c docs/planeamiento/pytest.ini` desde raíz; instalar dependencias oficiales en entorno de Claude. Revisar tabla PR y M64–M72. No unir hasta compuerta y revisión. La rama base no estaba disponible (404); resolver ref antes de crear rama o subir. No sustituir por main. No ampliar a N12–N19. Los documentos y resultados previos se conservan históricos y los de S4 prevalecen.
+Usar ZIP S4 con estructura src/tests/docs. Ejecutar `python -m pytest -c docs/planeamiento/pytest.ini` desde raíz; instalar dependencias oficiales en entorno de Claude. Revisar tabla PR y M40–M48. No unir hasta compuerta y revisión. La rama base no estaba disponible (404); resolver ref antes de crear rama o subir. No sustituir por main. No ampliar a N12–N19. Los documentos y resultados previos se conservan históricos y los de S4 prevalecen.
+
+## S5 — 29/11/2026
+Correcciones C1–C10 según `CORRECCIONES_S5.md` del repositorio consolidado. Ver `PR_DESCRIPCION_S5.md`, oráculos C3–C4, pruebas C8–C10 y evidencias de sesión5. El branch remoto `codex/B-S5` existe en el mismo commit que `desarrollo/planeamiento-b`; no se publicó código ni abrió PR por la barrera de compuerta. Se elimina el servidor propio: la API interna es `SesionPlaneamiento`. Sin C39 ni nuevas piezas N12–N19. Diagnóstico SciPy no sustituye la prueba PuLP/CBC.

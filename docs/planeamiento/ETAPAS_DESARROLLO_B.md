@@ -23,3 +23,23 @@
 - Compuerta histórica y oficial PuLP/CBC: bloqueada localmente por `ModuleNotFoundError: pulp`. No instalar shim ni ocultar error. Claude corre compuerta completa y revisa la correspondencia de pruebas V2→V3 antes de unir.
 - Publicación: GitHub reportó permiso push para `patrickpaucara-eng/sistema-costos-reyna`, pero 292 ramas enumeradas sin `desarrollo/mono`; lectura directa del ref devolvió 404 «No commit found for the ref desarrollo/mono». No se creó rama alternativa, no se subió código ni se abrió PR.
 - La entrega está preparada en `src/planeamiento/`, `tests/planeamiento/`, `docs/planeamiento/`; no reemplazar configuración global de pruebas o dependencias del repositorio.
+
+## Actualización S5 — estado vigente
+
+| Pieza | Estado | Evidencia / salvedad |
+|---|---|---|
+| N0 | Con salvedad | C2: imports reparados, 34 regresiones sin solver aprobadas; compuerta histórica pendiente. |
+| N1 | Hecho | Se mantienen oráculos de vigencia. |
+| N2 | Hecho | Lector/intercambio PLAN.xlsx, C39 no implementado. |
+| N3 | Hecho | Producción y compras de Marbell. |
+| N4 | Hecho con diferencia documentada | C4: 12 meses, mínimo automático y diferencia frente a cuadro 15; valorización real depende de A. |
+| N5 | Hecho con salvedad | C3: identidad y balance partida por partida a un dólar; calendario real del CIF y ER mensual independiente siguen sin fuente. |
+| N6 | Con salvedad | Tasa VAN original no publicada. |
+| N6b | Hecho | CPPC y recuperación. |
+| N7 | Bloqueado | C39 de Claude; [SUPUESTO: falta C39]. |
+| N8 | Con salvedad | C1: PuLP/CBC oficial requerido; HiGHS diagnóstico pasa; CasADi retirado. |
+| N9 | Con salvedad | C8–C10: pruebas nuevas, C9 reserva atómica; diagnósticos HiGHS pasan, rendimiento CBC no certificado, impactos reales C39 y disponibilidad intra-slot pendientes. |
+| N10 | Con salvedad | C6: biblioteca interna, exportación y coordinación; no servidor propio ni pantallas; C39 y compuerta pendientes. |
+| N11 | Con salvedad | Distribuciones reales de A pendientes. |
+
+Compuerta oficial no verde. Rama remota creada, sin commits ni PR. Ver descripción S5 y evidencia, que prevalecen sobre el estado histórico anterior.

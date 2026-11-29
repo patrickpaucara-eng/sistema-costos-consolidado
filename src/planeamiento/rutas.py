@@ -2,8 +2,10 @@
 from pathlib import Path
 
 def fuentes():
-    p=Path(__file__).resolve()
+    """Localiza las fuentes MN02 dentro del árbol de entrega."""
+    p = Path(__file__).resolve()
     for padre in p.parents:
-        for ruta in (padre/'fuentes',padre/'docs'/'planeamiento'/'fuentes'):
-            if (ruta/'contrato_A'/'contrato.py').is_file():return ruta
+        for ruta in (padre / 'fuentes', padre / 'docs' / 'planeamiento' / 'fuentes'):
+            if (ruta / 'contrato_A' / 'contrato.py').is_file():
+                return ruta
     raise FileNotFoundError('fuentes MN02 ausentes')

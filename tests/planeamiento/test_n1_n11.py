@@ -103,34 +103,34 @@ def _ot(i,precio,costo,**kw):return dict(id=i,cantidad=1,precio_total=precio,cos
 
 def test_n8_instancia_d_actividades():
     d=_base();d['capacidad']={'BOB':[2,2],'PRU':[1,1]};d['ordenes']=[_ot(i,[200,190],30,actividades={'BOB':{'BOB':1},'PRU':{'PRU':1}}) for i in ('A','B')]
-    r=optimizar(d,backend='scipy');assert r['estado']=='Optimal';assert sorted(r['programacion'].values())==[0,1];assert len(r['asignacion'])==4;assert r['utilidad']==pytest.approx(330)
+    r=optimizar(d,backend='pulp');assert r['estado']=='Optimal';assert sorted(r['programacion'].values())==[0,1];assert len(r['asignacion'])==4;assert r['utilidad']==pytest.approx(330)
 
 def test_n8_instancia_e_prestamo():
     d=_base(3,gasto_devengado=[2500,0,0],pagos_externos=[2500,0,0],cobros_externos=[0,3000,8000],ingreso_devengado_externo=[0,3000,8000],perfiles=[dict(id='P',multiplo=1000,limite=5000,coef=[(.5,.01),(.5,.005)])]);d['caja_inicial']=0;d['caja_min']=1000
     # Cobros externos son caja; las ventas que generan el resultado se declaran aparte en este prototipo.
-    r=optimizar(d,backend='scipy');assert r['estado']=='Optimal';assert r['prestamos']['0:P']==4000;assert r['caja']==pytest.approx([1500,2460,8440]);assert r['utilidad']==pytest.approx(8440)
+    r=optimizar(d,backend='pulp');assert r['estado']=='Optimal';assert r['prestamos']['0:P']==4000;assert r['caja']==pytest.approx([1500,2460,8440]);assert r['utilidad']==pytest.approx(8440)
 
 def test_n8_instancia_g_contradiccion():
     d=_base();o=_ot('A',100,[75,60]);d['ordenes']=[o];o['multa']=20
-    assert optimizar(d,backend='scipy',criterio='neto_con_multa')['programacion']=={'A':0}
+    assert optimizar(d,backend='pulp',criterio='neto_con_multa')['programacion']=={'A':0}
     o['multa']=10
-    a=optimizar(d,backend='scipy');b=optimizar(d,backend='scipy',criterio='neto_con_multa')
+    a=optimizar(d,backend='pulp');b=optimizar(d,backend='pulp',criterio='neto_con_multa')
     assert a['programacion']=={'A':0} and a['utilidad']==pytest.approx(25)
     assert b['programacion']=={'A':1} and b['utilidad']==pytest.approx(30)
 
 def test_n8_instancia_a_ir():
     d=_base(ejercicios=[[0],[1]],ir=.3);d['ordenes']=[_ot('A',100,200,ventana=[0]),_ot('B',200,80,ventana=[1])]
     for s,im,u in [('A',6,14),('B',18,2),('SIN',36,-16)]:
-        r=optimizar(d|{'arrastre':s},backend='scipy');assert r['impuesto']==pytest.approx([0,im]);assert r['utilidad']==pytest.approx(u)
+        r=optimizar(d|{'arrastre':s},backend='pulp');assert r['impuesto']==pytest.approx([0,im]);assert r['utilidad']==pytest.approx(u)
 
 def test_n8_instancia_b_igv():
     d=_base(igv=.18,igv_plazo=0,ir=.3);d['caja_inicial']=300;d['ordenes']=[_ot('A',100,200,ventana=[0],receta={'M':1}),_ot('B',200,0,ventana=[1])];d['ordenes'][0]['pago_operativo']=0
     d['materiales']={'M':dict(inicial=0,limite_compra=[1,0],precio_compra_a=200)}
-    r=optimizar(d,backend='scipy');assert r['caja']==pytest.approx([182,370]);assert r['impuesto']==pytest.approx([30]);assert r['utilidad']==pytest.approx(70)
+    r=optimizar(d,backend='pulp');assert r['caja']==pytest.approx([182,370]);assert r['impuesto']==pytest.approx([30]);assert r['utilidad']==pytest.approx(70)
 
 def test_n8_dominancia_pequena():
     d=_base();d['ordenes']=[_ot('A',[100,120],20)];d['ordenes'][0]['entrega']=1
-    r=optimizar(d,backend='scipy',fijaciones={'z:A:0':1});s=optimizar(d,backend='scipy');assert r['estado']==s['estado']=='Optimal';assert s['utilidad']>=r['utilidad'];assert s['programacion']=={'A':1}
+    r=optimizar(d,backend='pulp',fijaciones={'z:A:0':1});s=optimizar(d,backend='pulp');assert r['estado']==s['estado']=='Optimal';assert s['utilidad']>=r['utilidad'];assert s['programacion']=={'A':1}
 
 def test_n0_receptor_transaccional():
     from planeamiento.eventos import EstadoPlan,PEDIDO,TIPOS_EVENTO
@@ -143,7 +143,7 @@ def test_n0_receptor_transaccional():
 def test_n9_programacion_cercana():
     from planeamiento.programacion import programar
     ts=[dict(id='A',duracion=2,recursos=['M1'],comunicado=['M1',0],en_curso=True),dict(id='B',duracion=1,recursos=['M1','M2'],predecesoras=['A'],comunicado=['M1',2])]
-    r=programar(ts,{'M1':[1,1,0,1],'M2':[1,1,1,1]},backend='scipy');assert r['estado']=='Optimal' and r['cambios']==1;assert {x['id']:x['inicio'] for x in r['programacion']}=={'A':0,'B':2}
+    r=programar(ts,{'M1':[1,1,0,1],'M2':[1,1,1,1]},backend='pulp');assert r['estado']=='Optimal' and r['cambios']==1;assert {x['id']:x['inicio'] for x in r['programacion']}=={'A':0,'B':2}
 
 def test_n9_julio_menos_20():
     from planeamiento.marbell import julio_menos_20
@@ -163,18 +163,20 @@ def test_n1_medido():
     from planeamiento.parametros import cerrar_con_evidencia
     h=cambiar([],1,'2027-01-01');r=cerrar_con_evidencia(h,[2,4],'2027-02-01',minimo=2,aprobador='G');assert vigente(r,'2027-02-01')==3 and r[-1]['condicion']=='MEDIDO'
 
-def test_api_local():
-    from planeamiento.__main__ import Aplicacion
-    a=Aplicacion();r=a.procesar('/api/plan/calcular',{'modo':'marbell','replica':True});assert round(r['plan']['caja'][-1]['final'])==768950
-    assert not a.procesar('/api/plan/desviacion',dict(programado=100,ejecutado=110))['disparo']
-    assert a.procesar('/api/plan/desviacion',dict(programado=100,ejecutado=111))['disparo']
+def test_api_biblioteca():
+    """C6: conserva el oráculo de cálculo y de umbral sin endpoint HTTP."""
+    from planeamiento.versiones import desviacion
+    assert round(calcular(desembolsos_fijados=PDF_L)['caja'][-1]['final']) == 768950
+    assert not desviacion(100, 110)['disparo']
+    assert desviacion(100, 111)['disparo']
+
 
 def test_n8_instancia_c_reconstruida():
     # [SUPUESTO] reconstrucción 20/80, descuento 4% sobre contado, incobrable 2% crédito.
     d=_base();d['caja_inicial']=0;o=_ot('A',100,0,ventana=[0],cobranza=[(0,.192),(1,.784)],descuento=.008,incobrable=.016);d['ordenes']=[o]
-    r=optimizar(d,backend='scipy');assert r['caja']==pytest.approx([19.2,97.6]);assert r['utilidad']==pytest.approx(97.6)
+    r=optimizar(d,backend='pulp');assert r['caja']==pytest.approx([19.2,97.6]);assert r['utilidad']==pytest.approx(97.6)
 
 def test_n8_instancia_f_reconstruida():
     # [SUPUESTO] venta 150, 50 a 30 días y 100 a 60/90, cierre a 30 días.
     d=_base();d['caja_inicial']=0;d['ordenes']=[_ot('A',150,0,ventana=[0],cobranza=[(1,1/3),(2,1/3),(3,1/3)])]
-    r=optimizar(d,backend='scipy');assert r['caja']==pytest.approx([0,50]);assert r['cxc_terminal']==pytest.approx(100)
+    r=optimizar(d,backend='pulp');assert r['caja']==pytest.approx([0,50]);assert r['cxc_terminal']==pytest.approx(100)

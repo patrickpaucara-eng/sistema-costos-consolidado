@@ -10,7 +10,7 @@ import time
 import unittest
 from datetime import date
 
-from calculadora import (cambiar_parametro, desviacion, estados_proyectados, evaluar_inversion, plan,
+from planeamiento.legado.calculadora import (cambiar_parametro, desviacion, estados_proyectados, evaluar_inversion, plan,
                          parametro_vigente)
 
 T6 = 4   # decimales para comparar dinero

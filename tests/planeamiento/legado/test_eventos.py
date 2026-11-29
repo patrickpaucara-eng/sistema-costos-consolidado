@@ -12,7 +12,7 @@ import os
 import unittest
 from datetime import date
 
-from eventos import (COBRO_PAGO, DATO_MAESTRO, LLEGA_MATERIAL, MAQUINAS, NO_CONFORMIDAD, PEDIDO, PLANTA,
+from planeamiento.legado.eventos import (COBRO_PAGO, DATO_MAESTRO, LLEGA_MATERIAL, MAQUINAS, NO_CONFORMIDAD, PEDIDO, PLANTA,
                      TICKET_DE_EVENTO, TIPOS_EVENTO, EstadoPlan, Rechazo, validar_forma)
 
 D = date.fromisoformat
