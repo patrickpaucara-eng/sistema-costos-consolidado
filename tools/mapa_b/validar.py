@@ -41,11 +41,11 @@ chk(c is None,"No hay dependencias circulares; los 2 lazos con el tiempo están 
 b4=[m for m in MODS if m['id']=='B4'][0]
 malas=[(r[0],d) for r in RESTR for d in r[2] if d not in b4['inp'] and d not in prod]
 sin_ent=[(r[0],d) for r in RESTR for d in r[2] if d not in b4['inp']]
-chk(not sin_ent,"Los datos de las 9 restricciones llegan a la calculadora"+(f" — NO LLEGAN: {sin_ent}" if sin_ent else ""))
+chk(not sin_ent,f"Los datos de las {len(RESTR)} restricciones llegan a la calculadora"+(f" — NO LLEGAN: {sin_ent}" if sin_ent else ""))
 # 6 eventos
-tk={t[0].split()[0] for t in TICKETS}
+tk={t[0].split()[0] for t in TICKETS}|{'DOCUMENTO-ABIERTO','CUENTA-TESORERÍA','CUENTA-LÍNEA','VERSIÓN-PRESUPUESTO'}   # entidades de PRES_MCD_PARQUE
 mal=[e[0] for e in EVENTOS if e[2] not in tk and e[2]!='—']
-chk(not mal,"Los 6 eventos tocan un ticket que existe o son mantenimiento de dato maestro"+(f" — {mal}" if mal else ""))
+chk(not mal,f"Los {len(EVENTOS)} eventos tocan una entidad que ya existe en el MCD de PRES o son cambio de parámetro"+(f" — {mal}" if mal else ""))
 # 7 parámetros
 sup=[p[0] for p in PARAMS if '(S)' not in p[2] and 'legal' not in p[2]]
 chk(not sup,"Cada parámetro tiene valor inicial marcado SUPUESTO (o vigencia legal), responsable y regla de cierre"+(f" — sin marcar: {sup}" if sup else f" ({len(PARAMS)} parámetros)"))

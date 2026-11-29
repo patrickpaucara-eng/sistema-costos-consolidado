@@ -1,86 +1,87 @@
-# Especificación de B (MN 02). Todo valor marcado S es SUPUESTO declarado.
-EXT = {  # lo que B lee de afuera
- 'A.costo_actividad':'Costo por unidad de cada actividad (contrato publicado de costos)',
- 'A.capacidad_practica':'Capacidad práctica por actividad y recurso (libro de costos)',
- 'A.ordenes_abiertas':'Órdenes abiertas y su avance (libro de costos)',
- 'A.precision':'Precisión medida de la proyección (costos)',
- 'A.recetas':'Receta de familia: horas y material por unidad (costos, C34)',
- 'N.hechos':'Hechos reales que llegan en el día (eventos)',
- 'U.gerente':'Decisión del gerente (acepta o hace otra cosa)',
+# Especificación de B (MN 02) · V3 alineada al MCD de PRES (01-nov) · 29-nov-2026.
+# Regla: todo es dato con vigencia en una entidad que YA existe en PRES_MCD_PARQUE.md; no se crea una entidad por conveniencia.
+# Todo valor marcado (S) es solo un VALOR DE ARRANQUE guardado como dato: se cambia sin programar.
+EXT = {  # lo que B lee de afuera (referencia externa de solo lectura, PT05)
+ 'A.ficha':'Tasa por actividad, base (capacidad práctica o uso) y ocio: ficha de fundamento (R1)',
+ 'A.capacidad_practica':'Capacidad práctica por actividad y recurso (C39)',
+ 'A.recetas':'Horas por actividad y material por unidad, también por atributos (ATR)',
+ 'A.ordenes_abiertas':'Órdenes abiertas, avance y estado (C39)',
+ 'A.costo_proyectado':'Costo proyectado del consumo (kardex a promedio ponderado de A): B no recalcula costos',
+ 'A.precision':'Precisión medida de la proyección de A (C41)',
+ 'N.hechos':'Hechos reales: compromiso, ejecución, cobro, pago, desembolso (PT14–PT17)',
+ 'U.gerente':'Decisión del gerente: aprobar la versión, autorizar, cambiar un parámetro',
 }
-EVENTOS=[ # nombre, dato que trae, ticket que toca, qué recalcula
- ('Pedido entra o se cancela','cliente, producto, cantidad, fecha, precio','OT','agrega o quita la OT; recalcula programa y caja'),
- ('Llega material','proveedor, material, cantidad, fecha real','COMPRA','mueve el stock; libera OT que esperaban'),
- ('Se para / reinicia una planta','recurso, desde, hasta','OT','capacidad del recurso en esos días = 0; reprograma'),
- ('Se cobra o se paga','monto, fecha, cuenta','FINANCIAMIENTO','saldo de caja real; revisa caja mínima'),
- ('No conformidad','OT, cantidad mala','OT','reproceso: más horas y material en esa OT'),
- ('Cambia un dato maestro','capacidad, precio, tasa, plazo de proveedor','—','cierra el valor viejo y abre el nuevo con vigencia'),
+EVENTOS=[ # nombre, dato que trae, a qué entidad afecta, qué recalcula
+ ('Pedido aceptado (nace en el Cotizador de A)','OT, cliente, fecha de entrega, precio, multa','COMPROMISO','agrega el compromiso; reprograma recursos y caja'),
+ ('Llega material','proveedor, material, cantidad, fecha real','COMPROMISO','ejecuta la compra (PT15); crea el documento por pagar'),
+ ('Se para / reinicia una planta','recurso, desde, hasta','COMPROMISO','capacidad 0 esos días; reprograma las OT afectadas'),
+ ('Se cobra o se paga','monto, fecha, documento','DOCUMENTO-ABIERTO','salda el documento; mueve la cuenta de tesorería'),
+ ('No conformidad','OT, cantidad mala','COMPROMISO','reproceso: más horas y material en esa OT'),
+ ('Cambia un parámetro','entidad, valor, fecha de vigencia','—','cierra el valor viejo y abre el nuevo con vigencia'),
 ]
-# Cada línea de ticket (sea OT, compra, financiamiento o inversión) lleva SIEMPRE: recurso, cantidad, monto,
-# fecha de devengo, fecha de caja, clase de concepto y estado (programado → comprometido → ejecutado).
-# Con eso cualquier presupuesto es una SÍNTESIS (filtro + agrupación + reloj) definida como dato, no como código.
-LINEA_TICKET=['recurso','cantidad','monto','fecha_devengo','fecha_caja','clase','estado','centro','titular']
-CLASES=['INGRESO','EGRESO','INVERSION','FINANCIAMIENTO','APORTE','DIVIDENDO','IMPUESTO']
-SINTESIS=[ # nombre, reloj, filtro de clases, agrupación  (catálogo editable: se pueden crear más sin programar)
- ('Presupuesto operativo','devengo',['INGRESO','EGRESO'],'centro y periodo'),
- ('Presupuesto de efectivo','caja','todas','periodo'),
+# PRES: dos relojes por Base-Control del CONCEPTO (DEVENGADO / CAJA); depreciación = concepto con Monetario = N.
+LINEA_TICKET=['concepto','centro','periodo','monto','fecha_devengo','fecha_caja','clase','estado']   # vista de CUENTA-PARTIDA + CAJA-PROGRAMADA
+CLASES=['INGRESO','COBRANZA','EGRESO-ORDINARIO','EGRESO-DISCRECIONAL','INVERSION','IMPUESTO','FINANCIAMIENTO','INTERES','APORTE','DIVIDENDO']
+SINTESIS=[ # nombre, reloj, filtro de clases, agrupación (consulta PT21 sobre RUBRO-ESTADO; se agregan como filas)
+ ('Presupuesto operativo','devengo',['INGRESO','EGRESO-ORDINARIO','EGRESO-DISCRECIONAL'],'centro y periodo'),
+ ('Presupuesto de efectivo','caja','todas','periodo (día cerca, mes lejos)'),
  ('Presupuesto de inversiones','devengo',['INVERSION'],'proyecto y periodo'),
- ('Presupuesto financiero','caja',['FINANCIAMIENTO','APORTE','DIVIDENDO','IMPUESTO'],'periodo'),
- ('Control de ejecución','ambos','todas','línea: programado, comprometido, ejecutado, disponible'),
- ('Estados proyectados','devengo + caja','todas','cuenta'),
+ ('Presupuesto financiero','caja',['FINANCIAMIENTO','INTERES','APORTE','DIVIDENDO','IMPUESTO'],'línea y periodo'),
+ ('Control de ejecución','ambos','todas','partida: asignado, comprometido, ejecutado, disponible'),
+ ('Estados proyectados','devengo + caja','todas','rubro (ESTADO-PROYECTADO, con cuadre)'),
 ]
-TICKETS=[
- ('OT (producir)','código, producto, cantidad, fecha entrega, recurso asignado, inicio, fin','propuesto → comprometido → en ejecución → terminado / cancelado'),
- ('COMPRA','material, cantidad, proveedor, fecha pedido, fecha llegada','propuesto → comprometido → recibido / cancelado'),
- ('FINANCIAMIENTO','monto, tasa efectiva del periodo, fecha toma, fecha pago','propuesto → tomado → pagado'),
- ('INVERSIÓN','activo, costo, fecha, capacidad que agrega, vida útil','propuesto → aprobado → instalado → en uso'),
+TICKETS=[ # ticket de Reyna = conjunto de recursos comprometidos para una fecha
+ ('COMPROMISO (OT o compra)','documento origen, partida, actor, monto, fecha prevista de ejecución y de pago, multa por atraso','propuesto → comprometido → en ejecución → ejecutado / cancelado'),
+ ('CUENTA-PARTIDA','concepto + centro + periodo: asignado, comprometido, ejecutado, disponible','abierta → bloqueada → cerrada'),
+ ('PLAN-FINANCIAMIENTO (sobre LÍNEA-FINANCIAMIENTO)','línea, fecha, desembolso, amortización, interés (esquema de la línea)','propuesto → desembolsado → pagado'),
+ ('PROYECTO-INVERSIÓN','tipo, inversión, vida útil, residual, capacidad que agrega','propuesto → elegido → aprobado → en ejecución → cerrado'),
 ]
-# módulos de B: id, nombre, para qué, entradas (referencias), salidas (ids producidos)
 MODS=[
- dict(id='B0',n='Parámetros y horizonte',para='Define cuántas unidades de tiempo mira el plan (n), el calendario y todos los parámetros con su vigencia.',
+ dict(id='B0',n='Definir (catálogos y políticas)',para='Conceptos, políticas de cobranza y pago (tramos, % contado, descuento, incobrable), líneas de financiamiento (esquema, tasa, múltiplo), parámetros de caja, factores de riesgo, titular (régimen: IR, arrastre A/B, IGV), horizonte y niveles: todo con vigencia (PT01–PT04, PT22).',
   inp=['U.gerente'],out=['P.horizonte','P.parametros'],pantalla='Definir'),
- dict(id='B1',n='Receptor de hechos',para='Recibe cada hecho real, lo valida y decide qué ticket toca.',
+ dict(id='B1',n='Receptor de hechos',para='Registra en línea compromiso, ejecución, cobro/pago y financiamiento real; cada hecho dice a qué entidades afecta (PT14–PT17).',
   inp=['N.hechos','P.parametros'],out=['H.hechos_validos'],pantalla='Registrar'),
- dict(id='B2',n='Lectura de costos',para='Lee del sistema de costos lo que el plan necesita; no copia ni recalcula.',
-  inp=['A.costo_actividad','A.capacidad_practica','A.ordenes_abiertas','A.recetas','A.precision'],out=['C.costos','C.capacidad','C.carga','C.recetas'],pantalla='(interno)'),
- dict(id='B3',n='Estado del plan',para='Guarda los tickets y su estado actual: lo comprometido, lo ejecutado y lo pendiente.',
+ dict(id='B2',n='Lectura de costos (puerto)',para='Lee de A la ficha, las recetas, la capacidad, las órdenes abiertas y el costo proyectado del consumo. No copia ni recalcula (PT05).',
+  inp=['A.ficha','A.capacidad_practica','A.ordenes_abiertas','A.recetas','A.costo_proyectado','A.precision'],out=['C.costos','C.capacidad','C.carga','C.recetas'],pantalla='(interno)'),
+ dict(id='B3',n='Estado del plan (cuentas)',para='Saldos de CUENTA-PARTIDA, COMPROMISO, DOCUMENTO-ABIERTO, CUENTA-TESORERÍA y CUENTA-LÍNEA: lo asignado, comprometido, ejecutado y disponible.',
   inp=['H.hechos_validos','C.carga','X.plan'],out=['T.tickets','T.estado'],pantalla='Plan'),
- dict(id='B4',n='Calculadora del plan (investigación de operaciones)',para='Elige qué hacer, en qué recurso y cuándo, para maximizar la ganancia descontada respetando todas las restricciones.',
+ dict(id='B4',n='Calculadora del plan (OPTIMIZA)',para='Decide cuándo y en qué recurso hacer cada OT, qué comprar y cuánto prestar. Prioridades: 1° compromisos y caja mínima, 2° menor atraso y multa, 3° mayor utilidad. Evidencia en CORRIDA.',
   inp=['T.estado','C.costos','C.capacidad','C.recetas','P.horizonte','P.parametros','F.caja_real','V.inversiones'],out=['X.plan','X.caja_plan','X.tardanzas'],pantalla='Plan'),
- dict(id='B5',n='Caja y financiamiento',para='Proyecta el saldo de caja día a día, exige la caja mínima y decide cuánto financiamiento tomar.',
+ dict(id='B5',n='Caja y financiamiento',para='CAJA-PROGRAMADA por día cerca y por mes lejos, SIMULACIÓN-CAJA (riesgo de perforar el colchón) y PLAN-FINANCIAMIENTO con el esquema de cada línea.',
   inp=['X.plan','H.hechos_validos','P.parametros'],out=['F.caja_real','F.flujo','F.deuda'],pantalla='Caja'),
- dict(id='B6',n='Catálogo de inversiones',para='Guarda cada inversión posible (costo, fecha, capacidad que agrega, vida útil) como opción para la calculadora; la calculadora decide si se compra.',
+ dict(id='B6',n='Inversiones',para='PROYECTO-INVERSIÓN como opción de la calculadora; EVALUACIÓN-PROYECTO con VAN, TIR y recuperación; TASA-DESCUENTO calculada (ke, kd, CPPC).',
   inp=['P.parametros','C.costos'],out=['V.inversiones'],pantalla='Inversión'),
- dict(id='B7',n='Desviación y reprogramación',para='Compara lo programado con lo ejecutado; si se aleja más que el umbral, dispara un nuevo cálculo desde el estado de hoy.',
+ dict(id='B7',n='Desviación y reproyección',para='Compara lo programado con lo ejecutado (por volumen, precio o eficiencia, y oportunidad). Si pasa el umbral, crea una VERSIÓN nueva desde hoy, respetando la zona congelada (PT19, PT20).',
   inp=['T.estado','H.hechos_validos','P.parametros'],out=['D.desviacion','D.disparo'],pantalla='Plan'),
- dict(id='B8',n='Síntesis y evaluación',para='Genera cualquier presupuesto como síntesis del plan (catálogo SINTESIS: filtro de clases + agrupación + reloj devengo o caja), los estados proyectados y VAN, TIR y recuperación.',
+ dict(id='B8',n='Estados y síntesis',para='ESTADO-PROYECTADO (resultados con impuesto anual y arrastre de pérdidas, flujo y balance con cuadre, desde la apertura) y cualquier presupuesto como consulta (PT21, PT27).',
   inp=['X.plan','F.flujo','F.deuda','C.costos','V.inversiones','P.parametros'],out=['E.estados','E.evaluacion'],pantalla='Reportes'),
- dict(id='B9',n='Recomendación y aprendizaje',para='Entrega la programación al gerente, registra qué decidió y mide cuánto acierta el sistema para ganar autonomía.',
+ dict(id='B9',n='Aprobar y aprender',para='El gerente aprueba la VERSIÓN (vigente o de referencia, PT13). El sistema solo propone (K4) y mide cuánto acierta.',
   inp=['X.plan','T.tickets','D.desviacion','E.estados','U.gerente','A.precision'],out=['R.programa','R.aprendizaje'],pantalla='Decidir'),
 ]
-# restricciones de la calculadora: id, texto, datos que necesita, parámetro
 RESTR=[
- ('R1','Tiempo: horas usadas en cada recurso y periodo ≤ capacidad del recurso en ese periodo. Horas = horas por unidad × cantidad producida.',['C.capacidad','C.recetas'],'P.parametros'),
- ('R2','Materiales: lo consumido en un periodo ≤ stock inicial + lo que llega.',['T.estado','C.recetas'],'P.parametros'),
- ('R3','Asignación: cada OT se programa en un recurso por vez.',['T.estado'],None),
- ('R4','Fecha de entrega: tardanza = máx(0, fin − fecha comprometida).',['T.estado'],'P.parametros'),
- ('R5','Secuencia: una OT no puede ir después de otra incompatible (p. ej. pigmento negro).',['C.recetas'],'P.parametros'),
+ ('R1','Capacidad por actividad: cada OT ocupa horas en TODAS las actividades de su receta; horas en cada recurso y periodo ≤ capacidad (+ la que agrega una inversión).',['C.capacidad','C.recetas'],'P.parametros'),
+ ('R2','Material como balance: inicial + llegadas + compras − consumo ≥ 0 (las compras son decisión).',['T.estado','C.recetas'],'P.parametros'),
+ ('R3','Compromisos: toda OT comprometida se programa; una propuesta puede rechazarse.',['T.estado'],None),
+ ('R4','Entrega: atraso = máx(0, fin − fecha comprometida); multa por atraso del COMPROMISO.',['T.estado'],'P.parametros'),
+ ('R5','Secuencia: desfase entre productos incompatibles (por par).',['C.recetas'],'P.parametros'),
  ('R6','Ventanas: el proveedor entrega solo ciertos días; la planta o la luz no están ciertas horas.',['T.estado'],'P.parametros'),
- ('R7','Caja: lo que se paga en un periodo ≤ caja disponible + financiamiento tomado.',['F.caja_real'],'P.parametros'),
- ('R8','Caja mínima: el saldo de caja nunca baja del mínimo; si baja, se toma financiamiento.',['F.caja_real'],'P.parametros'),
- ('R9','Capacidad futura: si se compra un activo, la capacidad sube desde su fecha de instalación.',['V.inversiones'],None),
+ ('R7','Caja como balance: saldo anterior + cobros + desembolsos + aportes − pagos − cuotas − impuestos − IGV − dividendos ≥ colchón.',['F.caja_real'],'P.parametros'),
+ ('R8','Financiamiento según la LÍNEA: límite, múltiplo, esquema de amortización (francés, bullet, revolvente).',['F.caja_real'],'P.parametros'),
+ ('R9','Capacidad futura: un activo aprobado suma capacidad desde su instalación.',['V.inversiones'],None),
+ ('R10','Impuesto anual por ejercicio, con arrastre de pérdidas según el régimen del titular (sistema A o B).',['C.costos'],'P.parametros'),
+ ('R11','IGV: débito − crédito − saldo a favor; se paga al período siguiente (tasa 0 si no aplica).',['C.costos'],'P.parametros'),
 ]
-PARAMS=[ # nombre, unidad, valor inicial SUPUESTO, quién lo ajusta, regla de cierre
- ('Horizonte n','periodos',"12 meses (S)",'Gerente','Se cambia por decisión; no caduca'),
- ('Periodo base del plan','—',"semana (S); granular en días cercanos",'Gerente','Idem'),
- ('Penalización por tardanza','S/ por día y OT',"1 % del precio de la OT por día (S)",'Se ajusta con el costo real de las entregas tardías','Se cierra cuando el error medido supera 20 % durante 3 cierres'),
- ('Caja mínima','S/',"un mes de costos fijos (S)",'Gerente / finanzas','Se cierra al cambiar la política de liquidez'),
- ('Tasa efectiva de financiamiento','% por periodo',"1.5 % mensual (S)",'Cada contrato real con su banco','Se cierra al vencer la línea o cambiar la tasa'),
- ('Tasa de descuento (CPPC)','% por periodo',"1.2 % mensual (S)",'Finanzas','Se recalcula con estructura de capital real'),
- ('Umbral de desviación','% sobre lo programado',"10 % (S)",'Aprendizaje','Se ajusta para no reprogramar de más'),
- ('Plazo de proveedor','días',"7 días (S)",'Compras (hecho de recepción)','Se reemplaza con el promedio medido'),
- ('Calendario de planta','días y horas hábiles',"lunes a sábado, 8 h (S)",'Producción','Se cierra al cambiar turnos'),
- ('Impuesto a la renta','%',"29.5 % (vigencia legal)",'Finanzas (norma)','Cierra con la norma'),
+PARAMS=[ # nombre, unidad, valor de ARRANQUE (dato), entidad PRES donde vive, regla de cierre
+ ('Horizonte y niveles','periodos',"día ≤ 2 sem · semana ≤ 3 m · mes después (S)",'NIVEL-PROGRAMACIÓN + PARÁMETRO-CAJA','Decisión del gerente'),
+ ('Zona congelada','días',"7 días (S)",'PARÁMETRO-CAJA (Ventana)','Se ajusta si se reprograma de más'),
+ ('Multa por atraso','S/ por día y OT',"la del contrato; si no hay, 0 (S)",'COMPROMISO','Dato de cada pedido'),
+ ('Colchón de caja','S/ o días de egreso',"1 mes de fijos (S)",'PARÁMETRO-CAJA','Cambio de política de liquidez'),
+ ('Línea de financiamiento','tasa, esquema, múltiplo, límite',"según el banco (S)",'LÍNEA-FINANCIAMIENTO','Al vencer o cambiar la línea'),
+ ('Tasas de descuento','% por periodo',"calculadas (ke, kd, CPPC) (S)",'TASA-DESCUENTO','Se recalcula con la estructura real'),
+ ('Umbral de desviación','% sobre lo programado',"10 % (S)",'PARÁMETRO-CAJA','Se ajusta para no reprogramar de más'),
+ ('Cobranza y pago','tramos y %',"contado / 30 / 60 / 90 (S)",'POLÍTICA-COBRANZA / POLÍTICA-PAGO','Se reemplaza con lo medido'),
+ ('Régimen tributario','IR, arrastre, IGV',"29.5 % · sistema A · 18 % (legal)",'TITULAR (Régimen)','Cierra con la norma'),
+ ('Factores de riesgo','distribución',"mín / moda / máx (S)",'FACTOR-RIESGO','Se calibra con la historia'),
 ]
 SALIDAS=['R.programa','R.aprendizaje','E.estados','E.evaluacion','F.deuda','D.disparo','X.caja_plan','X.tardanzas']
 DELAYED={('B3','X.plan'),('B4','F.caja_real')}

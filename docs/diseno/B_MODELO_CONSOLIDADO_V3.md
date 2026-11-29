@@ -22,6 +22,24 @@ Consolida V2, V2.1, V2.2 y la entrega de DeepSeek «V2.2 completa», **después 
 | **Objetivo con +aporte y −dividendo** | **Error grave** | Con el aporte en el objetivo, el modelo no tiene límite: aportaría capital sin fin. Aportes y dividendos son caja y patrimonio, **no utilidad** |
 | Objetivo mezcla cobros (caja) con costo de ventas (devengo) | **Inconsistente** | Se fija abajo |
 
+## 1a. Regla de entidades (dueño, 29-nov): todo vive en las entidades del MCD de PRES (`claude/PRES_MCD_PARQUE.md`)
+Cada valor es un dato con vigencia; los valores de arranque solo sirven para que el sistema empiece a funcionar. No se crea una entidad por conveniencia.
+
+| Lo que el V3 había agregado | Dónde vive en PRES (ya existe) | Tipo de cambio |
+|---|---|---|
+| «Línea de ticket» con dos fechas | CUENTA-PARTIDA (concepto + centro + período) + CAJA-PROGRAMADA. El reloj sale de la **Base-Control del CONCEPTO** (devengado o caja) | Ninguno |
+| Clase DEPRECIACION | CONCEPTO con **Monetario = N** | Ninguno |
+| Partición: venta, descuento, incobrable | POLÍTICA-COBRANZA (tramos, % por tramo, % incobrable) | Atributo de descuento por contado (leve) |
+| Versión del plan, aprobación, linaje | VERSIÓN-PRESUPUESTO (tipo, estado, versión anterior) + PT13 | Ninguno |
+| Apertura | DOCUMENTO-ABIERTO (cuentas por cobrar y por pagar), CUENTA-TESORERÍA (saldo inicial), CUENTA-LÍNEA (deuda), ESTADO-PROYECTADO del período 0 | Ninguno |
+| Perfiles de préstamo | LÍNEA-FINANCIAMIENTO (esquema de amortización, TEA, plazo, límite) + PLAN-FINANCIAMIENTO | Atributos Múltiplo-Desembolso y Tipo-Tasa (leve) |
+| Impuesto anual, arrastre A/B, IGV | TITULAR (Régimen) + CONCEPTO IMPUESTO en base caja | Atributos del régimen (leve) |
+| Prioridades del objetivo, zona congelada, umbral, período | Parámetros del método OPTIMIZA (MÉTODO-ATRIBUTO del kit) + PARÁMETRO-CAJA + NIVEL-PROGRAMACIÓN (agregar el valor SEMANA) | Valores (leve) |
+| Kardex propio en B | **Se elimina.** B lee el costo proyectado del consumo desde A (regla de separación: B no recalcula costos) | Simplifica |
+| Catálogo de síntesis en PLAN.xlsx | Consultas PT21 sobre RUBRO-ESTADO | Ninguno |
+| CPPC, Monte Carlo | TASA-DESCUENTO (calculada) · FACTOR-RIESGO + SIMULACIÓN-CAJA + CORRIDA | Ninguno |
+| **Programación de la OT por recurso y período** (misión del 27-nov) | **No tiene entidad en PRES.** La más cercana es COMPROMISO (Fecha-Prevista-Ejecución), pero una OT usa varias actividades | **Decisión del dueño:** (a) atributos Recurso y Período en COMPROMISO, con un compromiso por actividad (leve), o (b) una entidad de parque nueva, justificada por el cambio de misión (pesada) |
+
 ## 1. Modelo de datos (sin cambios desde V2)
 - La línea, el ticket, la versión del plan, la apertura y «disponible» son los de `B_PLAN_V2_RESPUESTA_CRITICA.md`, Parte 2.
 - La partición de evento a líneas es la tabla de DeepSeek (crítica 2, sección 4) **más** las dos líneas de conciliación M-1 y M-2. Ambas son solo de conciliación: **B no las registra como hechos**.
@@ -38,7 +56,7 @@ Los casos de Marbell y Superiora son pruebas, no el diseño. En operación:
 - **Políticas fijas de Marbell:** solo en el modo réplica (prueba).
 - **Ciclo hecho → desviación → versión nueva con zona congelada:** es el núcleo del sistema.
 
-Mapa visual: `docs/diagramas/mapa-presupuesto-B-v3.html`.
+Mapa visual vigente: `docs/diagramas/mapa-detalle-mn02.html` (generado desde `tools/mapa_b/spec.py`).
 
 ## 2. MILP V3 (plan agregado por períodos)
 

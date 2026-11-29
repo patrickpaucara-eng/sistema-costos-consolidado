@@ -1,6 +1,6 @@
 import sys,html; sys.path.insert(0,__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from spec import *
-CORTO={'B0':'Parámetros y horizonte','B1':'Receptor de hechos','B2':'Lectura de costos','B3':'Estado del plan','B4':'Calculadora del plan','B5':'Caja y financiamiento','B6':'Catálogo de inversiones','B7':'Desviación y reprogramación','B8':'Estados y evaluación','B9':'Recomendación y aprendizaje'}
+CORTO={'B0':'Definir catálogos y políticas','B1':'Receptor de hechos','B2':'Lectura de costos (A)','B3':'Estado del plan (cuentas)','B4':'Calculadora (OPTIMIZA)','B5':'Caja y financiamiento','B6':'Inversiones','B7':'Desviación y reproyección','B8':'Estados y síntesis','B9':'Aprobar y aprender'}
 import validar as V
 prod={}
 for m in MODS:
@@ -43,11 +43,11 @@ for m in MODS:
     svg.append(f'<g><rect x="{x}" y="{y}" width="{W}" height="{H}" rx="9" fill="{col[m["pantalla"]]}" stroke="#7d8796" stroke-width="1.6"/><text x="{x+8}" y="{y+19}" class="t">{m["id"]} · {a}</text><text x="{x+8}" y="{y+35}" class="t">{b}</text><text x="{x+8}" y="{y+48}" class="s">pantalla: {m["pantalla"]}</text></g>')
 svg.append('</svg>')
 import json
-EV=[('📦','Pedido','OT'),('🚚','Llega material','COMPRA'),('🛑','Planta parada','OT'),('💵','Cobro / pago','FIN'),('⚠','Producto malo','OT'),('✎','Cambia un dato','—')]
-TK=[('🏭','OT','OT',['propuesto','comprometido','en curso','terminado']),('🛒','Compra','COMPRA',['propuesto','comprometido','recibido']),('🏦','Financiamiento','FIN',['propuesto','tomado','pagado']),('🏗','Inversión','INV',['propuesto','aprobado','instalado','en uso'])]
-RS=[('⏱','Horas ≤ capacidad'),('📦','Material ≤ stock'),('1️⃣','Una OT, un recurso'),('📅','Fecha de entrega'),('🔀','Secuencia'),('🕘','Ventanas'),('💵','Pagos ≤ caja'),('🛟','Caja mínima'),('🏗','Capacidad futura')]
-PA=[('Horizonte n','12 meses'),('Periodo','semana'),('Multa por día tarde','1 % de la OT'),('Caja mínima','1 mes de fijos'),('Tasa de préstamo','1.5 % mes'),('Tasa de descuento','1.2 % mes'),('Umbral de desvío','10 %'),('Plazo proveedor','7 días'),('Calendario','L-S, 8 h'),('Impuesto renta','29.5 % (ley)')]
-VC=['Todo dato tiene origen','Todo dato se usa','Un dato, un dueño','Sin círculos','Restricciones con datos','Eventos con ticket','Parámetros con vigencia','Caso inversión','Caso programación','Caso caja']
+EV=[('📦','Pedido aceptado','COM'),('🚚','Llega material','COM'),('🛑','Planta parada','COM'),('💵','Cobro / pago','PAR'),('⚠','Producto malo','COM'),('✎','Cambia un parámetro','—')]
+TK=[('🏭','Compromiso','COM',['propuesto','comprometido','en ejecución','ejecutado']),('📒','Partida','PAR',['abierta','comprometida','ejecutada','cerrada']),('🏦','Financiamiento','FIN',['propuesto','desembolsado','pagado']),('🏗','Proyecto','INV',['propuesto','aprobado','en ejecución','cerrado'])]
+RS=[('⏱','Horas ≤ capacidad'),('📦','Material: balance'),('✅','Compromisos'),('📅','Atraso y multa'),('🔀','Secuencia'),('🕘','Ventanas'),('💵','Caja ≥ colchón'),('🏦','Línea de crédito'),('🏗','Capacidad futura'),('🧾','Impuesto anual'),('🧮','IGV')]
+PA=[(p[0],p[2].replace(' (S)',''),p[3]) for p in PARAMS]
+VC=['Todo dato tiene origen','Todo dato se usa','Un dato, un dueño','Sin círculos','Restricciones con datos','Eventos en entidades PRES','Parámetros = dato con vigencia','Caso inversión','Caso programación','Caso caja']
 LIM=['Supuestos inventados','¿Rápido? sin medir','Falta enunciado Oria','¿Sistema o informe?']
 data=dict(EV=EV,TK=TK,RS=RS,PA=PA,VC=[(t,o) for t,(o,_) in zip(VC,V.res)],LIM=LIM)
 tpl=open(__import__('os').path.join(__import__('os').path.dirname(__file__),'vista.tpl'),encoding='utf-8').read()
