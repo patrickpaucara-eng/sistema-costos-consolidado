@@ -54,11 +54,16 @@ def simular(evaluar, factores, n, semilla, colchon):
     return dict(n=n, semilla=semilla, utilidad=p(util), caja=[p(x) for x in zip(*cajas)],
         probabilidad_perforacion=perfora / n)
 
-def simular_riesgo(evaluar, factores, n, semilla, colchon, *, correlacion=None):
+def simular_riesgo(evaluar, factores, n, semilla, colchon, *, correlacion=None, calibrado=None):
     """Reporta factibilidad incondicional y cuantiles condicionados explícitos.
     Captura solo CajaInfactible; errores de programación/datos no se convierten en riesgo.
     La evaluación puede incluir cajas_pre_financiar y saldo_deuda.
     """
+    if calibrado is not None:
+        if not _numero(colchon) or colchon!=calibrado['plan']['caja_min'] or factores or correlacion is not None:
+            raise ValueError('Parámetros de riesgo calibrado contradictorios')
+        from .montecarlo_calibrado import simular_calibrado
+        return simular_calibrado(**calibrado,n=n,semilla=semilla)
     from .finanzas import CajaInfactible
     _validar_simulacion(factores, n, colchon)
     siguiente = _generador(factores, semilla, correlacion)

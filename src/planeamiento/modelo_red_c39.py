@@ -45,7 +45,12 @@ def _ventas(b,d):
     completos = {r['producto']:r['completo'] for r in b['costos_unitarios']}
     for o in d['ordenes']:
         producto = o['producto']
-        if producto not in completos or o.get('receta')!={producto:1} or o.get('actividades'):
+        if producto not in completos:
+            raise ValueError('Ensayo red: venta externa requiere producto y costo publicado')
+        if o.get('cercana_red'):
+            from .alternativa_red import verificar_alternativa
+            verificar_alternativa(d,o)
+        elif o.get('receta')!={producto:1} or o.get('actividades'):
             raise ValueError('Ensayo red: venta externa requiere producto y costo publicado')
         costos = o['costo_venta_a']
         if not isinstance(costos,list):
@@ -74,5 +79,7 @@ def armar_red_c39(b,plan):
     d.update(c39_huella=b['huella'],periodos_c39=meses,tasas_a=b['tasas'],costos_unitarios_a=b['costos_unitarios'],
              faltantes_c39=b['faltantes'],fixture_c39=True,
              recursos_sin_identidad=[r for r,v in contexto['recursos'].items() if v[1] is None])
+    if 'riesgo' in b:
+        d['riesgo_a'] = deepcopy(b['riesgo'])
     d['bloque_c39_capas'] = b
     return d

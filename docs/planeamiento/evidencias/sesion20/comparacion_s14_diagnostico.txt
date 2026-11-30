@@ -1,0 +1,12 @@
+
+Caso | Modo | Estado | Utilidad | Caja final | OT seleccionadas
+--- | --- | --- | ---: | ---: | ---:
+CARRO_D1 sin límite vinculante | apagado V3 | Optimal | 3583.026250 | 25010.000000 | 1
+CARRO_D1 sin límite vinculante | activado S14 | Optimal | 3583.026250 | 25010.000000 | 1
+Caja limitante, sin crédito | apagado V3 | Optimal | 48.000000 | 85.000000 | 1
+Caja limitante, sin crédito | activado S14 | Optimal | 48.000000 | 85.000000 | 1
+Caja limitante, compromiso firme | apagado V3 | Optimal | 48.000000 | 85.000000 | 1
+Caja limitante, compromiso firme | activado S14 | Optimal | 45.000000 | 82.000000 | 1
+
+S18: 20 OT, 3 niveles, 48 turnos | 0.408816 s | 2 cambios | umbral <= 10 s: CUMPLE
+Diagnóstico HiGHS, NO certificación CBC

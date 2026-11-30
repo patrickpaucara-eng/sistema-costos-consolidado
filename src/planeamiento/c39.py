@@ -173,6 +173,9 @@ def validar_bloque(b):
     _validar_tasas(b, actividades)
     productos = _validar_recetas(b, actividades, recursos)
     _validar_ordenes(b, productos, actividades)
+    if "riesgo" in b:
+        from .riesgo_c39 import validar_riesgo
+        validar_riesgo(b["riesgo"])
     return deepcopy(b)
 
 
@@ -331,6 +334,8 @@ def armar_modelo(bloque, plan):
              periodos_c39=periodos, c39_huella=b['huella'], tasas_a=b['tasas'], costos_unitarios_a=b['costos_unitarios'],
              faltantes_c39=b['faltantes'], estado_c39='C39-1 validado; requiere K4',
              fixture_c39=bool(plan.get('propuestas_ensayo')) or any('[SUPUESTO: fixture B]' in f for f in b['faltantes']))
+    if 'riesgo' in b:
+        d['riesgo_a'] = deepcopy(b['riesgo'])
     _metadatos_plan(b, plan, d)
     if calendario is not None:
         d['calendario_horizonte'] = calendario

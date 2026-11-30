@@ -83,3 +83,5 @@ fecha,inicio,termino,actividad,etapa,responsable,resultado
 2026-11-29,16:23 aprox.,16:36:51,"S10–S12 red productiva, conflictos, riesgo, recuperación y documentación (inicio aproximado)",MN02,ChatGPT,"313 diagnóstico; 35 nuevas, 23 sin solver; CBC y aceptación pendientes"
 2026-11-29,17:34 aprox.,18:00,"S13–S19 incluyendo S13b, preparación y pruebas",MN02,ChatGPT,338 diagnósticas; CBC pendiente; horario inicial aproximado según archivos de sesión
 2026-11-29,18:02,18:19,Revisión final siete mejoras S18,MN02,ChatGPT,"342 diagnósticas; 12 nuevas aprobadas, 17 omitidas; falta CBC y objetos REAL de A"
+2026-11-29,20:38,20:47 aprox.,"S20-1 a S20-3: calibración, pronóstico, riesgo",MN02,ChatGPT,13 pruebas core aprobadas; fixture B; corte anticipado
+2026-11-29,20:47 aprox.,21:00,"S20-4 a S20-7: backtest, bandas, S14 y cierre",MN02,ChatGPT,"15 nuevas aprobadas, 3 skip CBC; 361 diagnóstico; certificación pendiente"

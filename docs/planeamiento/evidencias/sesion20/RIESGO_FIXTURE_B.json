@@ -1,0 +1,203 @@
+{
+  "version": "R-1",
+  "calibracion": {
+    "desde": "2023-01",
+    "hasta": "2025-06",
+    "meses": 30
+  },
+  "rho_comun": 0.3,
+  "metodo_rho": "juicio [SUPUESTO: fixture B]",
+  "actividades": [
+    {
+      "actividad": "ARMAR_CAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "ARMAR_MOT",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "BOBINAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "CABLEAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "ENSAMBLAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "FUNDIR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "INSPECCION",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "MECANIZAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "PROBAR_MOT",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "RECUBRIR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    },
+    {
+      "actividad": "SOLDAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 1,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": null,
+      "nivel": "sin datos suficientes",
+      "triangular": {
+        "a": 19685.731200000002,
+        "m": 24607.164,
+        "b": 29528.5968,
+        "fuente": "juicio: fixture B, escala global histórica; no costo histórico por actividad"
+      }
+    }
+  ],
+  "faltantes": [
+    "[SUPUESTO: fixture B] no se publican costos mensuales por actividad en Excel; reemplazar por R-1 de A",
+    "rho de juicio por ausencia de regresiones"
+  ]
+}
