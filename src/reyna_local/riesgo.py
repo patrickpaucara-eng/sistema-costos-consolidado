@@ -37,7 +37,11 @@ def configuracion(params,emp,periodo):
     desde,hasta=v.get('RIESGO_DESDE'),v.get('RIESGO_HASTA')
     if not _mes(desde) or not _mes(hasta) or desde>hasta: raise ValueError('Riesgo: ventana de calibración inválida')
     if periodo<desde: return None
-    return dict(desde=desde,hasta=min(periodo,hasta),rho_juicio=v.get('RIESGO_RHO_JUICIO'),juicios={k[len('RIESGO_JUICIO_'):]:x for k,x in v.items() if k.startswith('RIESGO_JUICIO_')})
+    rt=v.get('RIESGO_RECURSOS_TARIFA'); recursos={}
+    if rt is not None:
+        recursos=json.loads(rt) if isinstance(rt,str) else rt
+        if not isinstance(recursos,dict) or not recursos or any(not isinstance(k,str) or not isinstance(a,str) or a not in recursos or recursos[a]!=a for k,a in recursos.items()): raise ValueError('M34: mapa de recursos tarifados inválido')
+    return dict(desde=desde,hasta=min(periodo,hasta),recursos_tarifa=recursos,rho_juicio=v.get('RIESGO_RHO_JUICIO'),juicios={k[len('RIESGO_JUICIO_'):]:x for k,x in v.items() if k.startswith('RIESGO_JUICIO_')})
 
 
 def _inductor(a,c):
@@ -56,7 +60,7 @@ def serie_inductor(s,c):
     return None
 
 
-def calibrar(series, desde, hasta, *, rho_juicio=None, juicios=None):
+def calibrar(series, desde, hasta, *, rho_juicio=None, juicios=None, recursos_tarifa=None):
     """series de historia_actividades; devuelve bloque exacto y cantidades de referencia.
     Con <6 observaciones solo acepta juicio explícito de la instancia. Sin él omite la actividad.
     """
@@ -82,7 +86,11 @@ def calibrar(series, desde, hasta, *, rho_juicio=None, juicios=None):
                 faltantes.append(a+': regresión exacta sin error residual positivo; no publicada (R-1 exige se_residual > 0)'); continue
         else:
             if n>=6:
-                lo,mo,hi=map(float,np.quantile(costos,[.05,.5,.95])); fuente='P5/P50/P95 del costo mensual histórico'
+                ajustados=np.asarray(s.get('costos_precios_cierre',costos),dtype=float)
+                if len(ajustados)!=n or not np.isfinite(ajustados).all() or (ajustados<0).any(): raise ValueError('M34: serie a precios de cierre inválida')
+                if recursos_tarifa and 'costos_precios_cierre' not in s: raise ValueError('M34: falta serie a precios de cierre')
+                lo,mo,hi=map(float,np.quantile(ajustados,[.05,.5,.95])); fuente='P5/P50/P95 del costo mensual histórico'
+                if 'costos_precios_cierre' in s: fuente+=' a precios del cierre '+hasta+' (sueldos y energía documentados; sin ajuste por volumen)'
             else:
                 j=juicios.get(a)
                 if j is None:
@@ -179,7 +187,7 @@ def vista(b,ref):
 def publicar(libro,h,prev,emp,per,reglas,medidas,params):
     config=configuracion(params,emp,per)
     if config is None: return None,None
-    s=historia_actividades.extraer(libro,h,prev,emp,config['desde'],config['hasta'],reglas,medidas)
+    s=historia_actividades.extraer(libro,h,prev,emp,config['desde'],config['hasta'],reglas,medidas,config['recursos_tarifa'])
     b,ref=calibrar(s,**config)
     return b,vista(b,ref)
 

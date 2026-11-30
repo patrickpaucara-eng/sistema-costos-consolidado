@@ -1,0 +1,160 @@
+{
+  "version": "R-1",
+  "calibracion": {
+    "desde": "2023-01",
+    "hasta": "2025-06",
+    "meses": 30
+  },
+  "rho_comun": 0.2849147841619269,
+  "metodo_rho": "promedio de correlaciones de residuos estandarizados entre actividades con método REGRESION, acotado a [0, 0.9]",
+  "actividades": [
+    {
+      "actividad": "ARMAR_CAR",
+      "inductor": "H",
+      "metodo": "REGRESION",
+      "n": 30,
+      "fijo": 23942.412542252816,
+      "variable_por_unidad": 95.209196141715,
+      "se_residual": 983.9773267316069,
+      "r2_ajustado": 0.9214768911252648,
+      "nivel": "sustentado",
+      "triangular": null
+    },
+    {
+      "actividad": "ARMAR_MOT",
+      "inductor": "HP",
+      "metodo": "REGRESION",
+      "n": 30,
+      "fijo": 17031.902911687117,
+      "variable_por_unidad": 22.717369011271668,
+      "se_residual": 1314.6277270854623,
+      "r2_ajustado": 0.8723904770190678,
+      "nivel": "sustentado",
+      "triangular": null
+    },
+    {
+      "actividad": "BOBINAR",
+      "inductor": "H",
+      "metodo": "REGRESION",
+      "n": 12,
+      "fijo": 15287.741525665817,
+      "variable_por_unidad": 461.75397555110726,
+      "se_residual": 692.8354448793139,
+      "r2_ajustado": 0.9277595907588854,
+      "nivel": "sustentado",
+      "triangular": null
+    },
+    {
+      "actividad": "CABLEAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 30,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": -0.013982291279526438,
+      "nivel": "débil",
+      "triangular": {
+        "a": 27428.672924999995,
+        "m": 31033.12012471655,
+        "b": 34361.0565,
+        "fuente": "P5/P50/P95 del costo mensual histórico a precios del cierre 2025-06 (sueldos y energía documentados; sin ajuste por volumen)"
+      }
+    },
+    {
+      "actividad": "ENSAMBLAR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 30,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": 0.40259092990849854,
+      "nivel": "débil",
+      "triangular": {
+        "a": 51416.36221103161,
+        "m": 58774.31084771991,
+        "b": 64903.41863148187,
+        "fuente": "P5/P50/P95 del costo mensual histórico a precios del cierre 2025-06 (sueldos y energía documentados; sin ajuste por volumen)"
+      }
+    },
+    {
+      "actividad": "FUNDIR",
+      "inductor": null,
+      "metodo": "TRIANGULAR",
+      "n": 30,
+      "fijo": null,
+      "variable_por_unidad": null,
+      "se_residual": null,
+      "r2_ajustado": 0.2790531537150971,
+      "nivel": "débil",
+      "triangular": {
+        "a": 32551.563,
+        "m": 36864.95732554112,
+        "b": 42234.15099999999,
+        "fuente": "P5/P50/P95 del costo mensual histórico a precios del cierre 2025-06 (sueldos y energía documentados; sin ajuste por volumen)"
+      }
+    },
+    {
+      "actividad": "INSPECCION",
+      "inductor": "N",
+      "metodo": "REGRESION",
+      "n": 30,
+      "fijo": 13109.206394330833,
+      "variable_por_unidad": 473.5464469723093,
+      "se_residual": 1011.4358094889822,
+      "r2_ajustado": 0.896189043401902,
+      "nivel": "sustentado",
+      "triangular": null
+    },
+    {
+      "actividad": "MECANIZAR",
+      "inductor": "HP",
+      "metodo": "REGRESION",
+      "n": 30,
+      "fijo": 14542.749930089183,
+      "variable_por_unidad": 26.548616622237134,
+      "se_residual": 1012.7551023192186,
+      "r2_ajustado": 0.9268037008065255,
+      "nivel": "sustentado",
+      "triangular": null
+    },
+    {
+      "actividad": "PROBAR_MOT",
+      "inductor": "N",
+      "metodo": "REGRESION",
+      "n": 30,
+      "fijo": 9961.374864069468,
+      "variable_por_unidad": 394.96709279160626,
+      "se_residual": 699.1115803235177,
+      "r2_ajustado": 0.9440657143313917,
+      "nivel": "sustentado",
+      "triangular": null
+    },
+    {
+      "actividad": "RECUBRIR",
+      "inductor": "N",
+      "metodo": "REGRESION",
+      "n": 30,
+      "fijo": 14169.899149926365,
+      "variable_por_unidad": 36.84612386005175,
+      "se_residual": 445.1207034260897,
+      "r2_ajustado": 0.9899193130973246,
+      "nivel": "sustentado",
+      "triangular": null
+    },
+    {
+      "actividad": "SOLDAR",
+      "inductor": "HP",
+      "metodo": "REGRESION",
+      "n": 30,
+      "fijo": 21778.340820318328,
+      "variable_por_unidad": 21.391569860264923,
+      "se_residual": 915.7753801860215,
+      "r2_ajustado": 0.9466433968658877,
+      "nivel": "sustentado",
+      "triangular": null
+    }
+  ],
+  "faltantes": []
+}

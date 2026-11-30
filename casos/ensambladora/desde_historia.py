@@ -1,5 +1,5 @@
-"""Convertir hechos neutrales v3 a DBD; nunca abre verdad.json.
-Las reglas de reparto son SUPUESTOS explícitos, no costos por actividad observados.
+"""Convertir hechos neutrales v3/v4 a DBD; nunca abre verdad.json.
+V4: recursos dedicados a actividad; solo recursos compartidos pasan por centro.
 """
 import argparse
 import calendar
@@ -26,6 +26,9 @@ def leer_historia(f):
 
 def convertir(historia, salida, plantilla=ROOT/'casos/plantilla_dbd.xlsx'):
     t=leer_historia(historia); w=load_workbook(plantilla)
+    directa=all('actividad' in x for x in t['PLANILLA'])
+    if directa and not all('actividad' in x for x in t['RECURSOS_INDIRECTOS']): raise ValueError('Historia: granularidad directa incompleta')
+    recursos_tarifa={}
     tablas='EMPRESA PERIODO OBJETO RECURSO EVENTO LINEA KARDEX REGLA_REPARTO CRITERIO MEDIDA CENTRO ACTIVIDAD VENTA CLIENTE COMPONENTE INV_PROCESO ASIGNACION EXISTENCIA KARDEX_SALDO PRODUCTO_PT TARIFA PARADA CAUSA_INEF'.split()
     for s in tablas:
         if w[s].max_row>1: w[s].delete_rows(2,w[s].max_row-1)
@@ -37,7 +40,7 @@ def convertir(historia, salida, plantilla=ROOT/'casos/plantilla_dbd.xlsx'):
     def criterio(c,uni='h'):
         if c not in cri: put('CRITERIO',CRI_COD=c,CRI_DES=c,CRI_UNI=uni,CRI_ACTIVO='S'); cri.add(c)
     def regla(et,org,c):
-        criterio(c); put('REGLA_REPARTO',RRE_ETAPA=et,RRE_ORIGEN=org,RRE_CRIT=c,RRE_DESDE=19000101,RRE_FUENTE='K7: supuesto de distribución, no verdad latente')
+        criterio(c); put('REGLA_REPARTO',RRE_ETAPA=et,RRE_ORIGEN=org,RRE_CRIT=c,RRE_DESDE=19000101,RRE_FUENTE='K7: criterio documentado, no verdad latente')
     def med(p,c,n,d,q):
         criterio(c); put('MEDIDA',MED_PER=p,MED_CRIT=c,MED_NIVEL=n,MED_DEST=d,MED_CAN=q)
     def ot(p,o): return G.ot_de(o,p)
@@ -53,15 +56,23 @@ def convertir(historia, salida, plantilla=ROOT/'casos/plantilla_dbd.xlsx'):
     for c,_ in G.CENTROS:
         put('CENTRO',CEN_COD=c,CEN_TIPO='PRO',CEN_FUN='PRD',CEN_ORD=2,CEN_ACTIVO='S')
         regla('P4D',c,'USO_'+c)
-        for suf,comport in [('FIJA','F'),('EXTRA','V'),('EVENTUAL','V')]:
-            r='MOD_'+c+'_'+suf; rec(r,'PERS_DIR','S/',comport=comport); regla('P2',r,'MOD_'+c)
+        if not directa:
+            for suf,comport in [('FIJA','F'),('EXTRA','V'),('EVENTUAL','V')]:
+                r='MOD_'+c+'_'+suf; rec(r,'PERS_DIR','S/',comport=comport); regla('P2',r,'MOD_'+c)
     put('CENTRO',CEN_COD='ALM_ENS',CEN_TIPO='ALM',CEN_FUN='ALM',CEN_ORD=0,CEN_ACTIVO='S')
     centros={a:c for a,_,c,*_ in G.ACTIVIDADES}
     for a,des,*_ in G.ACTIVIDADES:
         put('ACTIVIDAD',ACT_COD=a,ACT_DES=des,ACT_UNI='h',ACT_NIVEL='O')
         for suf,(_,_,u) in G.SUFIJO.items(): criterio(a+'_'+suf,u)
         regla('P4C',a,a+'_H')
-    for r in sorted({x['recurso'] for x in t['RECURSOS_INDIRECTOS']}):
+        if directa:
+            for suf,comport in [('FIJA','F'),('EXTRA','V'),('EVENTUAL','V')]:
+                r='MOD_'+a+'_'+suf; rec(r,'PERS_DIR','S/',comport=comport); regla('P2',r,'DIRECTO_'+a); recursos_tarifa[r]='MOD_'+a+'_FIJA'
+            for r0 in sorted({x['recurso'] for x in t['RECURSOS_INDIRECTOS'] if x.get('actividad')==a}):
+                for suf,comport in ([('BASE','F'),('VAR','V')] if r0=='ENERGIA' else [('', 'V' if r0=='CONSUMIBLES' else None)]):
+                    r=r0+'_'+a+('_'+suf if suf else ''); rec(r,'INDIRECTO','S/',comport=comport); regla('P4A',r,'DIRECTO_'+a)
+                    if r0=='ENERGIA' and suf=='VAR': recursos_tarifa[r]=r
+    for r in sorted({x['recurso'] for x in t['RECURSOS_INDIRECTOS'] if not directa or not x.get('actividad')}):
         rec(r,'INDIRECTO','S/',comport='V' if r=='CONSUMIBLES' else None)
         if any(x['recurso']==r and not x['centro'] for x in t['RECURSOS_INDIRECTOS']): regla('P4A',r,'DIST_'+r)
     for cli in sorted({x[4] for x in G.PRODUCTOS.values()}): put('CLIENTE',CLI_COD=cli,CLI_NOM=cli,CLI_CANAL='DIRECTO')
@@ -101,7 +112,7 @@ def convertir(historia, salida, plantilla=ROOT/'casos/plantilla_dbd.xlsx'):
                 sal=[(r,ter*q) for r,q,*_ in G.CONJUNTOS] if o==G.PROCESO else [('CMP_'+o,ter)]
                 e,f=evento(p,termina,'T18',ot(p,o))
                 for i,(r,q) in enumerate(sal,1): linea(e,i,r,q,0,0); kdx(e,i,p,f,'T18',r,q,0)
-        for r,_,v,g in G.CONJUNTOS: put('TARIFA',TAR_REC=r,TAR_TIPO='VNR',TAR_PER=p,TAR_VAL=v,TAR_GAS=g,TAR_INDICE='SUPUESTO K6; historia v3 no contiene VNR')
+        for r,_,v,g in G.CONJUNTOS: put('TARIFA',TAR_REC=r,TAR_TIPO='VNR',TAR_PER=p,TAR_VAL=v,TAR_GAS=g,TAR_INDICE='SUPUESTO K6; historia no contiene VNR')
         for i,x in enumerate(idx['DEMANDA',p],1):
             o=x['producto']; q=x['unidades_vendidas']; put('VENTA',VTA_EVE=100000+len(meses)*meses.index(p),VTA_LIN=i,VTA_PER=p,VTA_CLI=G.PRODUCTOS[o][4],VTA_REC=o,VTA_CAN=q,VTA_ING=round(q*x['precio_unitario'],2),VTA_CANAL='DIRECTO')
         hp=defaultdict(float); h=defaultdict(float)
@@ -109,23 +120,50 @@ def convertir(historia, salida, plantilla=ROOT/'casos/plantilla_dbd.xlsx'):
             a=x['actividad']; o=x['objeto']; hp[a]+=x['HP']; h[a]+=x['H']
             for s in G.SUFIJO: med(p,a+'_'+s,'OBJ',ot(p,o),x[s])
             if x['horas_estandar']>0: med(p,a+'_H','EST_E',ot(p,o),x['horas_estandar'])
-        for a in sorted(hp): med(p,'MOD_'+centros[a],'ACT',a,hp[a]); med(p,'USO_'+centros[a],'ACT',a,hp[a])
+        for a in sorted(hp):
+            if directa: med(p,'DIRECTO_'+a,'ACT',a,1); med(p,'USO_'+centros[a],'ACT',a,h[a])
+            else: med(p,'MOD_'+centros[a],'ACT',a,hp[a]); med(p,'USO_'+centros[a],'ACT',a,hp[a])
         ch=defaultdict(float)
         for a,v in hp.items(): ch[centros[a]]+=v
         for x in idx['PLANILLA',p]:
-            c=x['centro']; e,_=evento(p,28,'T17'); var=x['monto_variable']; fijo=round(x['monto']-var,2)
-            extra=round(x['horas_extra']*x['tarifa_hora'],2); eventual=round(var-extra,2)
-            if abs(eventual-round(x['horas_eventuales']*x['tarifa_hora'],2))>.01: raise ValueError('Planilla variable no concilia')
+            c=x['centro']; a=x.get('actividad'); e,_=evento(p,28,'T17'); var=x['monto_variable']; fijo=round(x['monto']-var,2)
+            if directa and centros.get(a)!=c: raise ValueError('Nómina: actividad/centro no concilia')
+            extra=var if not x['horas_eventuales'] else min(var,round(x['horas_extra']*x['tarifa_hora'],2)); eventual=round(var-extra,2)
+            if abs(eventual-round(x['horas_eventuales']*x['tarifa_hora'],2))>.011: raise ValueError('Planilla variable no concilia')
             for i,(s,v,q) in enumerate([('FIJA',fijo,round(x['horas_pagadas']-x['horas_extra']-x['horas_eventuales'],2)),('EXTRA',extra,x['horas_extra']),('EVENTUAL',eventual,x['horas_eventuales'])],1):
-                if v: linea(e,i,'MOD_'+c+'_'+s,q,v,x['tarifa_hora'])
+                if v: linea(e,i,'MOD_'+(a if directa else c)+'_'+s,q,v,x['tarifa_hora'])
+        # V4 declara un cargo fijo de energía de 5500, repartido por igual.
+        # La tarifa variable se deriva de los importes observados y las horas máquina,
+        # no de verdad.json ni de una fecha de aumento codificada.
+        en=[x for x in idx['RECURSOS_INDIRECTOS',p] if x['recurso']=='ENERGIA' and x.get('actividad')]
+        if en:
+            # Mismo orden de filas del libro, desempate estable en el céntimo.
+            bases={x['actividad']:(550000//len(en)+(i<550000%len(en)))/100 for i,x in enumerate(en)}
+            hh=sum(h[x['actividad']] for x in en)
+            tarifa=round((sum(x['monto'] for x in en)-5500)/hh,2)
+            if tarifa<=0 or abs(sum(x['monto'] for x in en)-5500-tarifa*hh)>.02: raise ValueError('Energía: tarifa no reconstruible')
         for x in idx['RECURSOS_INDIRECTOS',p]:
-            r=x['recurso']; c=x['centro']; v=x['monto']; e,_=evento(p,28,'T17',c=c); linea(e,1,r,1,v,v)
+            r=x['recurso']; c=x['centro']; v=x['monto']; a=x.get('actividad')
+            if directa and a:
+                if centros.get(a)!=c: raise ValueError('Indirecto: actividad/centro no concilia')
+                if not v: continue
+                e,_=evento(p,28,'T17')
+                if r=='ENERGIA':
+                    b=bases[a]; var=round(v-b,2)
+                    if abs(var-tarifa*h[a])>.02: raise ValueError('Energía: importe variable no concilia')
+                    linea(e,1,r+'_'+a+'_BASE',1,b,b); linea(e,2,r+'_'+a+'_VAR',h[a],var,tarifa)
+                else: linea(e,1,r+'_'+a,1,v,v)
+                continue
+            e,_=evento(p,28,'T17',c=c); linea(e,1,r,1,v,v)
             if not c:
                 for cen,q in sorted(ch.items()): med(p,'DIST_'+r,'CEN',cen,q)
         for x in idx['PARADAS',p]:
             parada+=1; put('PARADA',PDA_NUM=parada,PDA_PER=p,PDA_CEN=centros[x['actividad']],PDA_PRS=x['actividad'],PDA_OBJ=ot(p,x['objeto']),PDA_MIN=x['minutos'],PDA_CIN=x['causa'])
     # La ventana solicitada se declara como dato de la instancia, nunca como condición del motor.
-    for cod,val in [('RIESGO_DESDE',meses[0]),('RIESGO_HASTA',meses[-7])]:
+    import json
+    parametros=[('RIESGO_DESDE',meses[0]),('RIESGO_HASTA',meses[-7])]
+    if directa: parametros.append(('RIESGO_RECURSOS_TARIFA',json.dumps(recursos_tarifa,sort_keys=True)))
+    for cod,val in parametros:
         ws=w['PARAMETRO']; cols=[c.value for c in ws[1]]; d=dict(PAR_COD=cod,PAR_VAL=val,PAR_DES='K7 M34 ventana calibración SUPUESTO',PAR_DESDE=19000101,PAR_DUENO='COSTOS',PAR_PROT='S',PAR_EMP=G.EMP); ws.append([d.get(c) for c in cols])
     for f in w['USUARIO'].iter_rows(min_row=2):
         if f[0].value: f[3].value=G.EMP

@@ -5,27 +5,29 @@ El modelo de Oria (CLEIN 2026, Modelo_Montecarlo_ABC.xlsx, Supuestos/Diciembre/U
 
 Oráculo de diciembre, 10.000 escenarios, semilla 20261201, ρ=0,35: media S/ 41,372.68; P10 S/ 39,562.74; P50 S/ 41,298.83; P90 S/ 43,292.12; P95 S/ 43,827.11. El aporte al riesgo es Cov(actividad,total)/Var(total). La sensibilidad se calcula manteniendo los demás supuestos.
 
-## Recuperación de verdad sintética
-En 36 meses el motor conserva los costos al centavo. Calibración 2023-01–2025-06: K9 recupera 2/8 inductores desde el reparto DBD y R1 vigente identifica 3/3 difíciles; con el costo latente usado únicamente como oráculo independiente, el comparador recupera 8/8. No se observan costos por actividad en el XLSX v3: el reparto por HP a partir de bolsas por centro no identifica la descomposición latente. No se cambian los umbrales M30 ni se usa la verdad para calibrar.
+## Recuperación de verdad sintética: v3 → v4
+V3 es el antecedente: K9 recuperó 2/8 y R1 vigente detectó 3/3 difíciles. V4 registra nómina y consumibles dedicados, energía directa y recursos compartidos por centro. P2 y P4A asignan cada recurso dedicado a su actividad; P4D reparte solo recursos compartidos mediante H. K9 recupera 8/8 desde el motor DBD y R1 vigente detecta 3/3 difíciles. Se conserva el costo en los 36 meses; el máximo desvío del costo por actividad-mes frente al oráculo es S/ 0,01805 por redondeo de pools. La verdad se consulta después del cálculo. El generador y el DBD comparten el criterio H, por lo que esta prueba no demuestra la elección independiente de esa base.
 
-## Validación temporal
-C39-1.1 R-1: ρ=0.067449. En julio–diciembre 2025, cobertura P10–P90 sobre el costo del motor: 40/66 (60.61 %); contra el costo latente independiente: 17/66 (25.76 %). El objetivo nominal es 80 %, no una condición garantizada. Se utilizan los inductores realizados de los seis meses, sin volver a ajustar: es cobertura condicional, no pronóstico ex ante de demanda.
+## Enmienda M34 y validación temporal
+Antes de formar una triangular, los componentes tarifados de nómina y energía variable se reexpresan al precio del cierre de calibración (junio 2025); otros importes quedan nominales. No cambia el volumen ni REAL, y la regresión conserva su ajuste original. Energía: base de S/ 5.500 documentada por v4, tarifa de consumo inferida de los importes y H; el DBD registra dicha tarifa en LIN_CU_DOC. Solo tarifas documentadas disponibles hasta el cierre.
 
-| Actividad | Método | Inductor | Motor dentro/n | Latente dentro/n |
+C39-1.1 R-1: ρ=0.284915, ocho regresiones y tres triangulares. Calibración 2023-01–2025-06; en julio–diciembre 2025, cobertura P10–P90 motor y latente 41/66 (62.12 %), frente a 39/66 (59.09 %) nominal v4. No se alcanza el 80 % nominal. Se usan inductores realizados: cobertura condicional, no pronóstico ex ante.
+
+| Actividad | Método | Inductor | R² ajustado K9 | Motor y latente dentro/n |
 |---|---|---|---:|---:|
-| ARMAR_CAR | TRIANGULAR | — | 5/6 | 0/6 |
-| ARMAR_MOT | REGRESION | HP | 5/6 | 0/6 |
-| BOBINAR | TRIANGULAR | — | 2/6 | 0/6 |
-| CABLEAR | TRIANGULAR | — | 3/6 | 0/6 |
-| ENSAMBLAR | TRIANGULAR | — | 2/6 | 4/6 |
-| FUNDIR | TRIANGULAR | — | 2/6 | 0/6 |
-| INSPECCION | REGRESION | P | 4/6 | 0/6 |
-| MECANIZAR | REGRESION | P | 3/6 | 3/6 |
-| PROBAR_MOT | REGRESION | P | 6/6 | 1/6 |
-| RECUBRIR | REGRESION | N | 6/6 | 4/6 |
-| SOLDAR | TRIANGULAR | — | 2/6 | 5/6 |
+| ARMAR_CAR | REGRESION | H | 0.9215 | 6/6 |
+| ARMAR_MOT | REGRESION | HP | 0.8724 | 6/6 |
+| BOBINAR | REGRESION | H | 0.9278 | 6/6 |
+| CABLEAR | TRIANGULAR | — | -0.0140 | 1/6 |
+| ENSAMBLAR | TRIANGULAR | — | 0.4026 | 3/6 |
+| FUNDIR | TRIANGULAR | — | 0.2791 | 2/6 |
+| INSPECCION | REGRESION | N | 0.8962 | 2/6 |
+| MECANIZAR | REGRESION | HP | 0.9268 | 5/6 |
+| PROBAR_MOT | REGRESION | N | 0.9441 | 2/6 |
+| RECUBRIR | REGRESION | N | 0.9899 | 3/6 |
+| SOLDAR | REGRESION | HP | 0.9466 | 5/6 |
 
 ## Aplicación y límites
-Escenario mensual de referencia: P95 S/ 297,915.25 de actividades cubiertas. No es reserva total de caja ni costo integral de una empresa. Cotizar mantiene el ABC determinista e imputa las desviaciones de las bolsas mensuales por participación del criterio vigente frente al mes comparable; este supuesto no se ha calibrado por OT. No se imputan actividades ausentes ni se extrapola un pedido superior al mes de referencia. La distribución triangular mensual no cambia con X. El modelo normal no se trunca. La cobertura de seis meses es pequeña, la historia es SUPUESTO y falta una medición real por actividad, validación comercial y predicción de la carga. Las capacidades prácticas no observadas no se publican desde la verdad. M34 es predicción separada de REAL.
+P95 mensual de referencia: S/ 372,165.40. No es reserva total de caja. El cotizador conserva el ABC determinista e imputa desviaciones de bolsas mensuales por participación del criterio vigente: no hay calibración por OT. La triangular no cambia con X; la normal no se trunca. Solo Frenosa contiene datos de empresa: v4 es SUPUESTO, requiere datos reales y validación comercial. Los seis meses de prueba son una muestra pequeña. La estimación de regresión no se reexpresa por la enmienda, limitada a triangulares. No se fuerza cobertura ni se amplían intervalos tras ver el resultado. El fixture v3 queda como antecedente histórico; el fixture v4 tiene una ruta distinta para acordar su consumo con B.
 
-Fuente de cifras: `PYTHONPATH=src python tools/entrega/generar_k7_evidencia.py --etapa B`. Detalle completo en `docs/entrega/evidencias/K7B_EVIDENCIA.json`.
+Fuente reproducible: `PYTHONPATH=src python tools/entrega/generar_k7c_evidencia.py`; detalle `docs/entrega/evidencias/K7C_EVIDENCIA.json`.

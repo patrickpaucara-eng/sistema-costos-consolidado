@@ -43,32 +43,32 @@ Marco SIC-ABCDIEP de Oria: se conserva el presupuesto determinista como referenc
 ## Simulación de 10 000 escenarios PCG64
 | Mes | Caja P50 | Utilidad antes IR P50 | P(caja sin crédito bajo mínimo) | Reserva P95 |
 |---|---:|---:|---:|---:|
-| 2025-07 | 163,882.88 | 117,543.39 | 14.68% | 7,976.64 |
-| 2025-08 | 277,850.29 | 98,221.80 | 0.00% | 0.00 |
-| 2025-09 | 385,325.27 | 78,686.22 | 0.00% | 0.00 |
-| 2025-10 | 473,548.27 | 80,800.79 | 0.00% | 0.00 |
-| 2025-11 | 549,075.56 | 105,876.95 | 0.00% | 0.00 |
-| 2025-12 | 633,592.57 | 132,502.53 | 0.00% | 0.00 |
+| 2025-07 | 150,498.46 | 30,425.78 | 100.00% | 178,173.89 |
+| 2025-08 | 150,498.39 | 13,552.84 | 100.00% | 232,481.50 |
+| 2025-09 | 150,525.93 | -1,795.28 | 100.00% | 319,064.67 |
+| 2025-10 | 150,509.33 | -498.53 | 100.00% | 422,805.56 |
+| 2025-11 | 150,504.67 | 20,426.45 | 100.00% | 537,673.75 |
+| 2025-12 | 150,500.15 | 43,444.35 | 99.99% | 636,183.12 |
 
 ### Utilidad antes IR · soles
 | Mes | Media | P10 | P50 | P90 | P95 |
 |---|---:|---:|---:|---:|---:|
-| 2025-07 | 119,706.14 | 59,285.18 | 117,543.39 | 182,065.85 | 202,184.18 |
-| 2025-08 | 101,137.76 | 42,108.92 | 98,221.80 | 164,108.30 | 184,364.89 |
-| 2025-09 | 81,450.94 | 23,285.84 | 78,686.22 | 142,473.69 | 162,821.25 |
-| 2025-10 | 83,507.82 | 24,396.41 | 80,800.79 | 145,467.65 | 165,350.40 |
-| 2025-11 | 108,863.88 | 44,533.82 | 105,876.95 | 175,522.54 | 196,439.03 |
-| 2025-12 | 135,874.25 | 67,901.24 | 132,502.53 | 208,050.96 | 230,849.88 |
+| 2025-07 | 32,455.39 | -14,992.58 | 30,425.78 | 81,902.97 | 97,991.55 |
+| 2025-08 | 16,276.05 | -30,940.89 | 13,552.84 | 66,960.11 | 82,452.13 |
+| 2025-09 | 374.33 | -45,517.67 | -1,795.28 | 49,608.85 | 66,145.23 |
+| 2025-10 | 1,968.50 | -44,881.01 | -498.53 | 51,273.02 | 68,875.83 |
+| 2025-11 | 23,096.95 | -28,680.59 | 20,426.45 | 77,372.41 | 95,064.94 |
+| 2025-12 | 45,938.84 | -9,605.32 | 43,444.35 | 104,670.08 | 124,635.06 |
 
 ### Caja con crédito supuesto · soles
 | Mes | Media | P10 | P50 | P90 | P95 |
 |---|---:|---:|---:|---:|---:|
-| 2025-07 | 165,086.18 | 150,592.08 | 163,882.88 | 181,344.29 | 186,181.72 |
-| 2025-08 | 278,150.81 | 246,789.36 | 277,850.29 | 310,040.70 | 319,100.60 |
-| 2025-09 | 387,724.72 | 316,055.15 | 385,325.27 | 462,482.44 | 486,168.75 |
-| 2025-10 | 477,642.08 | 372,112.39 | 473,548.27 | 589,518.75 | 623,309.11 |
-| 2025-11 | 553,570.91 | 418,780.74 | 549,075.56 | 692,864.14 | 737,004.50 |
-| 2025-12 | 637,922.43 | 476,076.81 | 633,592.57 | 804,009.43 | 856,321.68 |
+| 2025-07 | 150,501.21 | 150,099.20 | 150,498.46 | 150,906.11 | 150,951.63 |
+| 2025-08 | 150,514.25 | 150,103.83 | 150,498.39 | 150,900.96 | 150,951.09 |
+| 2025-09 | 151,390.20 | 150,104.21 | 150,525.93 | 150,945.47 | 150,997.27 |
+| 2025-10 | 151,048.77 | 150,106.41 | 150,509.33 | 150,920.17 | 150,972.24 |
+| 2025-11 | 150,669.87 | 150,101.66 | 150,504.67 | 150,905.58 | 150,959.08 |
+| 2025-12 | 150,758.07 | 150,097.56 | 150,500.15 | 150,911.95 | 150,958.25 |
 
 ### Ventas · soles
 | Mes | Media | P10 | P50 | P90 | P95 |
@@ -83,32 +83,32 @@ Marco SIC-ABCDIEP de Oria: se conserva el presupuesto determinista como referenc
 ### Sensibilidad al factor común de actividades
 | ρ | P(perforar julio, sin nuevo crédito) | Reserva P95 horizonte |
 |---:|---:|---:|
-| 0.00 | 1.90% | 0.00 |
-| 0.30 | 14.68% | 7,976.64 |
-| 0.60 | 22.17% | 15,105.27 |
-| 0.90 | 26.50% | 21,255.55 |
+| 0.00 | 100.00% | 633,119.41 |
+| 0.30 | 100.00% | 636,479.43 |
+| 0.60 | 100.00% | 638,953.39 |
+| 0.90 | 100.00% | 641,060.36 |
 
 ### Convergencia · diciembre (media y error estándar)
 | N | Utilidad media | EE utilidad | Caja sin crédito media | EE caja |
 |---:|---:|---:|---:|---:|
-| 2000 | 134,016.79 | 1,196.97 | 635,602.91 | 2,862.22 |
-| 5000 | 134,943.99 | 765.56 | 636,628.89 | 1,825.17 |
-| 10000 | 135,874.25 | 547.67 | 637,342.27 | 1,297.58 |
+| 2000 | 44,235.93 | 984.19 | -322,992.81 | 2,312.05 |
+| 5000 | 45,080.43 | 629.56 | -322,244.51 | 1,472.69 |
+| 10000 | 45,938.84 | 449.81 | -321,955.49 | 1,041.76 |
 
 ### Aportes Cov/Var a utilidad (media de seis meses; no causalidad)
 | Fuente | Aporte |
 |---|---:|
-| demanda | 86.25% |
-| precios | 6.59% |
-| actividad | 7.16% |
-| financiacion | -0.00% |
+| demanda | 85.75% |
+| precios | 10.13% |
+| actividad | 4.04% |
+| financiacion | 0.08% |
 
-Reserva de liquidez P95 del déficit máximo de trayectoria: S/ 7,976.64. No sumar percentiles mensuales.
+Reserva de liquidez P95 del déficit máximo de trayectoria: S/ 636,183.12. No sumar percentiles mensuales.
 
 ## Backtest
-- caja: 83.33% dentro de P10–P90.
-- utilidad: 100.00% dentro de P10–P90.
+- caja: 50.00% dentro de P10–P90.
+- utilidad: 66.67% dentro de P10–P90.
 - demanda: 70.83% dentro de P10–P90.
 
 ## Límites
-Caso íntegramente sintético. No se ajusta con verdad ni prueba. IC AR condicionales y Fisher aproximados (envolvente de los pares para la media entre líneas, no IC exacto), muestra corta E1; no corrigen sesgo de selección ridge. R-1 fixture de juicio hasta publicación A. Sin inventario valorizado ni costeo paralelo, utilidad antes IR aproximada, compras=consumo, demanda atendida, crédito automático francés supuesto sin límite (cuotas desde el siguiente mes), IR a cuenta; el riesgo de caja se mide sin crédito adicional, el backtest usa caja financiada. No sustituye un presupuesto de inventarios y estados contables completos. No implica cobertura garantizada. El JSON contiene sensibilidad, convergencia y Cov/Var. No se activa S14 por defecto.
+Caso íntegramente sintético. No se ajusta con verdad ni prueba. IC AR condicionales y Fisher aproximados (envolvente de los pares para la media entre líneas, no IC exacto), muestra corta E1; no corrigen sesgo de selección ridge. R-1 publicado por A en K7-C sobre la historia sintética v4: 8 regresiones y 3 triangulares, rho = 0.2849147841619269, calibración enero 2023–junio 2025. No es un fixture de juicio de B ni una calibración con datos empresariales reales. El backtest ex ante de B no equivale al backtest condicional por actividad de A. Sin inventario valorizado ni costeo paralelo, utilidad antes IR aproximada, compras=consumo, demanda atendida, crédito automático francés supuesto sin límite (cuotas desde el siguiente mes), IR a cuenta; el riesgo de caja se mide sin crédito adicional, el backtest usa caja financiada. No sustituye un presupuesto de inventarios y estados contables completos. No implica cobertura garantizada. El JSON contiene sensibilidad, convergencia y Cov/Var. No se activa S14 por defecto.
