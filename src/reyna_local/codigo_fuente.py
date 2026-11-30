@@ -19,9 +19,10 @@ def generar_word(destino, raiz=ROOT):
     for ruta in rutas:
         doc.add_heading(ruta.relative_to(raiz).as_posix(), level=1)
         contenido = ruta.read_text(encoding='utf-8')
-        for linea in contenido.splitlines():
-            parrafo = doc.add_paragraph()
-            run = parrafo.add_run(linea or ' ')
-            run.font.name = 'Consolas'
-            run.font.size = Pt(8)
+        # Un párrafo por archivo con saltos de línea (python-docx convierte '\n' en <w:br/>):
+        # un párrafo por línea tardaba ~37 s al sumarse src/planeamiento (B) y vencía la descarga (RA-K6-2).
+        parrafo = doc.add_paragraph()
+        run = parrafo.add_run(contenido.rstrip('\n') or ' ')
+        run.font.name = 'Consolas'
+        run.font.size = Pt(8)
     doc.save(destino)
