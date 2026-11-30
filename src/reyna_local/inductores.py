@@ -45,7 +45,7 @@ def _ajuste(codigo, serie, costos, unidad, forzado, compuesto=None):
                 evidencia=nivel(reg), motivo=reg["motivo"])
 
 
-def comparar_inductores(costos, series, unidades=None, niveles=None, actual=None, margen_cambio=0.05):
+def comparar_inductores(costos, series, unidades=None, niveles=None, actual=None, margen_cambio=0.05, *, probar_compuestos=True):
     """costos = [costo mensual de la actividad]; series = {criterio: [cantidad mensual]} (misma longitud y orden).
     Devuelve candidatos ordenados por R² ajustado, la propuesta y si conviene cambiar el `actual` (mejora ≥ margen_cambio)."""
     unidades, niveles = unidades or {}, niveles or {}
@@ -54,7 +54,7 @@ def comparar_inductores(costos, series, unidades=None, niveles=None, actual=None
         if len(s) != len(costos): raise ValueError(f"el criterio {c} no tiene un valor por periodo")
     cand = [_ajuste(c, s, costos, unidades.get(c), niveles.get(c)) for c, s in series.items()]
     ok = [x["criterio"] for x in cand if x["n"] >= N_MINIMO and x["r2_ajustado"] is not None and x["r2_ajustado"] >= DEBIL]
-    for b, c in combinations(ok, 2):
+    for b, c in combinations(ok if probar_compuestos else [], 2):
         prod = [x * y for x, y in zip(series[b], series[c])]
         cand.append(_ajuste(f"{b}*{c}", prod, costos, None, None, compuesto=[b, c]))
     clave = lambda x: -(x["r2_ajustado"] if x["r2_ajustado"] is not None else -9)
