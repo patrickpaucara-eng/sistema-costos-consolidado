@@ -82,44 +82,64 @@ def agregado(d):
         if len(l['recursos'])!=1:
             raise ValueError('Oráculo agregado requiere recurso único por actividad')
         horas[l['recursos'][0]] += l['duracion']
-    for k,v in o['receta'].items():
-        consumos[k] += v*o['cantidad']
+    if o.get('cercana_red'):
+        consumos = defaultdict(float,{k:v*o['cantidad'] for k,v in o['receta'].items()})
+    else:
+        for k,v in o['receta'].items():
+            consumos[k] += v*o['cantidad']
     if any(v<-1e-8 for v in consumos.values()):
         raise ValueError('Oráculo agregado no admite excedentes coproductos')
     o['receta'] = {k:v/o['cantidad'] for k,v in consumos.items() if v>1e-8}
     o['actividades'] = {r:{r:v/o['cantidad']} for r,v in horas.items()}
     o['pago_operativo'] = sum(l['pago'] for l in red['lotes'])
+    o.pop('cercana_red',None)
     return a
 
 
+def caso_caja_s20(*, firme=False, diferible=True):
+    """Alternativa lejana declarada; no fabricar capacidad ni ampliar plazos a escondidas."""
+    red = escenario()
+    red['cobros'] = [0]*6
+    d = acoplar(red,2 if diferible else 1)
+    o=d['ordenes'][0]
+    o['comprometida']=firme
+    if not diferible:
+        return d
+    o.update(ventana=[0,1],multa=3 if firme else 0,entrega=0 if firme else 1)
+    for r,h in [('R1',2),('R2',1),('R3',1)]:
+        d['capacidad'][r][1]=h
+    from planeamiento.alternativa_red import habilitar_alternativa
+    return habilitar_alternativa(d)
+
+
 def casos():
-    """CARRO_D1 con recursos suficientes y un caso donde importa la caja por slot."""
+    """S20: distinguir plazo duro, opción lejana y compromiso con multa."""
     b = proveedor('a',referencia()).leer()
     red,_ = ensayo_carro(b)
     d = acoplar(red,1)
     d['ordenes'][0].update(precio_total=25000,costo_venta_a=21416.97375)
-    red = escenario()
-    red['cobros'] = [0]*6  # solo venta de período al cierre; apertura 20, pagos 35
-    limitado = acoplar(red,1)
-    return [('CARRO_D1 sin límite vinculante',d),('Caja limitante, sin crédito',limitado)]
+    return [('CARRO_D1 sin límite vinculante',d),('Caja limitante, sin crédito',caso_caja_s20()),
+            ('Caja limitante, compromiso firme',caso_caja_s20(firme=True))]
+
+
+def _cerca(a,b):
+    return abs(a-b)<=1e-5+1e-7*max(1,abs(a),abs(b))
 
 
 def comparar(backend='pulp'):
-    """Compara dos modelos con idénticos datos económicos, diferencia esperada explícita."""
+    """No cambia el objetivo V3: el retraso del firme antecede a la utilidad."""
     filas = []
     for nombre,on in casos():
         off = optimizar(agregado(on),backend=backend,tiempo=30)
         activo = optimizar(on,backend=backend,tiempo=30)
         filas.extend([(nombre,'apagado V3',off),(nombre,'activado S14',activo)])
-        if off['estado']!='Optimal':
-            raise RuntimeError('V3 agregado no óptimo en '+nombre)
+        if off['estado']!='Optimal' or activo['estado']!='Optimal':
+            raise RuntimeError('Sin óptimo en '+nombre)
         if nombre.startswith('CARRO'):
-            if activo['estado']!='Optimal' or any(not isclose(off[k],activo[k],rel_tol=0,abs_tol=1e-5) for k in ('utilidad',)):
+            if not _cerca(off['utilidad'],activo['utilidad']) or not _cerca(off['caja'][-1],activo['caja'][-1]):
                 raise RuntimeError('CARRO: diferencia económica no explicada')
-            if abs(off['caja'][-1]-activo['caja'][-1])>1e-5:
-                raise RuntimeError('CARRO: caja final distinta')
-        elif activo['estado']!='Infeasible':
-            raise RuntimeError('S14 debe rechazar anticipar cobro de la venta')
+        elif not _cerca(activo['utilidad'],45 if 'firme' in nombre else 48) or activo['programacion']!={'V-CARRO':1}:
+            raise RuntimeError('S14: alternativa lejana no reconocida')
     return filas
 
 

@@ -312,3 +312,41 @@ def _conciliacion_balance(w,e):
         x,y = m1.get(k,0),m2.get(k,0)
         filas.append((k,a,x,y,a+x+y,v,a+x+y-v))
     _tabla(w,'CONCILIACION_BALANCE',('Partida','Correcto B','Reversión M1','Reversión M2','PDF reconstruido','PDF impreso','Diferencia'),filas)
+
+
+def agregar_bandas_riesgo(w,riesgo,periodos):
+    """Añade columnas P10/P50/P90 de una corrida; conserva cédulas deterministas."""
+    from openpyxl.styles import Font, PatternFill
+    periodos=list(periodos)
+    for nombre,k in [('CED_VENTAS','ventas'),('CED_CAJA','caja'),('CED_ER','utilidad')]:
+        datos=riesgo[k]
+        if any(len(datos[q])!=len(periodos) for q in ('p10','p50','p90')):
+            raise ValueError('Bandas: horizonte inconsistente')
+        etiqueta={'ventas':'Ventas','caja':'Caja con crédito supuesto','utilidad':'Utilidad antes IR'}[k]
+        filas=[(m,etiqueta,*(datos[q][i] for q in ('p10','p50','p90'))) for i,m in enumerate(periodos)]
+        cab=('Mes','Concepto prospectivo','P10','P50','P90')
+        if nombre in w:
+            s=w[nombre]
+            existentes=[str(c.value).split(': ')[-1] for c in s[1][2:-1]]
+            if existentes!=periodos:
+                raise ValueError('Bandas: períodos de la cédula determinista no coinciden')
+            s.append(['Bandas prospectivas · fuente S20; no sustituyen la corrida determinista'])
+            s.append(cab)
+            for c in s[s.max_row][:5]:
+                c.font=Font(bold=True,color='FFFFFF'); c.fill=PatternFill('solid',fgColor='17365D')
+            for f in filas:
+                s.append(f)
+                for c in s[s.max_row][2:5]: c.number_format='#,##0.00'
+        else:
+            _tabla(w,nombre,cab,filas)
+    _decision_riesgo(w,riesgo,periodos)
+
+
+def _decision_riesgo(w,riesgo,periodos):
+    """Reserva del déficit máximo de trayectoria, no suma de percentiles mensuales."""
+    s=_tabla(w,'DECISION_RIESGO',('Mes','Ventas P50','Caja P50','Utilidad antes IR P50','Reserva P95 sin crédito','P(caja sin crédito bajo mínimo)'),
+           [(m,riesgo['ventas']['p50'][i],riesgo['caja']['p50'][i],riesgo['utilidad']['p50'][i],riesgo['reserva_p95'][i],riesgo['prob_caja'][i]) for i,m in enumerate(periodos)])
+    for i in range(2,len(periodos)+2): s.cell(i,6).number_format='0.00%'
+    med=riesgo['caja']['p50'][0]; reserva=riesgo['reserva_horizonte_p95']
+    s.append([f'Presupuestar con S/ {med:,.2f} (caja P50 primer mes); reservar S/ {reserva:,.2f} para cubrir el 95 % del déficit máximo sin crédito adicional.'])
+    s.append(['Reserva de liquidez, no gasto; estimación condicionada a supuestos y R-1.'])

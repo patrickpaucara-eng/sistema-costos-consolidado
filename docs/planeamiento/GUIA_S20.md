@@ -1,0 +1,8 @@
+# Reproducir S20
+
+1. Aplicar `APLICAR_S20.py` sobre rama limpia desde `1bda80a`. El paquete final es acumulativo; no es necesario aplicar el parcial primero. Se admite un descendiente de esa base si cada archivo coincide con la preimagen o la versión exacta del parcial/final. No se publica ni se une.
+2. Instalar si faltan `python -m pip install -r tools/planeamiento/requirements_s20.txt` (en entorno oficial). Descomprimir la historia original de `PLANEAMIENTO_S20/comun/HISTORIA_ENSAMBLADORA_36M_v3.zip` en `historia/`. Confirmar SHA del Excel y de verdad con CIFRAS_S20.json.
+3. `PYTHONPATH=src python tools/planeamiento/evidencia_s20.py --historia historia/historia.xlsx --verdad historia/verdad.json --parcial` (corte S20-1–3; omite backtest y Excel). Para reproducir el final retirar `--parcial`. Sin `--riesgo`, el fixture B está marcado y no certifica el costo por actividad. Añadir `--riesgo tests/datos/c39/ensambladora36_riesgo.json` cuando A publique. Opcional `--cedulas-base` con un libro de cédulas del mismo horizonte julio–diciembre 2025.
+4. `PYTHONPATH=src python tools/planeamiento/certificar_s20.py --historia historia/historia.xlsx --verdad historia/verdad.json --riesgo tests/datos/c39/ensambladora36_riesgo.json` (CBC, todas las pruebas B, comparación S14 y medición, regeneración). Después `python tools/verificar.py` y revisión metodológica. S14 permanece apagada.
+
+Ficheros centrales: `pronostico.py`, `calibracion_riesgo.py`, `riesgo_c39.py`, `montecarlo_calibrado.py`, `alternativa_red.py`. No instalar un nuevo motor de costos. El API simular_riesgo admite el modo opcional calibrado, deja la modalidad histórica intacta. Las bandas son una salida de riesgo, no hechos ni autorización de compra/crédito.

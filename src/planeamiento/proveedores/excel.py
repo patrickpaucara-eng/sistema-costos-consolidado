@@ -85,6 +85,11 @@ class ProveedorExcel:
                     continue
                 filas = _leer_hoja(w[k], CAMPOS[k])
                 b[k] = [r['aviso'] for r in filas] if k=='faltantes' else filas
+            if 'riesgo' in w:
+                filas = _leer_hoja(w['riesgo'], ('bloque',))
+                if len(filas) != 1:
+                    raise ValueError('C39 Excel: riesgo requiere una fila')
+                b['riesgo'] = filas[0]['bloque']
             b['faltantes'].extend(faltan)
             b['huella'] = huella(b)
             return validar_bloque(b)
@@ -120,4 +125,6 @@ def escribir(ruta, bloque=None):
         if k=='faltantes':
             filas = [dict(aviso=x) for x in filas]
         _escribir_hoja(w,k,CAMPOS[k],filas)
+    if b and "riesgo" in b:
+        _escribir_hoja(w,"riesgo",("bloque",),[{"bloque":b["riesgo"]}])
     w.save(ruta)
