@@ -309,7 +309,7 @@ def construir(libro, emp=None, nombre=None, periodo=None, ventas_csv=None, sinte
         r['fundamento'] = dict(error=str(e), actividades=[], materiales=[])
     if "costos_relevantes" in r:
         from reyna_local import c39
-        r["planeamiento"] = c39.publicar(libro,r,prev)
+        r["planeamiento"] = c39.publicar(libro,r,prev,h=h)
         from .contrato import validar
         from . import estadistica_componentes
         r["variantes"], r["inductores_propuestos"] = estadistica_componentes.publicar(libro,h,emp,periodo,prev,r)

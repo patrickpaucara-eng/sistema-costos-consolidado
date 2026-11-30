@@ -94,4 +94,13 @@ def validar(r):
     if "planeamiento" in r:
         from .c39 import validar as validar_c39
         e.extend(validar_c39(r["planeamiento"], r.get("modelo")))
+    if 'costo_estocastico' in r:
+        from math import isfinite
+        v=r['costo_estocastico']; b=(r.get('planeamiento') or {}).get('riesgo')
+        def cuantiles(x):
+            return isinstance(x,dict) and all(type(x.get(k)) in (float,int) and isfinite(x[k]) for k in ('p10','p50','p90','p95')) and x['p10']<=x['p50']<=x['p90']<=x['p95']
+        if not isinstance(b,dict) or not isinstance(b.get('actividades'),list) or r['sintesis']!='REAL' or not isinstance(v,dict) or not cuantiles(v.get('total')) or v.get('calibracion')!=b.get('calibracion') or not isinstance(v.get('actividades'),list) or not isinstance(v.get('sensibilidad'),list):
+            e.append('costo_estocastico: vista sin riesgo R-1 válido')
+        elif not all(cuantiles(x) for x in v['actividades']+v['sensibilidad']) or [x.get('rho') for x in v['sensibilidad']]!=[0,b.get('rho_comun'),.6] or [(x.get('actividad'),x.get('metodo')) for x in v['actividades']]!=[(x.get('actividad'),x.get('metodo')) for x in b.get('actividades',[]) if isinstance(x,dict)]:
+            e.append('costo_estocastico: cuantiles, sensibilidad o actividades inconsistentes')
     return e

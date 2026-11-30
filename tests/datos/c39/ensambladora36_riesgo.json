@@ -1,0 +1,960 @@
+{
+  "version": "C39-1",
+  "periodo_base": "2025-06",
+  "capacidad": [],
+  "recetas": [
+    {
+      "producto": "CARRO_D1",
+      "insumo": "ENSAMBLAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 10.21,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CARRO_D1",
+      "insumo": "INSPECCION",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 1.62076923,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CARRO_D1",
+      "insumo": "CMP_CARROCERIA_C",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D1",
+      "insumo": "CMP_ELECTRICO_C",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D1",
+      "insumo": "CMP_MOTOR_D1",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D1",
+      "insumo": "KIT_INTERIOR",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D2",
+      "insumo": "ENSAMBLAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 9.12862069,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CARRO_D2",
+      "insumo": "INSPECCION",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 1.61344828,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CARRO_D2",
+      "insumo": "CMP_CARROCERIA_C",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D2",
+      "insumo": "CMP_ELECTRICO_C",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D2",
+      "insumo": "CMP_MOTOR_D2",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D2",
+      "insumo": "KIT_INTERIOR",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_CARROCERIA_C",
+      "insumo": "ARMAR_CAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 7.09792683,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_CARROCERIA_C",
+      "insumo": "SOLDAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 6.52182927,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_CARROCERIA_C",
+      "insumo": "CMP_RECUBRIMIENTO",
+      "tipo": "COMPONENTE",
+      "cantidad": 18.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_CARROCERIA_C",
+      "insumo": "ACERO",
+      "tipo": "MATERIAL",
+      "cantidad": 620.0,
+      "merma": 0.04,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_CARROCERIA_M",
+      "insumo": "ARMAR_CAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 2.68339806,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_CARROCERIA_M",
+      "insumo": "SOLDAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 2.49592233,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_CARROCERIA_M",
+      "insumo": "CMP_RECUBRIMIENTO",
+      "tipo": "COMPONENTE",
+      "cantidad": 6.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_CARROCERIA_M",
+      "insumo": "ACERO",
+      "tipo": "MATERIAL",
+      "cantidad": 160.0,
+      "merma": 0.04,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_ELECTRICO_C",
+      "insumo": "CABLEAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 3.51962963,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_ELECTRICO_C",
+      "insumo": "CABLE",
+      "tipo": "MATERIAL",
+      "cantidad": 95.0,
+      "merma": 0.05,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_ELECTRICO_M",
+      "insumo": "CABLEAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 1.19737864,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_ELECTRICO_M",
+      "insumo": "CABLE",
+      "tipo": "MATERIAL",
+      "cantidad": 28.0,
+      "merma": 0.05,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_D1",
+      "insumo": "ARMAR_MOT",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 4.17870968,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_D1",
+      "insumo": "MECANIZAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 5.18330645,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_D1",
+      "insumo": "PROBAR_MOT",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 1.46612903,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_D1",
+      "insumo": "CMP_BLOQUE_ALU",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_D1",
+      "insumo": "CMP_CULATA_ALU",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_D1",
+      "insumo": "KIT_MEC",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_D2",
+      "insumo": "ARMAR_MOT",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 4.32034483,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_D2",
+      "insumo": "MECANIZAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 5.20827586,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_D2",
+      "insumo": "PROBAR_MOT",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 1.47413793,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_D2",
+      "insumo": "CMP_BLOQUE_ALU",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_D2",
+      "insumo": "CMP_CULATA_ALU",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_D2",
+      "insumo": "KIT_MEC",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_E1",
+      "insumo": "ARMAR_MOT",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 2.30096774,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_E1",
+      "insumo": "BOBINAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 3.37258065,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_E1",
+      "insumo": "PROBAR_MOT",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 0.88741935,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_MOTOR_E1",
+      "insumo": "BATERIA",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_MOTOR_E1",
+      "insumo": "KIT_ELEC",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CMP_RECUBRIMIENTO",
+      "insumo": "RECUBRIR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 0.38817574,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "CMP_RECUBRIMIENTO",
+      "insumo": "PINTURA",
+      "tipo": "MATERIAL",
+      "cantidad": 0.3,
+      "merma": 0.08,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "FUNDICION",
+      "insumo": "FUNDIR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 13.913125,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "FUNDICION",
+      "insumo": "ALUMINIO",
+      "tipo": "MATERIAL",
+      "cantidad": 380.0,
+      "merma": 0.03,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_D1",
+      "insumo": "ENSAMBLAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 3.46958333,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "MOTOTAXI_D1",
+      "insumo": "INSPECCION",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 0.76555556,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "MOTOTAXI_D1",
+      "insumo": "CMP_CARROCERIA_M",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_D1",
+      "insumo": "CMP_ELECTRICO_M",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_D1",
+      "insumo": "CMP_MOTOR_D1",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_D1",
+      "insumo": "KIT_ACC_M",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_E1",
+      "insumo": "ENSAMBLAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 3.58967742,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "MOTOTAXI_E1",
+      "insumo": "INSPECCION",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 0.73096774,
+      "merma": 0.0,
+      "fuente": "HISTORIA 6 meses"
+    },
+    {
+      "producto": "MOTOTAXI_E1",
+      "insumo": "CMP_CARROCERIA_M",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_E1",
+      "insumo": "CMP_ELECTRICO_M",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_E1",
+      "insumo": "CMP_MOTOR_E1",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "MOTOTAXI_E1",
+      "insumo": "KIT_ACC_M",
+      "tipo": "MATERIAL",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    }
+  ],
+  "ordenes_abiertas": [],
+  "stock": [
+    {
+      "recurso": "ACERO",
+      "almacen": "ALM_ENS",
+      "cantidad": 1368.0,
+      "valor": 5160.95,
+      "costo_unitario": 3.772622
+    },
+    {
+      "recurso": "ALUMINIO",
+      "almacen": "ALM_ENS",
+      "cantidad": 152.0,
+      "valor": 1496.4,
+      "costo_unitario": 9.844756
+    },
+    {
+      "recurso": "BATERIA",
+      "almacen": "ALM_ENS",
+      "cantidad": 2.0,
+      "valor": 9735.31,
+      "costo_unitario": 4867.652753
+    },
+    {
+      "recurso": "CABLE",
+      "almacen": "ALM_ENS",
+      "cantidad": 310.0,
+      "valor": 1208.83,
+      "costo_unitario": 3.899454
+    },
+    {
+      "recurso": "CMP_BLOQUE_ALU",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_CARROCERIA_C",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_CARROCERIA_M",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_CULATA_ALU",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_ELECTRICO_C",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_ELECTRICO_M",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_MOTOR_D1",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_MOTOR_D2",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_MOTOR_E1",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "CMP_RECUBRIMIENTO",
+      "almacen": "ALM_ENS",
+      "cantidad": 0.0,
+      "valor": 0.0,
+      "costo_unitario": 0.0
+    },
+    {
+      "recurso": "KIT_ACC_M",
+      "almacen": "ALM_ENS",
+      "cantidad": 4.0,
+      "valor": 5302.13,
+      "costo_unitario": 1325.531555
+    },
+    {
+      "recurso": "KIT_ELEC",
+      "almacen": "ALM_ENS",
+      "cantidad": 1.0,
+      "valor": 3663.41,
+      "costo_unitario": 3663.409411
+    },
+    {
+      "recurso": "KIT_INTERIOR",
+      "almacen": "ALM_ENS",
+      "cantidad": 3.0,
+      "valor": 22006.34,
+      "costo_unitario": 7335.445811
+    },
+    {
+      "recurso": "KIT_MEC",
+      "almacen": "ALM_ENS",
+      "cantidad": 3.0,
+      "valor": 18547.9,
+      "costo_unitario": 6182.633636
+    },
+    {
+      "recurso": "PINTURA",
+      "almacen": "ALM_ENS",
+      "cantidad": 22.0,
+      "valor": 724.84,
+      "costo_unitario": 32.947067
+    }
+  ],
+  "tasas": [
+    {
+      "actividad": "ARMAR_CAR",
+      "periodo": "2025-06",
+      "tasa": 261.64907,
+      "base": "REAL",
+      "inductor": "ARMAR_CAR_H"
+    },
+    {
+      "actividad": "ARMAR_MOT",
+      "periodo": "2025-06",
+      "tasa": 291.576784,
+      "base": "REAL",
+      "inductor": "ARMAR_MOT_H"
+    },
+    {
+      "actividad": "BOBINAR",
+      "periodo": "2025-06",
+      "tasa": 291.576683,
+      "base": "REAL",
+      "inductor": "BOBINAR_H"
+    },
+    {
+      "actividad": "CABLEAR",
+      "periodo": "2025-06",
+      "tasa": 291.688837,
+      "base": "REAL",
+      "inductor": "CABLEAR_H"
+    },
+    {
+      "actividad": "ENSAMBLAR",
+      "periodo": "2025-06",
+      "tasa": 297.507259,
+      "base": "REAL",
+      "inductor": "ENSAMBLAR_H"
+    },
+    {
+      "actividad": "FUNDIR",
+      "periodo": "2025-06",
+      "tasa": 469.764574,
+      "base": "REAL",
+      "inductor": "FUNDIR_H"
+    },
+    {
+      "actividad": "INSPECCION",
+      "periodo": "2025-06",
+      "tasa": 59.501411,
+      "base": "REAL",
+      "inductor": "INSPECCION_H"
+    },
+    {
+      "actividad": "MECANIZAR",
+      "periodo": "2025-06",
+      "tasa": 72.894221,
+      "base": "REAL",
+      "inductor": "MECANIZAR_H"
+    },
+    {
+      "actividad": "PROBAR_MOT",
+      "periodo": "2025-06",
+      "tasa": 72.894243,
+      "base": "REAL",
+      "inductor": "PROBAR_MOT_H"
+    },
+    {
+      "actividad": "RECUBRIR",
+      "periodo": "2025-06",
+      "tasa": 156.48767,
+      "base": "REAL",
+      "inductor": "RECUBRIR_H"
+    },
+    {
+      "actividad": "SOLDAR",
+      "periodo": "2025-06",
+      "tasa": 261.649074,
+      "base": "REAL",
+      "inductor": "SOLDAR_H"
+    }
+  ],
+  "costos_unitarios": [
+    {
+      "producto": "CARRO_D1",
+      "variable": 19955.482291,
+      "fijo_especifico": 0.0,
+      "completo": 28209.882727
+    },
+    {
+      "producto": "CARRO_D2",
+      "variable": 19892.842174,
+      "fijo_especifico": 0.0,
+      "completo": 27764.521429
+    },
+    {
+      "producto": "CMP_BLOQUE_ALU",
+      "variable": 384.14407,
+      "fijo_especifico": 298.262289,
+      "completo": 710.443383
+    },
+    {
+      "producto": "CMP_CARROCERIA_C",
+      "variable": 4128.882918,
+      "fijo_especifico": 0.0,
+      "completo": 7306.657962
+    },
+    {
+      "producto": "CMP_CARROCERIA_M",
+      "variable": 1249.803018,
+      "fijo_especifico": 0.0,
+      "completo": 2448.857728
+    },
+    {
+      "producto": "CMP_CULATA_ALU",
+      "variable": 181.782462,
+      "fijo_especifico": 141.142004,
+      "completo": 336.191958
+    },
+    {
+      "producto": "CMP_ELECTRICO_C",
+      "variable": 554.868198,
+      "fijo_especifico": 0.0,
+      "completo": 1326.58773
+    },
+    {
+      "producto": "CMP_ELECTRICO_M",
+      "variable": 174.616264,
+      "fijo_especifico": 0.0,
+      "completo": 454.265904
+    },
+    {
+      "producto": "CMP_MOTOR_D1",
+      "variable": 7413.774389,
+      "fijo_especifico": 0.0,
+      "completo": 9038.281092
+    },
+    {
+      "producto": "CMP_MOTOR_D2",
+      "variable": 7431.776911,
+      "fijo_especifico": 0.0,
+      "completo": 9087.237921
+    },
+    {
+      "producto": "CMP_MOTOR_E1",
+      "variable": 9163.28751,
+      "fijo_especifico": 626.584986,
+      "completo": 10250.362915
+    },
+    {
+      "producto": "CMP_RECUBRIMIENTO",
+      "variable": 38.711013,
+      "fijo_especifico": 41.550174,
+      "completo": 80.261187
+    },
+    {
+      "producto": "MOTOTAXI_D1",
+      "variable": 10328.791696,
+      "fijo_especifico": 0.0,
+      "completo": 14278.759167
+    },
+    {
+      "producto": "MOTOTAXI_E1",
+      "variable": 12095.65543,
+      "fijo_especifico": 0.0,
+      "completo": 15597.2
+    }
+  ],
+  "faltantes": [
+    "ARMAR_CAR: falta MEDIDA CAP",
+    "ARMAR_MOT: falta MEDIDA CAP",
+    "BOBINAR: falta MEDIDA CAP",
+    "CABLEAR: falta MEDIDA CAP",
+    "ENSAMBLAR: falta MEDIDA CAP",
+    "FUNDICION: coproductos CMP_BLOQUE_ALU, CMP_CULATA_ALU; no hay receta independiente de cada salida",
+    "FUNDIR: falta MEDIDA CAP",
+    "INSPECCION: falta MEDIDA CAP",
+    "MECANIZAR: falta MEDIDA CAP",
+    "PROBAR_MOT: falta MEDIDA CAP",
+    "RECUBRIR: falta MEDIDA CAP",
+    "SOLDAR: falta MEDIDA CAP",
+    "clasificación variable de ALQUILER: sin REC_COMPORT ni regresión sustentada",
+    "clasificación variable de DEPRECIACION: sin REC_COMPORT ni regresión sustentada",
+    "clasificación variable de MANTENIMIENTO: sin REC_COMPORT ni regresión sustentada",
+    "clasificación variable de SEGUROS: sin REC_COMPORT ni regresión sustentada",
+    "clasificación variable de SUPERVISION: sin REC_COMPORT ni regresión sustentada",
+    "fecha_compromiso: no registrada en el libro"
+  ],
+  "riesgo": {
+    "version": "R-1",
+    "calibracion": {
+      "desde": "2023-01",
+      "hasta": "2025-06",
+      "meses": 30
+    },
+    "rho_comun": 0.06744903277272901,
+    "metodo_rho": "promedio de correlaciones de residuos estandarizados entre actividades con método REGRESION, acotado a [0, 0.9]",
+    "actividades": [
+      {
+        "actividad": "ARMAR_CAR",
+        "inductor": null,
+        "metodo": "TRIANGULAR",
+        "n": 30,
+        "fijo": null,
+        "variable_por_unidad": null,
+        "se_residual": null,
+        "r2_ajustado": 0.6791638736522247,
+        "nivel": "moderado",
+        "triangular": {
+          "a": 33215.253034876165,
+          "m": 42014.440389534226,
+          "b": 55653.80383107193,
+          "fuente": "P5/P50/P95 del costo mensual histórico"
+        }
+      },
+      {
+        "actividad": "ARMAR_MOT",
+        "inductor": "HP",
+        "metodo": "REGRESION",
+        "n": 30,
+        "fijo": 11793.967867782689,
+        "variable_por_unidad": 41.10850742297354,
+        "se_residual": 3595.7856328349994,
+        "r2_ajustado": 0.7482901066793344,
+        "nivel": "sustentado",
+        "triangular": null
+      },
+      {
+        "actividad": "BOBINAR",
+        "inductor": null,
+        "metodo": "TRIANGULAR",
+        "n": 12,
+        "fijo": null,
+        "variable_por_unidad": null,
+        "se_residual": null,
+        "r2_ajustado": 0.6882576850647318,
+        "nivel": "moderado",
+        "triangular": {
+          "a": 2399.3110435905355,
+          "m": 4035.7032731172867,
+          "b": 7290.042620593703,
+          "fuente": "P5/P50/P95 del costo mensual histórico"
+        }
+      },
+      {
+        "actividad": "CABLEAR",
+        "inductor": null,
+        "metodo": "TRIANGULAR",
+        "n": 30,
+        "fijo": null,
+        "variable_por_unidad": null,
+        "se_residual": null,
+        "r2_ajustado": 0.54011198910097,
+        "nivel": "moderado",
+        "triangular": {
+          "a": 16981.745813417365,
+          "m": 20409.461477916528,
+          "b": 23270.750820647307,
+          "fuente": "P5/P50/P95 del costo mensual histórico"
+        }
+      },
+      {
+        "actividad": "ENSAMBLAR",
+        "inductor": null,
+        "metodo": "TRIANGULAR",
+        "n": 30,
+        "fijo": null,
+        "variable_por_unidad": null,
+        "se_residual": null,
+        "r2_ajustado": 0.6228962037923635,
+        "nivel": "moderado",
+        "triangular": {
+          "a": 58992.84761470206,
+          "m": 66597.40797154332,
+          "b": 82247.4245090964,
+          "fuente": "P5/P50/P95 del costo mensual histórico"
+        }
+      },
+      {
+        "actividad": "FUNDIR",
+        "inductor": null,
+        "metodo": "TRIANGULAR",
+        "n": 30,
+        "fijo": null,
+        "variable_por_unidad": null,
+        "se_residual": null,
+        "r2_ajustado": 0.3749986399995634,
+        "nivel": "débil",
+        "triangular": {
+          "a": 16413.097115137094,
+          "m": 19365.03355395759,
+          "b": 22465.751985123596,
+          "fuente": "P5/P50/P95 del costo mensual histórico"
+        }
+      },
+      {
+        "actividad": "INSPECCION",
+        "inductor": "P",
+        "metodo": "REGRESION",
+        "n": 30,
+        "fijo": 608.5523293652168,
+        "variable_por_unidad": 526.9943677550842,
+        "se_residual": 501.71631842731074,
+        "r2_ajustado": 0.9143110032835986,
+        "nivel": "sustentado",
+        "triangular": null
+      },
+      {
+        "actividad": "MECANIZAR",
+        "inductor": "P",
+        "metodo": "REGRESION",
+        "n": 30,
+        "fijo": 3819.8912394279578,
+        "variable_por_unidad": 4224.831311125423,
+        "se_residual": 2349.6077340535685,
+        "r2_ajustado": 0.8938854361729692,
+        "nivel": "sustentado",
+        "triangular": null
+      },
+      {
+        "actividad": "PROBAR_MOT",
+        "inductor": "P",
+        "metodo": "REGRESION",
+        "n": 30,
+        "fijo": 1267.0919932139832,
+        "variable_por_unidad": 1034.5465207279108,
+        "se_residual": 983.0294398771191,
+        "r2_ajustado": 0.8871785281928104,
+        "nivel": "sustentado",
+        "triangular": null
+      },
+      {
+        "actividad": "RECUBRIR",
+        "inductor": "N",
+        "metodo": "REGRESION",
+        "n": 30,
+        "fijo": 17164.11691969722,
+        "variable_por_unidad": 38.46689165075973,
+        "se_residual": 2685.839614803908,
+        "r2_ajustado": 0.7439967158383913,
+        "nivel": "sustentado",
+        "triangular": null
+      },
+      {
+        "actividad": "SOLDAR",
+        "inductor": null,
+        "metodo": "TRIANGULAR",
+        "n": 30,
+        "fijo": null,
+        "variable_por_unidad": null,
+        "se_residual": null,
+        "r2_ajustado": 0.6512165048578342,
+        "nivel": "moderado",
+        "triangular": {
+          "a": 20968.847005867592,
+          "m": 32151.634779784472,
+          "b": 44378.0134561443,
+          "fuente": "P5/P50/P95 del costo mensual histórico"
+        }
+      }
+    ],
+    "faltantes": []
+  },
+  "huella": "f95eec76941e35222ab2e720f9397f2d19d4a52761e0519d2dc155498997f7cc"
+}

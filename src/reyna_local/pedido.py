@@ -239,6 +239,12 @@ def cotizar_pedido(libro, empresa, resultado, medidas, modelo, pedido, estimacio
             "dato_usado": f"Familia {modelo.get('familia')}; atributos {estimacion['atributos']}; {estimacion['n_historia']} OT históricas.",
             "limite": "Sin P05–P95: la regla de ingeniería no tiene error medido. Fuera del rango de la historia la regla aprendida extrapola.",
         }
+    from .riesgo import cotizar as cotizar_riesgo
+    if not meses:
+        riesgo = cotizar_riesgo(resultado, medidas, actividades, salida['costo_pedido'])
+        if riesgo is not None: salida['riesgo'] = riesgo
+    elif (resultado.get('planeamiento') or {}).get('riesgo'):
+        salida['avisos'].append('Riesgo mensual R-1: no extrapolado a pedidos multiperíodo.')
     return salida
 
 
@@ -305,4 +311,9 @@ def cotizar_componentes(libro, resultado, medidas, pedido):
             cap.update(escenario='NO_DISPONIBLE',precio_minimo=None,margen_sacrificado=None)
             cap['faltantes']+=c['faltantes']
     if avisos and not pedido.get('recurrente',False): cap.update(escenario='NO_DISPONIBLE',precio_minimo=None,margen_sacrificado=None); cap['faltantes']+=avisos
-    return dict(estado='PRELIMINAR' if preliminar or avisos or cap['precio_minimo'] is None else 'CALCULADA',cotizacion_firme=False,periodo_base=resultado['periodo_actual'],producto=pedido.get('producto'),costo_abc=round(completo,2),costo_pedido=round(completo,2),lineas=lineas,horas= dict(horas),capacidad=cap,avisos=avisos+base['avisos'])
+    salida = dict(estado='PRELIMINAR' if preliminar or avisos or cap['precio_minimo'] is None else 'CALCULADA',cotizacion_firme=False,periodo_base=resultado['periodo_actual'],producto=pedido.get('producto'),costo_abc=round(completo,2),costo_pedido=round(completo,2),lineas=lineas,horas= dict(horas),capacidad=cap,avisos=avisos+base['avisos'])
+
+    from .riesgo import cotizar as cotizar_riesgo
+    riesgo = cotizar_riesgo(resultado, medidas, dict(horas), salida['costo_pedido'])
+    if riesgo is not None: salida['riesgo'] = riesgo
+    return salida

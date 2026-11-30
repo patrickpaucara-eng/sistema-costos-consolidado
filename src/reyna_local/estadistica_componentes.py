@@ -22,11 +22,15 @@ def publicar(libro,h,emp,per,prev,r):
         vs.append(dict(familia=fam,fuente='SUPUESTO: prefijo de OBJ_PRO; medidas reales unitarias',**res))
     un={x['CRI_COD']:x['CRI_UNI'] for x in t['CRITERIO']}; pers=sorted({str(m['MED_PER']) for m in ms}); serie=fundamento._serie_actividades(h,emp,prev,pers)
     ins=[]
+    ventana=(r.get("planeamiento",{}).get("riesgo") or {}).get("calibracion")
     for a,i in sorted(reglas.items()):
-        s=serie.get(a,[]); ps=[x[0] for x in s]; costs=[x[2] for x in s]
+        s=serie.get(a,[])
+        if ventana: s=[x for x in s if ventana["desde"]<=x[0]<=ventana["hasta"] and x[2]>0]
+        ps=[x[0] for x in s]; costs=[x[2] for x in s]
         if not ps: continue
         ss=inductores.series_desde_medidas(ms,ps,emp)
-        x=inductores.comparar_inductores(costs,ss,un,{k:'intensidad' for k,v in un.items() if v=='h·pers'},actual=i)
+        if ventana: ss={k:v for k,v in ss.items() if k==i or k in {a+"_"+z for z in ("N","H","P","HP")}}
+        x=inductores.comparar_inductores(costs,ss,un,{k:'intensidad' for k,v in un.items() if v=='h·pers'},actual=i,probar_compuestos=not ventana or a+"_HP" not in ss)
         ins.append(dict(actividad=a,actual=next((v for v in x['candidatos'] if v['criterio']==i),None),propuesto=next((v for v in x['candidatos'] if v['criterio']==x['propuesta']),None),decision=x['decision'],cambia_el_libro=False))
     def limpio(x):
         if isinstance(x,float) and not isfinite(x): return None

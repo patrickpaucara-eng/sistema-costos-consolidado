@@ -12,8 +12,8 @@ def huella(b):
     return sha256(json.dumps({k:v for k,v in b.items() if k!='huella'},sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
 
-def publicar(libro,r,prev):
-    t=niveles._leer(libro,['OBJETO','MEDIDA','COMPONENTE','PRODUCTO_PT','RECURSO','CRITERIO','KARDEX','EVENTO'])
+def publicar(libro,r,prev,h=None):
+    t=niveles._leer(libro,['OBJETO','MEDIDA','COMPONENTE','PRODUCTO_PT','RECURSO','CRITERIO','KARDEX','EVENTO','PARAMETRO'])
     per=r['periodo_actual']; emp=r['empresa']['codigo']; c=r['costos_relevantes']; faltantes=list(c['faltantes'])
     alias=c['aliases']; prod=lambda x:alias.get(x,x)
     objs={str(o['OBJ_NUM']):o for o in t['OBJETO'] if o.get('OBJ_EMP')==emp}
@@ -77,6 +77,17 @@ def publicar(libro,r,prev):
     for (rec,alm),g in V._simular({'(sin MCD) KARDEX':movs}).items():
         q,v=g['can'],g['val']; stock.append(dict(recurso=rec,almacen=alm,cantidad=round(float(q),8),valor=round(float(v),2),costo_unitario=round(float(v/q),6) if q else 0.))
     b=dict(version='C39-1',periodo_base=per,capacidad=sorted(capacidad,key=lambda x:x['actividad']),recetas=sorted(recetas,key=lambda x:(x['producto'],x['tipo'],x['insumo'])),ordenes_abiertas=abiertas,stock=stock,tasas=sorted(tasas,key=lambda x:x['actividad']),costos_unitarios=c['costos_unitarios'],faltantes=sorted(set(faltantes)))
+    if r.get('sintesis')=='REAL':
+        from . import riesgo
+        cfg=riesgo.configuracion(t['PARAMETRO'],emp,per)
+        if cfg is not None:
+            if h is None:
+                import puerto_lectura as P
+                from metodos import reparto_etapas as R
+                h=P.leer_conceptos(libro,R.CONSUME)
+            bloque,vista=riesgo.publicar(libro,h,prev,emp,per,reglas,medidas,t['PARAMETRO'])
+            b['riesgo']=bloque
+            if vista is not None: r['costo_estocastico']=vista
     b['huella']=huella(b); return b
 
 
@@ -113,5 +124,11 @@ def validar(b,modelo=None):
         for x in b['recetas']:
             universo=actividades if x['tipo']=='ACTIVIDAD' else recursos
             if universo and x['insumo'] not in universo: e.append(f"C39: insumo desconocido {x['insumo']}")
+    if 'riesgo' in b:
+        from .riesgo import validar as validar_riesgo
+        e.extend(validar_riesgo(b['riesgo'],b['periodo_base']))
+        if modelo and isinstance(b['riesgo'],dict) and isinstance(b['riesgo'].get('actividades'),list):
+            universo={x['codigo'] for x in modelo.get('actividades',[]) if 'codigo' in x}
+            if universo and any(isinstance(x,dict) and x.get('actividad') not in universo for x in b['riesgo']['actividades']): e.append('C39: riesgo de actividad desconocida')
     if b.get('huella')!=huella(b): e.append('C39: huella inválida')
     return e
