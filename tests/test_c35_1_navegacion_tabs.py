@@ -1,4 +1,4 @@
-"""C35-1/E34: seis destinos, recorrido de las 25 vistas y pestaña persistente."""
+"""C35-1/E34: siete destinos (con Planeamiento, OT-C45-2), recorrido de las 26 vistas y pestaña persistente."""
 from __future__ import annotations
 
 import threading
@@ -13,6 +13,7 @@ DESTINOS = {
     "Operación": ("#operar", "#cierre"),
     "Costos": ("#portada", "#dashboard", "#periodos", "#reportes", "#inventarios", "#normal"),
     "Futuro": ("#proyeccion", "#laboratorio", "#familias", "#comparar", "#decidir", "#propuestas"),
+    "Planeamiento": ("#planeamiento",),  # OT-C45-2 (29-nov): destino del sistema B
     "Aprendizaje": ("#aprendido", "#analisis"),
     "Configuración": ("#modelo", "#datos", "#cargar-libro", "#espacios", "#consultar", "#control"),
 }
@@ -33,7 +34,7 @@ def test_recorrido_25_pantallas_y_pestana_activa_tras_actualizar(tmp_path):
             page = browser.new_page(viewport={"width": 1366, "height": 768})
             page.goto(f"http://127.0.0.1:{server.server_port}/")
             page.locator("#result-status").wait_for()
-            assert page.locator("#nav-destinos details").count() == 6
+            assert page.locator("#nav-destinos details").count() == 7  # OT-C45-2: + Planeamiento
             assert page.locator("#nav-destinos details[open]").count() == 1
             assert page.locator("#nav-destinos summary").all_text_contents() == list(DESTINOS)
 
@@ -51,7 +52,7 @@ def test_recorrido_25_pantallas_y_pestana_activa_tras_actualizar(tmp_path):
                     assert page.locator(f"#module-tabs [role='tab'][href='{href}'][aria-current='page']").count() == 1
                     visitadas.append(href)
 
-            assert len(visitadas) == len(set(visitadas)) == 25
+            assert len(visitadas) == len(set(visitadas)) == 26  # OT-C45-2: + #planeamiento
             costos = page.locator("#nav-destinos details[data-destino='costos']")
             if not costos.evaluate("e => e.open"):
                 costos.locator("summary").click()

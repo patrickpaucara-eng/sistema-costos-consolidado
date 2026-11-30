@@ -23,7 +23,7 @@ def test_c45_plan_gerente_operario(tmp_path):
                 page.locator('#plan-archivo').set_input_files(ROOT/'docs/entrega/evidencias/PLAN_ENSAMBLADORA_C39_ENSAYO.xlsx')
                 page.locator('#plan-ensayo').check();page.locator('#plan-cargar').click();sync.expect(page.locator('#plan-estado')).to_have_text('Consulta completada',timeout=30000)
                 page.locator('#plan-rol').select_option('operario');page.locator('#plan-diagnostico').click();sync.expect(page.locator('#plan-estado')).to_have_text('Consulta completada',timeout=30000)
-                page.locator('#plan-recurso').select_option(index=0);page.locator('#plan-consultar-operario').click();sync.expect(page.locator('#plan-instruccion')).to_have_text('Sin instrucción aprobada')
+                page.locator('#plan-recurso').select_option(index=0);page.locator('#plan-consultar-operario').click();sync.expect(page.locator('#plan-estado')).to_have_text('Consulta completada',timeout=30000);sync.expect(page.locator('#plan-instruccion')).to_have_text('Sin instrucción aprobada')
                 page.locator('#plan-rol').select_option('gerente');page.locator('#plan-inicial').click();sync.expect(page.locator('#plan-aprobar')).to_be_enabled(timeout=40000)
                 page.locator('#plan-aprobar').click();sync.expect(page.locator('#plan-propuesta')).to_have_text('Sin propuesta pendiente',timeout=30000)
                 page.locator('#plan-rol').select_option('operario');page.locator('#plan-diagnostico').click();sync.expect(page.locator('#plan-estado')).to_have_text('Consulta completada',timeout=30000)

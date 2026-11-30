@@ -18,7 +18,7 @@ def test_pantallas_c26_en_chromium(tmp_path):
             except Exception: browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
             page=browser.new_page(viewport={'width':1440,'height':900}); page.goto(f'http://127.0.0.1:{server.server_port}/')
             sync.expect(page.locator('#result-status')).to_contain_text('actualizados',timeout=30000)
-            assert page.locator('#nav-destinos details').count()==6
+            assert page.locator('#nav-destinos details').count()==7  # OT-C45-2: + Planeamiento
             assert page.locator('#nav-destinos details[open]').count()==1
             assert page.locator('nav a[href="#simulacion"]').count()==0
             ir_a_pestana(page, '#dashboard')
