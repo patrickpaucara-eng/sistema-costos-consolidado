@@ -32,3 +32,4 @@ fecha,inicio,termino,actividad,etapa,responsable,resultado
 2026-11-29,13:10,13:40,"Validación S5 B (C1–C10) con PuLP/CBC; corrección de tolerancias de certificación y de import legado",MN 02 — S5,Claude,"188/188 con CBC; C8 0.50 s"
 2026-11-29,16:55,18:20,"Integración K3→K4→K5 y B S8–S12 en mono; compuerta 1103 VERDE; colas finales C45/K6/S13–S18",MN 01 + MN 02,Claude,"mono con A y B; 341/341 B con CBC"
 2026-11-29,18:25,19:30,"Integración K6A/K6B y B S13–S19; tolerancias CBC en cotas/caja (RA-S18-1); elementos de componentes A→B (RA-S18-2); prueba HTTP planeamiento con CBC",MN 01 + MN 02,Claude,"371/371 B con CBC; recorrido C39→B→aprobación→Excel OK"
+2026-11-29,21:05,22:30,"Integración K7A/K7B y B S20; S20 389/389 con CBC; S14 casos limitantes Óptimos con CBC",MN 01 + MN 02,Claude,"compuerta en curso"
