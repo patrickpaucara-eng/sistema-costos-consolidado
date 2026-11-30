@@ -5,7 +5,7 @@ DESTINO_POR_HREF = {
     "#operar": "operacion", "#cierre": "operacion",
     "#portada": "costos", "#dashboard": "costos", "#periodos": "costos",
     "#reportes": "costos", "#inventarios": "costos", "#normal": "costos",
-    "#proyeccion": "futuro", "#laboratorio": "futuro", "#familias": "futuro",
+    "#proyeccion": "futuro", "#costo-estocastico": "futuro", "#laboratorio": "futuro", "#familias": "futuro",
     "#comparar": "futuro", "#decidir": "futuro", "#propuestas": "futuro",
     "#planeamiento": "planeamiento",
     "#aprendido": "aprendizaje", "#analisis": "aprendizaje",
