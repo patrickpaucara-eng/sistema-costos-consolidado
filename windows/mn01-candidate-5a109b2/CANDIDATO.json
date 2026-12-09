@@ -1,0 +1,12 @@
+{
+  "commit": "aeae58bc2aa45209f5bb55ffd0b2f5cef5b8cbe6",
+  "tree": "473e88431548faf55b20c8a4098c81695fa76177",
+  "branch": "consolidacion/mn01-t17-20261209",
+  "source_snapshot_commit": "5a109b2c629923dc21d260dd53ce2fc277108ff1",
+  "source_snapshot_tree": "2e979d60b54e1fc415569206cf499cf23c53b982",
+  "source_archive": "REYNA_MN01_WIN_SOURCES_5a109b2.zip",
+  "source_archive_sha256": "a062af78e946897ecd41bb0db76965e28a894c4bccbb48e7049b0aa8c865b2bf",
+  "source_scope": "Las fuentes de aplicación coinciden con el candidato aeae58b; entre ambos commits solo varió evidencia/documentación bajo docs/direccion/c0/ux_p0_2026-12-09/iteracion_04/.",
+  "exe_sha256": null,
+  "build_status": "PENDIENTE_WINDOWS"
+}
