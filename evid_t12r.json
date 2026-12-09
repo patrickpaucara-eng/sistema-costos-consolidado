@@ -1,0 +1,132 @@
+{
+ "demanda_T16": {
+  "PROD-A": {
+   "2026-02": 101.92,
+   "2026-03": 103.34,
+   "2026-04": 102.29,
+   "2026-05": 100.39,
+   "2026-06": 105.53,
+   "2026-07": 103.95
+  },
+  "PROD-B": {
+   "2026-02": 94.898286,
+   "2026-03": 94.898286,
+   "2026-04": 94.898286,
+   "2026-05": 94.898286,
+   "2026-06": 94.898286,
+   "2026-07": 94.898286
+  }
+ },
+ "costo_total_horizonte_T16": 233293.17728,
+ "T17_costo_total": {
+  "n": 40,
+  "P05": 233155.684608,
+  "P50": 233562.32348,
+  "P95": 234442.66808,
+  "media": 233606.52114,
+  "min": 233024.70872,
+  "max": 234732.80312
+ },
+ "alternativas": {
+  "RENEG-21": {
+   "estado": "CALCULADA",
+   "BASE": -1245.504001,
+   "ESTRES": 1736.512003
+  },
+  "ELIM-A": {
+   "estado": "CALCULADA",
+   "BASE": -1167,
+   "ESTRES": 486.44
+  },
+  "AUTOMAT": {
+   "estado": "NO_ESTIMABLE",
+   "BASE": null,
+   "ESTRES": null
+  },
+  "RENEG-CONS": {
+   "estado": "CALCULADA",
+   "BASE": -2500,
+   "ESTRES": 482.016004
+  }
+ },
+ "riesgo": {
+  "tipo": "TRAYECTORIA_T17",
+  "estado": "CALCULADO",
+  "simulacion": "0f913afe7feb0e190b302731edf22bd9d83b1e420e93aac86770e639e070eccd",
+  "n_trayectorias": 40,
+  "metodo": "cada trayectoria de producción T17 reemplaza la demanda física del perfil T02; NO_INTERVENIR y la alternativa se evalúan con T12 sobre la misma trayectoria",
+  "alternativas": {
+   "RENEG-21": {
+    "delta_resultado": {
+     "n": 40,
+     "P05": -1259.304617,
+     "P50": -1245.739866,
+     "P95": -1231.898472,
+     "media": -1246.871966,
+     "min": -1265.805576,
+     "max": -1230.188803
+    },
+    "no_estimables": 0,
+    "probabilidad_delta_negativo": 1
+   },
+   "ELIM-A": {
+    "delta_resultado": {
+     "n": 40,
+     "P05": -1167,
+     "P50": -1167,
+     "P95": -1167,
+     "media": -1167,
+     "min": -1167,
+     "max": -1167
+    },
+    "no_estimables": 0,
+    "probabilidad_delta_negativo": 1
+   },
+   "RENEG-CONS": {
+    "delta_resultado": {
+     "n": 40,
+     "P05": -2500,
+     "P50": -2500,
+     "P95": -2500,
+     "media": -2500,
+     "min": -2500,
+     "max": -2500
+    },
+    "no_estimables": 0,
+    "probabilidad_delta_negativo": 1
+   }
+  }
+ },
+ "ranking": [
+  {
+   "alternativa": "ELIM-A",
+   "estado": "COMPLETO",
+   "minimo": -1167,
+   "maximo": 486.44,
+   "domina_no_intervenir": false,
+   "motivo": null
+  },
+  {
+   "alternativa": "RENEG-21",
+   "estado": "COMPLETO",
+   "minimo": -1245.504001,
+   "maximo": 1736.512003,
+   "domina_no_intervenir": false,
+   "motivo": null
+  },
+  {
+   "alternativa": "RENEG-CONS",
+   "estado": "INFACTIBLE_T11",
+   "minimo": -2500,
+   "maximo": 482.016004,
+   "domina_no_intervenir": false,
+   "motivo": "restricción incumplida en T11 (no elegible aunque se cuantifique)"
+  },
+  {
+   "alternativa": "AUTOMAT",
+   "estado": "NO_ESTIMABLE",
+   "minimo": null,
+   "maximo": null
+  }
+ ]
+}
