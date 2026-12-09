@@ -66,14 +66,14 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:GITHUB_REPOSITORY -ne 'patrickpaucara-eng/sistema-costos-consolidado') { throw 'Este workflow solo se ejecuta en el repositorio público autorizado.' }
-          if ($env:GITHUB_REF -ne 'refs/heads/codex/mn01-build-822a2ba-20261209') { throw 'Este run solo se permite desde la rama pública curada para 822a2ba.' }
+          if ($env:GITHUB_REF -ne 'refs/heads/codex/mn01-build-30fd00d-20261209') { throw 'Este run solo se permite desde la rama pública curada para 30fd00d.' }
           foreach ($value in @($env:REQUESTED_SHA, $env:REQUESTED_TREE, $env:KIT_COMMIT)) {
             if ($value -notmatch '^[0-9a-f]{40}$') { throw 'SHA de candidato, árbol o kit con formato inválido.' }
           }
           if ($env:REQUESTED_SHA -eq '8ac3b3297f2584a8d44860eadf8326ed9d354195') { throw 'El candidato 8ac3b32 fue supersedido; se requiere la nueva autorización de Integración.' }
-          $expectedCandidateSha = '822a2ba6bc51790619f5e044e97bec998809c8f1'
-          $expectedCandidateTree = '550b8033be5136b013298cba2e719aeb47945ca3'
-          $expectedCandidateBranch = 'auditoria/mn01-cierre-rutas-20261209'
+          $expectedCandidateSha = '30fd00d3e46c08ca60a540c1b915d3623377ab3c'
+          $expectedCandidateTree = '098cc1e19ae12dc1835e86903d8d20e5ddbb174b'
+          $expectedCandidateBranch = 'consolidacion/mn01-t17-20261209'
           if ($env:REQUESTED_SHA -ne $expectedCandidateSha -or $env:REQUESTED_TREE -ne $expectedCandidateTree -or $env:REQUESTED_BRANCH -ne $expectedCandidateBranch) { throw 'El candidato no coincide con el SHA, árbol y rama autorizados.' }
           if ($env:KIT_COMMIT -ne $env:GITHUB_SHA) { throw 'El kit debe coincidir con el commit público desde el que se despacha este run.' }
           if ($env:KIT_PATH -notmatch '^windows/mn01-candidates/[0-9a-f]{40}$' -or -not $env:KIT_PATH.EndsWith($env:REQUESTED_SHA)) { throw 'La ruta del kit debe identificar al SHA candidato exacto.' }

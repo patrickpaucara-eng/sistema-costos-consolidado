@@ -1,0 +1,1873 @@
+{
+  "candidate_commit": "30fd00d3e46c08ca60a540c1b915d3623377ab3c",
+  "candidate_tree": "098cc1e19ae12dc1835e86903d8d20e5ddbb174b",
+  "candidate_branch": "consolidacion/mn01-t17-20261209",
+  "files": [
+    {
+      "path": "casos/ensambladora/semillas/SEM-00.json",
+      "bytes": 287,
+      "sha256": "9bc873c54a14d9ef9f357cda86827f583710c1a9c0af5909c511db81aec4ddd0",
+      "git_blob": "cd6540a47f7247f6bdf30075977205fca6fa440d"
+    },
+    {
+      "path": "casos/ensambladora/semillas/SEM-01.json",
+      "bytes": 292,
+      "sha256": "0beb6c0e93922662e714298e750c8219052e224ec7ca3581bbfda0edd7245e1f",
+      "git_blob": "78380e617c95ba89a3c0176dcb1ec8b27b1abe42"
+    },
+    {
+      "path": "casos/ensambladora/semillas/SEM-02.json",
+      "bytes": 298,
+      "sha256": "972d598120e285f5c179d10ba18aec51a3cb68f16d2d18a1039814d9b5d0d9a8",
+      "git_blob": "7b26f1de489955f424d90c3bf44339efbd676c6b"
+    },
+    {
+      "path": "casos/ensambladora/semillas/SEM-03.json",
+      "bytes": 291,
+      "sha256": "171cfa5d1280e53e429b995629cb09720bc1f47f0d81b19994006abd8ed8ecd6",
+      "git_blob": "b33a6d16c3d34726cbc999cecd9dae75b4672deb"
+    },
+    {
+      "path": "casos/ensambladora/semillas/SEM-04.json",
+      "bytes": 291,
+      "sha256": "34c379da1371368e4c9ce12ecebf3fe654a2ee6e094c9cdedc49c4131caf0972",
+      "git_blob": "a3662cb192e6a658268cb1970b844a25d71f0832"
+    },
+    {
+      "path": "casos/ensambladora/semillas/SEM-05.json",
+      "bytes": 298,
+      "sha256": "bd6f58a83d4b6686d57bd73464ed5b006b5fbc90c4d5a96e25fbd17e50813b44",
+      "git_blob": "daa7e94e3ec115f656714ac0b769cb288bde9576"
+    },
+    {
+      "path": "casos/ensambladora/semillas/SEM-06.json",
+      "bytes": 1491,
+      "sha256": "33b4627ae727aa355fa6e9eee714f056938dfb8f7644d1741ceccbe8980b6857",
+      "git_blob": "25db05c92f82b3ace0d7b6765d3cf490adf9ef5d"
+    },
+    {
+      "path": "casos/ensambladora/semillas/SEM-07.json",
+      "bytes": 297,
+      "sha256": "6f93e462aef26e357438b2fe428ddaea7a2427c96a42f4d016b96b79f0d124bc",
+      "git_blob": "5452621ee89a28c997b4aad99f9e2d2698f1ff85"
+    },
+    {
+      "path": "casos/libros/ensambladora.xlsx",
+      "bytes": 360241,
+      "sha256": "16f4f6eced508dafee5a2fb74fd36ea3cd057aef13c0d7483822dba76bacb7f1",
+      "git_blob": "34d134495ee9d1129354bfa1b659b5c01ff1ac3c"
+    },
+    {
+      "path": "casos/libros/ensambladora_36m_v4.xlsx",
+      "bytes": 659619,
+      "sha256": "1d8ec1fd3889a50ab4b5706b2d1d07e23103877e9e3f588fd469affdd286555b",
+      "git_blob": "292bca3e7038f2a30807d4eb38c44b32de497cd2"
+    },
+    {
+      "path": "casos/libros/tdemo.xlsx",
+      "bytes": 264792,
+      "sha256": "e7b615cd857e1d30e63d0a5e4ab9c5cbafe274fd511b7e1eee9ed307bf18a9c4",
+      "git_blob": "40cfed7cdd3c253f356e0d445ac7a35df8b6a930"
+    },
+    {
+      "path": "casos/plantilla_dbd.xlsx",
+      "bytes": 222909,
+      "sha256": "371b1e7bc4926798614916e61112bb31af3a5eff750bf5c9ae951ab0b7326a6a",
+      "git_blob": "cdfccf2cabd5ef8aafdb914acac634a047729fcb"
+    },
+    {
+      "path": "datos/.keep",
+      "bytes": 91,
+      "sha256": "23a152856894ecdbb86a615f5f23b7e068cadbe156c7dc426413a8350f8ff4cb",
+      "git_blob": "e01517aca68022d2cb0248e0387bdceb601bb826"
+    },
+    {
+      "path": "docs/direccion/mn01_datos_demo_final_20261209/MN01_TALLER_DEMO_PRE_DIA.xlsx",
+      "bytes": 264618,
+      "sha256": "78ab1bfa7a91762d52286c0624577f72e053038f1b5c1d5ba86c4e65a15f4078",
+      "git_blob": "05c94e4c6567ca192c8ff2da58481e3451bf42d9"
+    },
+    {
+      "path": "docs/planeamiento/fuentes/contrato_A/atributos.py",
+      "bytes": 26386,
+      "sha256": "c3ed23019a5a76f024a2e715676829187fc7d71e3c9c7c61462ba3089af26234",
+      "git_blob": "3cb2291da4eb9685af133531c1099792b52bfa91"
+    },
+    {
+      "path": "docs/planeamiento/fuentes/contrato_A/contrato.py",
+      "bytes": 4661,
+      "sha256": "61d2905dec36cddfa2a59d7cecfbcedfa60d2b5adce7fc1af973900ef182d55b",
+      "git_blob": "b78d6661f524a59db3047aba51fd0cf5f0521750"
+    },
+    {
+      "path": "docs/planeamiento/fuentes/contrato_A/fundamento.py",
+      "bytes": 7396,
+      "sha256": "2a745d9427526eaddded1e79ce581412ba31f0e8290f899ba0127b5b62f7ea4e",
+      "git_blob": "ec7167f4fed8d04c0244b02dcb49dbbb37e11fca"
+    },
+    {
+      "path": "docs/planeamiento/plantillas/vistas_B.html",
+      "bytes": 19626,
+      "sha256": "0e059ed456b8c0a1df69daccd28a3642945c56ef75e3f8d373ada5fa00f99b3f",
+      "git_blob": "dfb590aed7e6e48d56388203d51d094e52347443"
+    },
+    {
+      "path": "fuente/DBD_Fuente.xlsx",
+      "bytes": 184244,
+      "sha256": "22e4dc03f8c0c5c408ab86349ac74c04a72109a3aa48dd93436412bdbf9f487e",
+      "git_blob": "66ea3dc76460aaeee612f82d782ff9eb464ed732"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 525,
+      "sha256": "3e7a538d255d8f0690e4fab82a9af5cef3c2f40118cd792d0a2f1d97ac00e0af",
+      "git_blob": "7a57cb00602127585b363f5cfabe1d24c3960f46"
+    },
+    {
+      "path": "src/analitica/conclusiones_gerenciales.py",
+      "bytes": 9465,
+      "sha256": "82f00d4e7a912c096f63cbe900f4948744498975fd6bde9913ca0739ef11c7cc",
+      "git_blob": "caa42612578dc38780c87cb75c9bcf9f597bf5e8"
+    },
+    {
+      "path": "src/analitica/proveedores/__init__.py",
+      "bytes": 4000,
+      "sha256": "02c8f415be96708c0e52c5dcd3aabdc9c4bebf1a87f826db927b41fe99e03633",
+      "git_blob": "59cc3981e3c2bb9d89f1e68d5dcf1188bd7b6931"
+    },
+    {
+      "path": "src/analitica/proveedores/pronostico.py",
+      "bytes": 14267,
+      "sha256": "944ed45dd960a5264520037d02f3800f852d7ae04e30f74ccf06eb2a04ff3eaf",
+      "git_blob": "a2931b49749697cc3b3361afcae2a6b054068f7b"
+    },
+    {
+      "path": "src/analitica/valor_economico.py",
+      "bytes": 11921,
+      "sha256": "d7a502d0a6b19b9bc3a18782a39fad9264be28e695d27cd1cd14cbb3cf7c4920",
+      "git_blob": "0346d71abfc1403cb1dea7cd8464decc35466309"
+    },
+    {
+      "path": "src/casos/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/casos/comun.py",
+      "bytes": 5236,
+      "sha256": "50ab2d61702ee4610fb491f2d2a15b0161b3b8dd7678a07c84750bb7c48e861c",
+      "git_blob": "c5ce5c21bf0afce78c06ee794e051242f5b646f5"
+    },
+    {
+      "path": "src/integra_env.py",
+      "bytes": 5542,
+      "sha256": "8dfe3395c3b9b49f4df5ff8e378f128f434d37f70e102660a7ed552168f91cf4",
+      "git_blob": "cbfd54fc5e2ddf457e037498bfa946d7d798a620"
+    },
+    {
+      "path": "src/metodos/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/metodos/_plantilla_metodo.py",
+      "bytes": 3532,
+      "sha256": "0843a0f2d3ce75bc9d3b501b9ff239d734cca8cef6741ede468e45b1d74bebeb",
+      "git_blob": "909b34ee082ab5a60da691bd9f083dbd531cf570"
+    },
+    {
+      "path": "src/metodos/caso_excel.py",
+      "bytes": 6633,
+      "sha256": "e9f9df198bb3e5c2dfcd463374dadd7e99b3e61e0287789e9cb276e7e11ec384",
+      "git_blob": "e3f65321b8c1bf035f326bdbe5baa0eb70a91f0d"
+    },
+    {
+      "path": "src/metodos/casos/Caso_EXCESO_MERMAS_7.xlsx",
+      "bytes": 19828,
+      "sha256": "b35ddd9f6573dc5b923757ce4703affc73a2794d45aa344da8e51d2ceaabf5b5",
+      "git_blob": "e56099bef6b842bf7b001285af612132df484d4f"
+    },
+    {
+      "path": "src/metodos/casos/Caso_PERSONAL_PLANILLA_7.xlsx",
+      "bytes": 11032,
+      "sha256": "ef78b70c511b10ac384b41cfd34e0671f3741babf65269d2a7b94b108c5d390a",
+      "git_blob": "ffaacfed609e2c136acc92e3bc02474223896e3a"
+    },
+    {
+      "path": "src/metodos/casos/Caso_PERSONAL_PLANILLA_V12_7.xlsx",
+      "bytes": 12710,
+      "sha256": "55436cd80d6f68f0b832aca46349b3d51fd794a1400dd1206f4a036eba02f30c",
+      "git_blob": "2e89f70c32ee4dede7585d69d06c8bcb07b46db8"
+    },
+    {
+      "path": "src/metodos/casos/Caso_PROMEDIO_MOVIL_7.xlsx",
+      "bytes": 8586,
+      "sha256": "453e3bdc9d6978a2e416edef3c006d22162bc4658e9e8935d5c27efbbe22ba89",
+      "git_blob": "1681c18e369bca32c93e22d484ab68e1dae7af63"
+    },
+    {
+      "path": "src/metodos/casos/Caso_PROMEDIO_MOVIL_V11_7.xlsx",
+      "bytes": 11300,
+      "sha256": "c5d9cf44f5bcabd08e1c5cbc010ef2a125d5021b40729458ed0f7d5d25a1fef7",
+      "git_blob": "343ce31126ae8d96e10470c48ab66326ce75edb0"
+    },
+    {
+      "path": "src/metodos/casos/Caso_REPARTO_ETAPAS_7.xlsx",
+      "bytes": 19833,
+      "sha256": "8db847d4990b6d1a1eeef10071f1de2cc7d5ef83f2ac19ba2b351ece379db6f2",
+      "git_blob": "72613390764489b0364755bb4b2efbb391e51c73"
+    },
+    {
+      "path": "src/metodos/casos/Caso_Reparto_7.xlsx",
+      "bytes": 29075,
+      "sha256": "8d010220ae30b3a0dc3603d6e97199c1f6c10049bc0a1be1f5fcf91b43c7f252",
+      "git_blob": "ae4f89266515a68afcf68d14b9ccdcdc77d8d6b0"
+    },
+    {
+      "path": "src/metodos/correr_metodos.py",
+      "bytes": 7423,
+      "sha256": "cd359896ff1d3d248ab106a6d3a821bb0c96370b4d802df1b9d3e21b01dd63f2",
+      "git_blob": "d70f3b56483695a4ef4fa8705566dc399245d584"
+    },
+    {
+      "path": "src/metodos/costo_ventas_gastos.py",
+      "bytes": 3612,
+      "sha256": "bf40cf9e0015a974b7f20a7ca14ed70afd321ede4fe23cdf5c1e1f9fc1d6699f",
+      "git_blob": "9be9aef58b69abeeba853d656fc87c24d656c63f"
+    },
+    {
+      "path": "src/metodos/diferencias.py",
+      "bytes": 8824,
+      "sha256": "367c769d53358bfd17306af3119a3aa12b7a8a67676caccc4c1aec9633c47267",
+      "git_blob": "0e8024706227486f7c55005297b2dde14aa7550c"
+    },
+    {
+      "path": "src/metodos/direccion_capas.py",
+      "bytes": 14873,
+      "sha256": "be4d4ec056d3a8458308306a1aa227e002ebe85d4ec38f2575760b3b6c1037fe",
+      "git_blob": "a4193fe14cdec7597ae4a5feaec7e61e1b2e709a"
+    },
+    {
+      "path": "src/metodos/liquidacion.py",
+      "bytes": 5097,
+      "sha256": "370e9629f6655e39479a9e674a377886bc151ac989a615e760333a1f41c9b1d3",
+      "git_blob": "2eb63f0f793653422896e8f89b6560cef0bff06e"
+    },
+    {
+      "path": "src/metodos/probar_metodos.py",
+      "bytes": 4490,
+      "sha256": "ff3ac69b67f18ec936239735abf2f8ef21e9150a79d53aa628320a7b5becc48c",
+      "git_blob": "abd7a4cf44e670ac8f5263b1f574078a8124f075"
+    },
+    {
+      "path": "src/metodos/proyeccion.py",
+      "bytes": 7702,
+      "sha256": "5b77158f5a91d5e577f1a3fecf22f6950d5619f5c7d56e3d484013d748251888",
+      "git_blob": "2e99e258c2bc0499dc872625a04359d5f4082fde"
+    },
+    {
+      "path": "src/metodos/publicar.py",
+      "bytes": 3354,
+      "sha256": "7df35af6bf0f63d9a53870d28b7eab067bd8f69c09b42029787d5a5c98b240ee",
+      "git_blob": "c36ef9cc76ca8f92cd75e0cc2db3b382da58f323"
+    },
+    {
+      "path": "src/metodos/puerta.py",
+      "bytes": 15152,
+      "sha256": "5fa639e41af24390bd1d8f559a6f03d65015df0abe838f8f3e5b602f51ab0157",
+      "git_blob": "686a78d17b72725dadf5dbec0b760bd336e1f93d"
+    },
+    {
+      "path": "src/metodos/reparto_etapas.py",
+      "bytes": 49917,
+      "sha256": "d179a203dc03783bac3b1300ad6fd7216a680ff722dbe2a1fe1ba9dd638880ad",
+      "git_blob": "970899749b790de09e0a93ddd55745ee1657dd0c"
+    },
+    {
+      "path": "src/metodos/semantica.py",
+      "bytes": 12751,
+      "sha256": "d52b81bb1d928b3725fee97f1f04c2e1c0e3337f6a660d720308115d611327cc",
+      "git_blob": "cae5b8ee463ec11eea587e010fb20df90224881e"
+    },
+    {
+      "path": "src/metodos/validar_metodo.py",
+      "bytes": 28085,
+      "sha256": "5d6f7503085597bc9916bbd0e4516dd5822631f6af758ef56356a356ba2de02a",
+      "git_blob": "8f3a6b66171800c1dd97f6c1ac53679eaa13318d"
+    },
+    {
+      "path": "src/metodos/valuacion.py",
+      "bytes": 11166,
+      "sha256": "f5f5ff8d027c0d86888cb35fe6e98557b92e364b371d397d55dc4f177051b16f",
+      "git_blob": "eeec3fc33056816cc7e62e4ebb0adee67eccec66"
+    },
+    {
+      "path": "src/planeamiento/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "src/planeamiento/acople_red.py",
+      "bytes": 7158,
+      "sha256": "34a6dab71ed4f5f448121738166051eae244a321d8d777ab821355ba8d01a633",
+      "git_blob": "36e263d803c81c4918e94e34b7b63181fe4bd90b"
+    },
+    {
+      "path": "src/planeamiento/adaptador_sync.py",
+      "bytes": 9385,
+      "sha256": "a37870b41f403970cd54b5e41b5337cd36206b742a7e8d84e75265d24b4060b0",
+      "git_blob": "e9a2cff40c6fc6cc0a4d1262558e1398dab85eb4"
+    },
+    {
+      "path": "src/planeamiento/adaptador_usuario.py",
+      "bytes": 1897,
+      "sha256": "ff74426c9e0867bec128b8c4662fdcd2cf186d16a6575bbbeab9a7cc2c446ca5",
+      "git_blob": "82979f10ca929da256f9022aaa062a8b9243db93"
+    },
+    {
+      "path": "src/planeamiento/alternativa_red.py",
+      "bytes": 3283,
+      "sha256": "b809f88d3c5a3fe3c59755416f98cfe01d3799343d0f5b4fe2d07977d88248d9",
+      "git_blob": "3809c418ba48f6e6a966166c2f18f7f2a5070ae1"
+    },
+    {
+      "path": "src/planeamiento/alternativas_operativas.py",
+      "bytes": 17685,
+      "sha256": "1c6285f4e990e9cb4902794dde3d26f06fd64e2a2ebf2bca643bbd6457bacbc8",
+      "git_blob": "2b8ade05c3c1b26066bd70bbb26174bbb01dc3c0"
+    },
+    {
+      "path": "src/planeamiento/analitica_operativa.py",
+      "bytes": 15827,
+      "sha256": "b38c4ad740f9e32a2c011b188c430eb692e4e0f9005acf59a844afcf5c1db2cf",
+      "git_blob": "081d7b24b614f20e1b9a9cbe53c40a5bc90cfa1a"
+    },
+    {
+      "path": "src/planeamiento/api_servidor.py",
+      "bytes": 22622,
+      "sha256": "789e336b7e3c611f07bd47b95d05cf5ff2b537fdb2353342841f3b382e2e7905",
+      "git_blob": "7d4262b815dc9d741ac2d42c6b24326adcc9facf"
+    },
+    {
+      "path": "src/planeamiento/aprendizaje_presupuestal.py",
+      "bytes": 15830,
+      "sha256": "8382b717e5b114132a96375184093c5cd12087fc1423be76ddae545ceb9c6904",
+      "git_blob": "b68381f6b5ea73951d0acf7b20e085640dace43f"
+    },
+    {
+      "path": "src/planeamiento/archivos_usuario.py",
+      "bytes": 16779,
+      "sha256": "50697529a68bbc85004cf00e200eb41268fad576380788698fa2d8b184d1ca9f",
+      "git_blob": "6f78c5711415a4b2ad697601c49af3506dc794d6"
+    },
+    {
+      "path": "src/planeamiento/auditoria_slots.py",
+      "bytes": 3731,
+      "sha256": "636d14ec5bb4c23166d12bc8e15daf706c9a33efce6cce8f99fc7155b1ce9cb3",
+      "git_blob": "514590354aaa30db902074f583062a320f95ef12"
+    },
+    {
+      "path": "src/planeamiento/c39.py",
+      "bytes": 20883,
+      "sha256": "55053857de9da8123011d86a8aa0b6e1acb51aaec86220a74356ecb940da2992",
+      "git_blob": "1ea6f1f9bedd5470c04f3d20807b05c6665ebefc"
+    },
+    {
+      "path": "src/planeamiento/calendario.py",
+      "bytes": 9923,
+      "sha256": "383d96711bfed15781b1ed2174046069ba5c2a5c479c6a8da694b278b2bd7a7f",
+      "git_blob": "9b901fe134e709eb664af6e113baec64c3e06d25"
+    },
+    {
+      "path": "src/planeamiento/calibracion_riesgo.py",
+      "bytes": 2879,
+      "sha256": "678fc3971b53d52c112e12ba9e4534899c339075169e30c74fd6d1ef483a9f5d",
+      "git_blob": "1cefcd7173c66a4375c3c5f8a6cd30e5715a3721"
+    },
+    {
+      "path": "src/planeamiento/capas_proyectadas.py",
+      "bytes": 8743,
+      "sha256": "0c3a89989c7efb4aa4617cde02aa41fd0a1b131ca2e5a0e7059f405d62cb8b6c",
+      "git_blob": "199709d678a6da189940e90b155f13a29ca36de8"
+    },
+    {
+      "path": "src/planeamiento/caso_ensambladora.py",
+      "bytes": 3423,
+      "sha256": "614bec60f18a575292d6728f6e424e2ab575f91619ac238b4d6a7a39de8c8bd9",
+      "git_blob": "747ddc59ae99fdb952da90efafb3ac5fffcd92f9"
+    },
+    {
+      "path": "src/planeamiento/caso_red_ensambladora.py",
+      "bytes": 3118,
+      "sha256": "e15c52a5820d320e6dadd8dfe5e1e7574bd098b829542d610709b3b42e8ad490",
+      "git_blob": "2ae52d7f565bfd52e6456d72207b830900fbcb8b"
+    },
+    {
+      "path": "src/planeamiento/cedulas.py",
+      "bytes": 23878,
+      "sha256": "22a6b0b8b49a2b362efd2c7a29b8f23653c474b030c06bf496520d1dc754adec",
+      "git_blob": "23507a251dacc6330612beddea8a0977bfde3f65"
+    },
+    {
+      "path": "src/planeamiento/conciliacion_financiera.py",
+      "bytes": 4788,
+      "sha256": "16f76b3bce8a0f06a8c5ba5146613e430a72502f0a6d4b3c81f872413bebc96d",
+      "git_blob": "11e39c9cd7331ec3ed4729bc550e48a3dacfcd92"
+    },
+    {
+      "path": "src/planeamiento/confirmacion.py",
+      "bytes": 7318,
+      "sha256": "eb85e6d6668aed510f4f906c46824ac15f9cc5061076674da307fd75522e32c8",
+      "git_blob": "3b7b4bd2513a3abca622e89350e8baadc4623f3d"
+    },
+    {
+      "path": "src/planeamiento/conflictos.py",
+      "bytes": 3737,
+      "sha256": "5b1e6aa1315bc7c813286fc058d0d79129a1ed1853a802abe86c2460187678d7",
+      "git_blob": "f813d8296db1a1916b222506d13cc7a0a523ed97"
+    },
+    {
+      "path": "src/planeamiento/consultas_gestion.py",
+      "bytes": 2392,
+      "sha256": "316ce914d0cd9c5ac0bb721afe92f688f67923d84ce1f8d203b94bf27876459c",
+      "git_blob": "530cf4cacf594b717d0e59371640260283db19f7"
+    },
+    {
+      "path": "src/planeamiento/contrato_a.py",
+      "bytes": 5829,
+      "sha256": "7603ecb99df3edb13a9703aed79d2255e625c822817a9c261b7991204908a859",
+      "git_blob": "62664eaad2e28d895aaa1b591804c7fd49fd6a59"
+    },
+    {
+      "path": "src/planeamiento/coordinador.py",
+      "bytes": 29699,
+      "sha256": "7f0d3a647036ff25859b0e9356a6ca4d6cb310d371c3db5e1656913e2821325a",
+      "git_blob": "86b33a1b6363c67dc49c226fc5279d9a18ba86ea"
+    },
+    {
+      "path": "src/planeamiento/correlacion.py",
+      "bytes": 2479,
+      "sha256": "26d63aaa69d10c1af1499533a3750b89fb0dbb01d5e3eecc10539ca32f295ebc",
+      "git_blob": "fa75980486aaa8ad0e998cd7177275299c56181c"
+    },
+    {
+      "path": "src/planeamiento/diagnostico.py",
+      "bytes": 4143,
+      "sha256": "cb27ca4e510a16c63ee27cd511d5b0c3dcc86f0606fb710713702c62561fb177",
+      "git_blob": "491abfbd6e918d14b82de9ca3a3f2a68dda2b38f"
+    },
+    {
+      "path": "src/planeamiento/diagnostico_p05.py",
+      "bytes": 806,
+      "sha256": "6abadc70c6385315838b9e27caf411f7a340750a7d1dde750e8b8764960b730f",
+      "git_blob": "ea61856453f6454b1bfd350c7664a458277d1cb5"
+    },
+    {
+      "path": "src/planeamiento/diseno_student.py",
+      "bytes": 5189,
+      "sha256": "51a943e204aed3393c1f1fe95595b172c5a5c8d5f93c42defd0af8c7f5bf1934",
+      "git_blob": "7a388b9031817fd51a08818d6b7bdd55f27ff538"
+    },
+    {
+      "path": "src/planeamiento/dominancia_marbell.py",
+      "bytes": 8943,
+      "sha256": "ebc60ed35c8402c1d742a6c5cd027bc773bde93a29da6657d618751d0d889001",
+      "git_blob": "ca5643ff20773ede3f797c467a9e30eeb57b50d4"
+    },
+    {
+      "path": "src/planeamiento/dupont.py",
+      "bytes": 8176,
+      "sha256": "672c7d056cf1c67af136897a4d28fc5d8a93f42bae665bdd890e46e79280b1f3",
+      "git_blob": "997a06ce469b3b1a8fe19220af984231c16a5ade"
+    },
+    {
+      "path": "src/planeamiento/elegibilidad.py",
+      "bytes": 6889,
+      "sha256": "9c628933ca027b9030e430b7cf72f45c6dd41da97697c651b22879da4beda65e",
+      "git_blob": "31f45ea22b9b412726a6b7e4df4efaa0a39759c2"
+    },
+    {
+      "path": "src/planeamiento/elementos_cedulas.py",
+      "bytes": 4339,
+      "sha256": "bede4290673c2f30970810f8d6a59ed1651f3c61a9d967a46afc3b6b351fdf85",
+      "git_blob": "39c22d0101e8fcaac18d2de353afa6eeeb440f2c"
+    },
+    {
+      "path": "src/planeamiento/enlace_pres.py",
+      "bytes": 54551,
+      "sha256": "787642d8b06cc5ea49023457036fe4afd586251af585c083b58237fb0cd2d5b1",
+      "git_blob": "1088148a4c8ef00d44cc63a45ece0508371ab158"
+    },
+    {
+      "path": "src/planeamiento/especificacion.py",
+      "bytes": 1091,
+      "sha256": "23a9ab86fed317d15b80c6c9d6299f0f12d37f1e6d486a37509047723c787362",
+      "git_blob": "d1d312ae30def7fc3284c15a3d40532537925cb1"
+    },
+    {
+      "path": "src/planeamiento/estado_optimo.py",
+      "bytes": 5267,
+      "sha256": "ef475d6543153eceaea9d1d59d9ebddc5d4f479b42950e740048e74c365b26d5",
+      "git_blob": "b1192031a248d09dd68bd0b95b29eecb61548764"
+    },
+    {
+      "path": "src/planeamiento/estados.py",
+      "bytes": 2720,
+      "sha256": "ccb6fbe9cba8535959aca475d842a356c33da29b6c39319821a45fe845cc8d7f",
+      "git_blob": "d1a82a4e3cea7027a47dff8c11f2de661fcd6fb3"
+    },
+    {
+      "path": "src/planeamiento/eventos.py",
+      "bytes": 12713,
+      "sha256": "2bdf9a13e747a5134211916999d8364c5c471d657f4353201b290a9db190b789",
+      "git_blob": "5db4d422dc7cec64a472804da1ac88e65bb1a52f"
+    },
+    {
+      "path": "src/planeamiento/finanzas.py",
+      "bytes": 16649,
+      "sha256": "36cdd46e78492276f16e72c72042e36b6f2f734feb734758b5c90cd1e5ec7786",
+      "git_blob": "0e6d9085c2288d2f06ee7a98ec51e8cd56cbd833"
+    },
+    {
+      "path": "src/planeamiento/forecast_trimestral.py",
+      "bytes": 30937,
+      "sha256": "56657fa280e4f958d1985360c66a736e7960d3c03491e29735c8cf51c246564f",
+      "git_blob": "21a72c003b30b1985be0ee4d87e7b7db6199a08c"
+    },
+    {
+      "path": "src/planeamiento/horizonte.py",
+      "bytes": 4373,
+      "sha256": "ce1d29296087dcfbf9ac1bd6f0177c96c19a940f36512482e66475a4971487fd",
+      "git_blob": "2c8971ecbe3f6009d6099d3890292d53ca4c380c"
+    },
+    {
+      "path": "src/planeamiento/informes.py",
+      "bytes": 9664,
+      "sha256": "f55e4dfda61b76801d8bd898b23d3f8bf2151ddf78a3ba42561eccbd29a91b01",
+      "git_blob": "3c501c43efe7643c992124a03d05a3e99dabd6bf"
+    },
+    {
+      "path": "src/planeamiento/integracion.py",
+      "bytes": 2828,
+      "sha256": "829f42d34e92cbe8c78ca8b970fa7c95410fe72ba305b782c823651b0d29df80",
+      "git_blob": "176c20baae8abf4e2eb8c1af4577f2432d536dd2"
+    },
+    {
+      "path": "src/planeamiento/legado/calculadora.py",
+      "bytes": 39170,
+      "sha256": "7fa00145877cc3bda8cb92c629db090ec35f77009a6beba1e6a58f8686cefdb5",
+      "git_blob": "f5ed44931d11d51640deea08f69a0e987570830e"
+    },
+    {
+      "path": "src/planeamiento/legado/eventos.py",
+      "bytes": 38451,
+      "sha256": "e843e118cb30195527f2c6dd903db0ef8bfb6185b1771036654321a02b43cc44",
+      "git_blob": "90c923c4f552cafa0e983a6a6360f2159550d61b"
+    },
+    {
+      "path": "src/planeamiento/legado/lineas.py",
+      "bytes": 14892,
+      "sha256": "9d02ed20acfe53e49b9ca0a6370182c1a18b8bd7d1e3b657ebe61a38d7925d9f",
+      "git_blob": "3248a98702a8d44a83e56495704b8d9316f7cf07"
+    },
+    {
+      "path": "src/planeamiento/legado/sintesis.py",
+      "bytes": 4658,
+      "sha256": "3f782e93d4a975a90adf6bef639e795511c624c9e26f36b5d75791af5b12a378",
+      "git_blob": "589934702b58e7f94654b6053451f5ddb58296a0"
+    },
+    {
+      "path": "src/planeamiento/lineas.py",
+      "bytes": 774,
+      "sha256": "4986eaa287bf97ea3e23b09ff39066f9fdc8beb139009a565dc96466ea8bc203",
+      "git_blob": "7517bb2887102b7aa3399f5c523de89296915a6d"
+    },
+    {
+      "path": "src/planeamiento/marbell.py",
+      "bytes": 14773,
+      "sha256": "e54490588cd2a1edd86d112ac588998811e35ebe97683592bae964438fde12fc",
+      "git_blob": "54819881d8cb5db97438a52ac58dfe2581c1de8d"
+    },
+    {
+      "path": "src/planeamiento/modelo_red_c39.py",
+      "bytes": 3916,
+      "sha256": "1a5834392f12d8c4b0096e14e007a0a002502705e6757226e751fc367d824ba2",
+      "git_blob": "5717c47ef34e28857c0cb0aa65ac40caab38b037"
+    },
+    {
+      "path": "src/planeamiento/montecarlo_calibrado.py",
+      "bytes": 9662,
+      "sha256": "50cdc327cc4f42dfde5c03baa69907157e40ca4866a2de59a771a0a1f18c966a",
+      "git_blob": "61c38c9b660e3a82cc27d5215a182e6df54f77c7"
+    },
+    {
+      "path": "src/planeamiento/optimizador.py",
+      "bytes": 36545,
+      "sha256": "2a8415b8033d8365587fc4d74312e9afef4a220c98d1a95d89d007503111ed68",
+      "git_blob": "36002160ac32705a6f13ad8832ae41b9120c5c11"
+    },
+    {
+      "path": "src/planeamiento/parametros.py",
+      "bytes": 2208,
+      "sha256": "02a382675dca243aca07334d8495e9ac38cceb1514ed2093f764c99ff1056a9b",
+      "git_blob": "8e6491e3e2b0e08c561b3d5076e838fbd6e9d0a0"
+    },
+    {
+      "path": "src/planeamiento/persistencia.py",
+      "bytes": 2843,
+      "sha256": "a231bbec4a188f2a86964a12d1298b5ac266e3a41e458e392aed2151ae470bbe",
+      "git_blob": "3a636c0418a6d450a7a0e2c5df85e7bb8889e635"
+    },
+    {
+      "path": "src/planeamiento/plan_mensual_usuario.py",
+      "bytes": 8469,
+      "sha256": "82100dea3490b04741eaab1887448296724e80e7e3ee91005a2146a7470bd0f6",
+      "git_blob": "83143c65c642d755dda3f18af962e0fa17ba3ae2"
+    },
+    {
+      "path": "src/planeamiento/plan_operativo.py",
+      "bytes": 17642,
+      "sha256": "95b46ae432b23eb5477b8cfa005b8f96edea746bafdf57bd5d94ed9cf57865ab",
+      "git_blob": "f4495347a3ecb49c31de6d43528ea121a68012e7"
+    },
+    {
+      "path": "src/planeamiento/plan_proveedor.py",
+      "bytes": 2108,
+      "sha256": "4f59213c9d2c92650a088415d99496e3545d05c5f74cde2dedfde3f41109c64c",
+      "git_blob": "ffc7aa6da44214cf78015795258c1995d93e92f3"
+    },
+    {
+      "path": "src/planeamiento/plan_xlsx.py",
+      "bytes": 4490,
+      "sha256": "262ec5b35579953d62b82cf132aee1944f4fa600769c70b66bc4b6169de8486a",
+      "git_blob": "5fb07e287d0319d5b5f438c9b66be76574db13d1"
+    },
+    {
+      "path": "src/planeamiento/plazos.py",
+      "bytes": 3003,
+      "sha256": "253ac18a45e64f2f809724c2c1ee2bd6b0c565ff55729f4a31075bc1e63177a8",
+      "git_blob": "64690bf987b70b43a9bd7452dddd23f30e688f43"
+    },
+    {
+      "path": "src/planeamiento/politica.py",
+      "bytes": 1134,
+      "sha256": "ef2c7f96d888dd5d718094e578427e635182064178e1668482dea3b33c406ab8",
+      "git_blob": "d65f9ead470e53c0cb44981bf0db01ed554482f9"
+    },
+    {
+      "path": "src/planeamiento/politicas_vigencia.py",
+      "bytes": 8586,
+      "sha256": "1ba3e055396f093dedcd834000a81e126ed1556f04df4a8498f9be1b06745b83",
+      "git_blob": "b624537a28fed454fdcb27d2ac7e3d0e226b6531"
+    },
+    {
+      "path": "src/planeamiento/preparacion_c39.py",
+      "bytes": 11908,
+      "sha256": "7aa611e8ec8825f809240c1c1f68735783b3eaf2c687726a224f6f975f176e78",
+      "git_blob": "fb08ca10ed9744bb79f7a4572d295ef582e3ad4e"
+    },
+    {
+      "path": "src/planeamiento/presupuesto_ensambladora.py",
+      "bytes": 4358,
+      "sha256": "b3768be81ce7eb9e44bf8f2931fc4d8292561d12d0a6e9a566fa26a9a331b28d",
+      "git_blob": "0bd575d6f2ff64662ebcc06d3d77b41c01716a73"
+    },
+    {
+      "path": "src/planeamiento/programacion.py",
+      "bytes": 8860,
+      "sha256": "2e056d563b85cf21c390be3dd8399ff63c0838d29caebfcb6bcc6aaf27f46f7d",
+      "git_blob": "82055d383eacc238ae4da8bede654025c3caab78"
+    },
+    {
+      "path": "src/planeamiento/pronostico.py",
+      "bytes": 6701,
+      "sha256": "17b32041a4a013d0d953d0c266d23afc8fe527372b9081448e5886a4caa2e524",
+      "git_blob": "f7deac7d4a84e7e818efaac022778dc7193cebf9"
+    },
+    {
+      "path": "src/planeamiento/proveedor_local_mn02.py",
+      "bytes": 5173,
+      "sha256": "3fb2261ab77085d9841a1980f175de21a73171a619eebd1ca17cfac3a76b35cb",
+      "git_blob": "e77909c73eb0533ee10ee23c36bba2379f6e3805"
+    },
+    {
+      "path": "src/planeamiento/proveedores/__init__.py",
+      "bytes": 321,
+      "sha256": "4a29d8b3fd9fee065ab9554572db3732687a1e6b491f1040293d8acd47fb83a0",
+      "git_blob": "75541864f739af80dc5e46ca22da6eb5db3d48f1"
+    },
+    {
+      "path": "src/planeamiento/proveedores/a.py",
+      "bytes": 453,
+      "sha256": "e1c4b360a7b6485c1383ed54ba91fcf33e3b5c67896cd80eb6a4f382fd04d98d",
+      "git_blob": "24be6b4feb7ec0aba12f9ef5c454d97fafd9a6d9"
+    },
+    {
+      "path": "src/planeamiento/proveedores/base.py",
+      "bytes": 289,
+      "sha256": "357838118ae93f72aa2b0f0409fc5f31db0be0c5f2e8e911d604421af28b2e87",
+      "git_blob": "c549610c66ac9d942d785a6dfb35e7de7d233d9e"
+    },
+    {
+      "path": "src/planeamiento/proveedores/excel.py",
+      "bytes": 5073,
+      "sha256": "cb4c2fd47475d1863aeeaf34e961b15a4a37ae62ca45eb48d111b3132cac8bd6",
+      "git_blob": "a6ecb40dabe116190f67188ed94efa84059e295d"
+    },
+    {
+      "path": "src/planeamiento/proveedores/json.py",
+      "bytes": 191,
+      "sha256": "9f6443f76f636bb43f7ea3df486bff5d26825e3d01d1872b66de1542846cb8b4",
+      "git_blob": "0076ea43d1d987692e37a3ae0bc1a724ff52f90e"
+    },
+    {
+      "path": "src/planeamiento/proyeccion.py",
+      "bytes": 7175,
+      "sha256": "d6ebfcfee941ace1aca34fdff1b6e4d009a8df64a6353e7ba6db8a75f71d8230",
+      "git_blob": "ddcf8de06e9bb40521f91364f690659bd5a1ce36"
+    },
+    {
+      "path": "src/planeamiento/puente.py",
+      "bytes": 28406,
+      "sha256": "f46f0282e82cf7ea94bcf11c9271bd52bb300e1b8bf41fe4a362feb95d8213c9",
+      "git_blob": "25b408bfcd77508991e11776f0ca8e77540d47a9"
+    },
+    {
+      "path": "src/planeamiento/recuperacion_pb012.py",
+      "bytes": 7105,
+      "sha256": "593182b4bf157a29e478f7e7009936f7c838e43657355f8336e24b0295fcc237",
+      "git_blob": "d5bfff3de5001b1fb5d797c5f2f9b4e5aea0cd22"
+    },
+    {
+      "path": "src/planeamiento/red_c39.py",
+      "bytes": 6864,
+      "sha256": "2a269018f086e6af2ae5850ad17b9343444b744bd138f3235082de68859cae7b",
+      "git_blob": "0472afd9294ecda38523d8a1d3431785eb0aeaa4"
+    },
+    {
+      "path": "src/planeamiento/red_productiva.py",
+      "bytes": 20508,
+      "sha256": "aada04af41f39992770c242ef9dbe995ecc1b05ae80d3af79be49a7e61710f35",
+      "git_blob": "ac2dde3b202ae5e260b99da685f7c0dba2e0a1c6"
+    },
+    {
+      "path": "src/planeamiento/reprogramacion_red.py",
+      "bytes": 3335,
+      "sha256": "a6c8391ecc0164792b9ae70c52623aeadc642a13278a42145fab53b46775f3e9",
+      "git_blob": "8c79457a90de8c9580389048471726c6f861d685"
+    },
+    {
+      "path": "src/planeamiento/reserva_slots.py",
+      "bytes": 6419,
+      "sha256": "66de33e0b5b4516c677341e07c8782b378b80cb348eb36fc3cb7b5b6165513de",
+      "git_blob": "cae98f70a6c35627c21b42a7e1388ef8c358cd05"
+    },
+    {
+      "path": "src/planeamiento/reserva_temporal.py",
+      "bytes": 5325,
+      "sha256": "747408cc99f3f8bdf14e9f0b4621302d64011f6d40ca818d59173dd3e2161671",
+      "git_blob": "adee8b36eadacbb280429c2167e55c23ad1999c2"
+    },
+    {
+      "path": "src/planeamiento/riesgo_c39.py",
+      "bytes": 3266,
+      "sha256": "101d7d8fbdd2a6c9dab1ff93a945a6863f7ecf40217d6844217fcc71272cd29e",
+      "git_blob": "63fe40a55896a3fda127d210d08a935ac5f0c1c4"
+    },
+    {
+      "path": "src/planeamiento/riesgo_operativo.py",
+      "bytes": 5195,
+      "sha256": "d898768e54f9a4e9b3cad03928c250357a71a94438b3595b781d26d599487efa",
+      "git_blob": "3c6980d8a8a3e0ee70c41246a95b2f800ce20bae"
+    },
+    {
+      "path": "src/planeamiento/rutas.py",
+      "bytes": 486,
+      "sha256": "7665b6806eceb3e93e00b994e550309b881864994dc1c8e6f85255ff5473ca06",
+      "git_blob": "01044c66e2496b3e24d4f21cb10df4c63322772c"
+    },
+    {
+      "path": "src/planeamiento/sesion.py",
+      "bytes": 3848,
+      "sha256": "ffde78c84fb2bdb6607f1652295cb15d7e95443be8f20d4f2f7f99cf455facdd",
+      "git_blob": "600bacc9aa40c63993043e23347eda2666628921"
+    },
+    {
+      "path": "src/planeamiento/simulacion.py",
+      "bytes": 8778,
+      "sha256": "c5a169421fbb794335581593e433934497579f0c6604daea43cbfef60740c26b",
+      "git_blob": "7342f65a0422b127fc3784eca6056ce5771e6db3"
+    },
+    {
+      "path": "src/planeamiento/sintesis.py",
+      "bytes": 5720,
+      "sha256": "991387d67b425a17a7b5a7f746247bd453e3ec372bf360aff8944ddf1c468bec",
+      "git_blob": "34bc32c20126294e32db45e2614c890e9ffc795a"
+    },
+    {
+      "path": "src/planeamiento/tesoreria_importacion.py",
+      "bytes": 15794,
+      "sha256": "2f46016e97e394f28f4a0fb90f1f0bc5709d18f5cdada13f1ef2ce6e3f5f2cfa",
+      "git_blob": "06ab06c361da62e75d97cb8c1371f0fdd1418d7d"
+    },
+    {
+      "path": "src/planeamiento/transiciones.py",
+      "bytes": 890,
+      "sha256": "59f1393a9551db031ae138c35d04ecdb7b8a701c3ffe07f3dc48257b1e6f453a",
+      "git_blob": "24e174a0e6870477977364360b07705e5be4c3ca"
+    },
+    {
+      "path": "src/planeamiento/traza_modelo.py",
+      "bytes": 3693,
+      "sha256": "bee56909e323f0984eadce38a36b7356d04bb79e6cbef696c8ff385d62d1688f",
+      "git_blob": "60e4426a2a0410df2c224d7224c86096cecb6053"
+    },
+    {
+      "path": "src/planeamiento/traza_riesgo.py",
+      "bytes": 1998,
+      "sha256": "65644adcbb54ed393f63555f184722169cb17539a7ff6bcfe7d2216e6daa788e",
+      "git_blob": "81e6b6dc4019b903952da4da1a09ecd15729cedb"
+    },
+    {
+      "path": "src/planeamiento/validacion_datos.py",
+      "bytes": 6461,
+      "sha256": "e88d5c3abf2bbd3f2b67cad0d9624c3e8d3f72b957ecaa1b6ff9e59272cd2733",
+      "git_blob": "089326849211e652dfc857a802410a675364d761"
+    },
+    {
+      "path": "src/planeamiento/versiones.py",
+      "bytes": 3116,
+      "sha256": "576a4c37b4458cce55b618e8d27a8dcd1c3be36775626fc7caf35cea35a7b7f7",
+      "git_blob": "905e7f28ce78724a25af962280cde18ec27988be"
+    },
+    {
+      "path": "src/planeamiento/vistas.py",
+      "bytes": 14564,
+      "sha256": "891a5a0203ceedab8e3e36b8a3d67b4b51d5f3cdb92ac13db8776c72d1b8bf9f",
+      "git_blob": "79f0c00fd4b10d3675b907cbb8655963838a6e39"
+    },
+    {
+      "path": "src/puerto_lectura.py",
+      "bytes": 1944,
+      "sha256": "f7e60ff2930bf7cea59c1bc6c3f9eaa9f8b6afb7dadc3cb7498e09aa8c8c46b3",
+      "git_blob": "396ee1e61b340b4d3b5424239483688bb22856c3"
+    },
+    {
+      "path": "src/reyna_local/__init__.py",
+      "bytes": 55,
+      "sha256": "f8c9e6d2d390de4bf8beea4b0355f752a1ffe2eea6c9e848fe6dc69308d20e26",
+      "git_blob": "0cf18945efd04a457c19d095e783f1bfcd7df4d1"
+    },
+    {
+      "path": "src/reyna_local/__main__.py",
+      "bytes": 103299,
+      "sha256": "50132ae4600b76d80a5ec8fa3d123a3b1cf77cd7392688d4e88657acadb7a981",
+      "git_blob": "84d113ba7ed523a6dccfe35e2dca3e7956fe8127"
+    },
+    {
+      "path": "src/reyna_local/a06_documentos.py",
+      "bytes": 3915,
+      "sha256": "eb5b835c6dfd05e353d5349d9ba68ec946886366bac11bd17955785b8bf8e763",
+      "git_blob": "cab83112cdee45cf2c21b59565b6273ae3427132"
+    },
+    {
+      "path": "src/reyna_local/a06_finanzas.py",
+      "bytes": 15758,
+      "sha256": "ff83010a7b0704daae6bf05c44b10a7684482a90ccbf7a6903e029e677f2e676",
+      "git_blob": "d71a0ffedf1e54b36ae3eabc2b0779be30334427"
+    },
+    {
+      "path": "src/reyna_local/a06_integral.py",
+      "bytes": 13075,
+      "sha256": "bdc9bfa0b95977c1117f4cbc7870f2e7c649546d8dbf459fc717985ba0f1eaa1",
+      "git_blob": "04e80f4984aa07476ad4bc0cb10478b09096adc9"
+    },
+    {
+      "path": "src/reyna_local/abc_vs_tradicional.py",
+      "bytes": 19228,
+      "sha256": "dfba8948b8f559abfd845546bc78f94101c987b0ee8bad873fb39d3b3dde74ab",
+      "git_blob": "f99e547d50cc5f9793abda594c6d9b89b9ca3d47"
+    },
+    {
+      "path": "src/reyna_local/absorcion.py",
+      "bytes": 1957,
+      "sha256": "7e0baaafa39062cc620178cd64f585ab69c9869b48c013485fce91acab211d28",
+      "git_blob": "bae48708abe1bb8228d1dd4f69803e6ab0df38ff"
+    },
+    {
+      "path": "src/reyna_local/adoptabilidad_dt.py",
+      "bytes": 9489,
+      "sha256": "c76e123a9870d62592b171924ca2ae3a7a2baad81d7a78fddf1e39495c97013a",
+      "git_blob": "3d6b4118ac11ed0ed7479581d96dd3301f0ca9b4"
+    },
+    {
+      "path": "src/reyna_local/analisis.py",
+      "bytes": 24163,
+      "sha256": "c4633e449cd268b7aab48169271b702f2c31180aac86dd1f2cb7719da3677f6f",
+      "git_blob": "2302ac91347f38d6e95b05ba4095c29414866ed4"
+    },
+    {
+      "path": "src/reyna_local/aprendizaje.py",
+      "bytes": 19371,
+      "sha256": "fd592356fddd039a8f6d248faaa58be71dcbdc186d2b520c8dfc4815f1328114",
+      "git_blob": "471643a458b1b49281795ec4c736dbd93e0fd493"
+    },
+    {
+      "path": "src/reyna_local/aprendizaje_v2.py",
+      "bytes": 12368,
+      "sha256": "062b8c98b39f80b1debd4bee2b63a3c0441c2a2893d153541acf7a127cb8365b",
+      "git_blob": "17a743d7975dd23596d6959c11bd1dfa72195425"
+    },
+    {
+      "path": "src/reyna_local/arranque_local.py",
+      "bytes": 12959,
+      "sha256": "373f347b90ba5b53d71d1ec6e1b359972da4a1678ff5112ac067ddfdc1b830d8",
+      "git_blob": "765b23488f1703980a0da5bee1665db450431e7e"
+    },
+    {
+      "path": "src/reyna_local/atributos.py",
+      "bytes": 26950,
+      "sha256": "7f9bd2639319e95971e227884ad84e665b8269cb04e5e6e8d6db4fb2dc6d3cf9",
+      "git_blob": "06c6d3c8efc28d26a4bea5b8006f157afdb01a4a"
+    },
+    {
+      "path": "src/reyna_local/autonomia.py",
+      "bytes": 4165,
+      "sha256": "d22acfde289dd26734f1aaf87b72813a66d80d94f51f2eee3617e00ebd051980",
+      "git_blob": "7adf4becd212f1f54810bb0aebc34d1f77d76c39"
+    },
+    {
+      "path": "src/reyna_local/autoridad_aprendizaje.py",
+      "bytes": 3987,
+      "sha256": "0d9bea2b903bba8b64fe34f85f07f88f652d39131b3b525339d14ef60c3fb67b",
+      "git_blob": "e80524418755e3c3159acc9ad72f1fa49c9a13b2"
+    },
+    {
+      "path": "src/reyna_local/autorizacion_cotizacion.py",
+      "bytes": 3044,
+      "sha256": "6a45ba2d1feb8eda59da3b971415bc20f6b02c7b91635e1e509014374f4b4a54",
+      "git_blob": "603ec2e2d5dcc71ebf8a3c689c28a2bf4550b079"
+    },
+    {
+      "path": "src/reyna_local/c39.py",
+      "bytes": 10003,
+      "sha256": "b1d1940804f6eefdee4c1ed99709dedf7e49d57d60b6364742f70fa6ea10c0f2",
+      "git_blob": "1f3b51ddc625264dd32222eb162be927492d865a"
+    },
+    {
+      "path": "src/reyna_local/calculo_local.py",
+      "bytes": 13817,
+      "sha256": "38ead23c7125addaa6f56839a0ab8dc162830ad15724e0763a6abe7100c42b78",
+      "git_blob": "1ae2ad155d43b0feb561e72cee92af06443151fb"
+    },
+    {
+      "path": "src/reyna_local/capacidad.py",
+      "bytes": 11112,
+      "sha256": "6a65eef3ee6921994a13ede0d1d2ea5e96abb415677436eef2682add711d8c63",
+      "git_blob": "278609544dc174f9cd856942f5711d01ff83b354"
+    },
+    {
+      "path": "src/reyna_local/carga_conjunta.py",
+      "bytes": 7495,
+      "sha256": "9dff5f9e1792ea4b711d4e16c3ab86d05a7d76efa378c44dbcf70539ac9706c0",
+      "git_blob": "875952ea947c2b3b9f3e3b074fa0a147cc410ba3"
+    },
+    {
+      "path": "src/reyna_local/cargos_configuracion.py",
+      "bytes": 9451,
+      "sha256": "9c8dbd72e7d608d4968d6ceccff158aa4d4c19cf74621f2cf1b047db3cacd074",
+      "git_blob": "861eabe723a17335a9421eeb37d8264d4d971521"
+    },
+    {
+      "path": "src/reyna_local/cargos_futuro.py",
+      "bytes": 24962,
+      "sha256": "e2d36e9369d263b67a6695a02bcb3e71d8057e08c13df694be9a7fb8c626b3bf",
+      "git_blob": "f6d08a33ce4597212a3c3f93308c7a5bedf53c8c"
+    },
+    {
+      "path": "src/reyna_local/cargos_pedido_local.py",
+      "bytes": 20631,
+      "sha256": "b54225a4543a9ef48f2b100b8400c33ecf95a088dadcc91f972f86c95e69be21",
+      "git_blob": "fb0d9b1455a9de6e5249c1eb8a3ff8a74cd77773"
+    },
+    {
+      "path": "src/reyna_local/cargos_standalone.py",
+      "bytes": 4285,
+      "sha256": "79eaec0fe5860929190a43c37d2069aeadcb0f59a7fd7586adc3ba31421b0adc",
+      "git_blob": "18e2ff1ab93301bf4482fc99b40ae6126a10a316"
+    },
+    {
+      "path": "src/reyna_local/cartera.py",
+      "bytes": 9129,
+      "sha256": "5762c4be5a9e7c46ca7d12815a52c5890239cd5caba03383ec4f15cc893e9f52",
+      "git_blob": "f54e1a445157b332d0992c6e10e2a014bda80cda"
+    },
+    {
+      "path": "src/reyna_local/catalogo_dbd.py",
+      "bytes": 887,
+      "sha256": "76ad16152682f6d8fb3016705a14052c268e8d4fc600ed43c6b4449fc8deaea2",
+      "git_blob": "a95f853d52ff106a16eae3ce066f0edceebd2fe4"
+    },
+    {
+      "path": "src/reyna_local/cierre.py",
+      "bytes": 9843,
+      "sha256": "014073bf6116391b4d9da7f11e07ce4be0c6ffe36821b496b9d35a379488cd6b",
+      "git_blob": "78d28e77069499d219298fa78e5f2587fd61f969"
+    },
+    {
+      "path": "src/reyna_local/cobertura_qt_10x.py",
+      "bytes": 1916,
+      "sha256": "615cdde8436068545fb5e6e21e9aaffe357085a9a39e09dac26e0b2619ffc518",
+      "git_blob": "4067d8f155765c3422daa5c9f4724db72f0fa7bc"
+    },
+    {
+      "path": "src/reyna_local/codigo_fuente.py",
+      "bytes": 2188,
+      "sha256": "9b3005312728e03d09135a89d88d2e27171f829369d56f3a17f861915ce4e244",
+      "git_blob": "8eb7c7d982e6b24d3617a83c67a53ac4cc7a9efc"
+    },
+    {
+      "path": "src/reyna_local/comparacion_predictiva.py",
+      "bytes": 8356,
+      "sha256": "f8be2107fb94aac8906ee38641a37d24ba6f6845c8f25423a6c0fd4cdedde858",
+      "git_blob": "1a287b066d65cd1ceac25529af489ab119a66737"
+    },
+    {
+      "path": "src/reyna_local/comparar_laboratorio.py",
+      "bytes": 1189,
+      "sha256": "d4e1e76a7ebe62834c92b7c2294652b2a6bf94efe774f414f9b4b3134754ede9",
+      "git_blob": "95a19d5bc0b3276907dd3a9a92c803797419faae"
+    },
+    {
+      "path": "src/reyna_local/conceptos_pedido.py",
+      "bytes": 9043,
+      "sha256": "bc23548557b248dae003c15ddaec5b59eafbc1140ef3f270720595303a8697c3",
+      "git_blob": "9ad9c8a486f37c719092204a5d85bfc0cc0312a7"
+    },
+    {
+      "path": "src/reyna_local/configuracion_guia.py",
+      "bytes": 9500,
+      "sha256": "1326f6a1e030879d76483777cd97e144181506691c706b5176462f41ade88170",
+      "git_blob": "c24f7b48385e306337fde5aab794573ee6302c4f"
+    },
+    {
+      "path": "src/reyna_local/contrato.py",
+      "bytes": 10060,
+      "sha256": "cb23f1cac5706bbbaa0d25778792a624dceb6be8da6c7f2edff3a02d9054f38c",
+      "git_blob": "7a23a94541183d5f3b178be76b3c56b0142e0554"
+    },
+    {
+      "path": "src/reyna_local/contratos_evolutivos.py",
+      "bytes": 18374,
+      "sha256": "c14c7a198db3610ed90b6cb44d4d91e7418d58bad21d1b326ea4e2fb3a78576c",
+      "git_blob": "35f8690fa2d89ce5a4589b59cce90b77346bfbe9"
+    },
+    {
+      "path": "src/reyna_local/correlativo_objeto.py",
+      "bytes": 7147,
+      "sha256": "2c1e7482c24d681692361ec53766f7ef9227f9b7d888181a1569698ad710a014",
+      "git_blob": "e4fe1ccf4027c3e26948e537ecaead793bd8e6a2"
+    },
+    {
+      "path": "src/reyna_local/costos_componentes.py",
+      "bytes": 8585,
+      "sha256": "236b887f8308e9a9aa7d653c31a7ee066d8151ab814dccc4c73dea39449f4edc",
+      "git_blob": "00357021aca75be645cf922d23f666b4da1e7fbf"
+    },
+    {
+      "path": "src/reyna_local/cotizador.py",
+      "bytes": 19412,
+      "sha256": "9a67adc3f9cd4803192a7a8e6a307c2e9f681970d7ab4e72a2f0881a7f1d8b9d",
+      "git_blob": "3e92b0b55554285715fbfc1e5d7fafa32ed81884"
+    },
+    {
+      "path": "src/reyna_local/decidir.py",
+      "bytes": 30965,
+      "sha256": "ea14aa8b3c69c97777951bc61ccb8756a30ad523eb4ca0bc2c5f7862777d8703",
+      "git_blob": "d5de8c406ab1f79fe4c67059e5cd97f7200e7a5d"
+    },
+    {
+      "path": "src/reyna_local/decision_escenarios_a06.py",
+      "bytes": 3556,
+      "sha256": "68ab73c6042f9c5f63d6f3c50ffd68412df945445afe449736549f583f988e1e",
+      "git_blob": "5c45496ba85c2cb7b4ba983dc06513ea35ec393a"
+    },
+    {
+      "path": "src/reyna_local/estadistica_componentes.py",
+      "bytes": 5176,
+      "sha256": "bc4ff589dbc859641953b9c51ebc791795bab39e1d2f3c7acd754a179b4b4063",
+      "git_blob": "34807f5c0bc43faabb4d1df3ccb3a15155ac0f7c"
+    },
+    {
+      "path": "src/reyna_local/estocastico.py",
+      "bytes": 2746,
+      "sha256": "607b0bd925e49976fb6c5433b7b818b060b6ed53e1c88f0ee8c3e876816987a1",
+      "git_blob": "014880206e4cf59ddf1b70b85c69fa1e975010d1"
+    },
+    {
+      "path": "src/reyna_local/estrategico.py",
+      "bytes": 2770,
+      "sha256": "08a685f6675770f8c00f97e104d168b3b272897b3dc70a68b98b04dc442e1653",
+      "git_blob": "e780fada974a5914dc7af4fd6273aacf3ddb94ea"
+    },
+    {
+      "path": "src/reyna_local/experiencias_aprendizaje.py",
+      "bytes": 3960,
+      "sha256": "659df1accb7a4c770a17a569859faf476f573914fb7a925783b22d9199ed4d32",
+      "git_blob": "cd2b4c0490fd73049d91f2ac34f0a9f5e36a04a5"
+    },
+    {
+      "path": "src/reyna_local/exportar.py",
+      "bytes": 76668,
+      "sha256": "242ded9b0bd6f1f287babe1da8904bfafe0647262747bcfb6c5918dcb38b6828",
+      "git_blob": "cf63e8c7c354557bfed33a357950fce2321f4dbf"
+    },
+    {
+      "path": "src/reyna_local/familias.py",
+      "bytes": 3568,
+      "sha256": "6dea8b01c334b9260360ac6ce364b8e13028dbe95646ac53f305a6f41f17b818",
+      "git_blob": "2d01e301cb0d43eaa08b878d8e2d623278ac41a6"
+    },
+    {
+      "path": "src/reyna_local/fin02_cppc_focal.py",
+      "bytes": 4151,
+      "sha256": "429a4e2d687f055868ffb4b0a87b6042e68c9e250412087ff7cdd3f84cff89ce",
+      "git_blob": "e46d75a63533cc9798b5bfb6a92fe7fe3e834259"
+    },
+    {
+      "path": "src/reyna_local/finanzas_informe.py",
+      "bytes": 4918,
+      "sha256": "6241e5986285dced13bf186c761a677e1dca32ea5980a3a30bf360bac4471797",
+      "git_blob": "a87138d8427364bf0c27dd189dc592cc93703ba8"
+    },
+    {
+      "path": "src/reyna_local/flujo.py",
+      "bytes": 19036,
+      "sha256": "cbeedff3be862a1f020c9a7cb6e299aa85aa0ab6fddfea9cb2450b11525636ee",
+      "git_blob": "064bae7c600d4fac85d8bb0df4681d926726cf1a"
+    },
+    {
+      "path": "src/reyna_local/frontera_cargos.py",
+      "bytes": 6828,
+      "sha256": "dccdb476cfceef9aea82b0a6136320713a568989e6bfbc284d52516f518c5d05",
+      "git_blob": "885a441e6536808e58aea3be82f192b0c488a2cc"
+    },
+    {
+      "path": "src/reyna_local/fuente_aprendizaje_v3.py",
+      "bytes": 10755,
+      "sha256": "d130d54fc83b1147491cfd7178564de2c2abe96bfdfff1050e6af08157deca73",
+      "git_blob": "4fd252513dd0f7a7c7277cf698ebbe17bb5e2f89"
+    },
+    {
+      "path": "src/reyna_local/fuente_fisica_aprendizaje.py",
+      "bytes": 7327,
+      "sha256": "556dadc412c32ba3f7616e11c7d97facf6e2bb8161c2a467653c1eed31532ac7",
+      "git_blob": "b8e50214910638ea3cf9e01f3cbd0e015177601d"
+    },
+    {
+      "path": "src/reyna_local/fuente_plan_local.py",
+      "bytes": 9003,
+      "sha256": "33743e050898076220dd5b6829770968bf71960e67357bff1da205c36840438e",
+      "git_blob": "f0659b910e11d4ac18ae93aa2fc955204a97387d"
+    },
+    {
+      "path": "src/reyna_local/fuentes_excel.py",
+      "bytes": 6065,
+      "sha256": "354c90b3b9d59df722bf471f550ec65f279636418bcab0289ec24bc103f89607",
+      "git_blob": "5039d8781980feb22b14c04c9029b612af4dd2fc"
+    },
+    {
+      "path": "src/reyna_local/fuentes_usuario.py",
+      "bytes": 2542,
+      "sha256": "5aa243fb31e5bdff1711ae0b92b6598181699722a62b8dc40539bfde0b8d3038",
+      "git_blob": "d87b7a02987c5dc6cbeee006adcf5ea31e252a81"
+    },
+    {
+      "path": "src/reyna_local/fundamento.py",
+      "bytes": 7396,
+      "sha256": "2a745d9427526eaddded1e79ce581412ba31f0e8290f899ba0127b5b62f7ea4e",
+      "git_blob": "ec7167f4fed8d04c0244b02dcb49dbbb37e11fca"
+    },
+    {
+      "path": "src/reyna_local/historia_actividades.py",
+      "bytes": 4377,
+      "sha256": "dd93eb36830e1405e77936313ec55920d9e42ef769561b786a29ca0ded2762eb",
+      "git_blob": "7acc1551ff58899308cc53318c20e04e1bc0c540"
+    },
+    {
+      "path": "src/reyna_local/impacto_ac02.py",
+      "bytes": 8659,
+      "sha256": "9c482c8d5dfafa0200e0a1d374d9365dc958ac2439783c72e11b3c04e10e2f22",
+      "git_blob": "b464487aab939d2925abec2ee4573446aea1185f"
+    },
+    {
+      "path": "src/reyna_local/impacto_export_ac02.py",
+      "bytes": 7604,
+      "sha256": "b3ad9bed2ce97317f68b61b6e607c4a1f5814c0fe52982ba5fe83891fb7a3815",
+      "git_blob": "5aed1b1965435975da592d4d1b7555277c0aede9"
+    },
+    {
+      "path": "src/reyna_local/inductores.py",
+      "bytes": 11884,
+      "sha256": "61cdbbf27d9de08076b353f2c974885a9fd941a37c75c194878b6b7bb5cc4e91",
+      "git_blob": "00d6d20b77426a6b39bfe5c02591f0cfe70c4219"
+    },
+    {
+      "path": "src/reyna_local/informes_ac01.py",
+      "bytes": 4759,
+      "sha256": "479db582bdeae0520d52b2fbb7a3cf821af0775f593bd67d973c1fffbc79f8f2",
+      "git_blob": "e1a0d89027f8081c139ae341a032f0803b3a022e"
+    },
+    {
+      "path": "src/reyna_local/ingenieria_pedido.py",
+      "bytes": 25297,
+      "sha256": "5952e0e7856fdd3a95801e98757b80458e27dc76a56cb4f0b7b88b90618410b2",
+      "git_blob": "56d4260a4b3d5efa5aff60cbc7160aa21b3e739f"
+    },
+    {
+      "path": "src/reyna_local/intervalos_proyectados.py",
+      "bytes": 2018,
+      "sha256": "942831c21a48495b784928024f15c5efc19de08e79686a05e528a917fe84b5c5",
+      "git_blob": "206743e37c21a07db9568b84ec28b0666980c243"
+    },
+    {
+      "path": "src/reyna_local/inventarios.py",
+      "bytes": 9170,
+      "sha256": "4c48a6a0530a82fc93c0d04652cc21e2d2f6ee8c80a543fbb9f94ea700fa7fd3",
+      "git_blob": "527eae57b870a25ed41c61308e42e90e4250c909"
+    },
+    {
+      "path": "src/reyna_local/laboratorio.py",
+      "bytes": 3473,
+      "sha256": "ec0a77eb7dd06adbdbb3b35dc76b02a315ba94b950b83ef71f6adda79968b220",
+      "git_blob": "3a3ccff2b30d050fe7ac62d9c40612d0dee44b86"
+    },
+    {
+      "path": "src/reyna_local/libro_dbd.py",
+      "bytes": 20471,
+      "sha256": "9b296d89355a4178f5d6005b445bf5508a56565b10b1a6d9be2f86d7603a21a9",
+      "git_blob": "4ad411750a2f57d7941058d93278fc23a3a3fd96"
+    },
+    {
+      "path": "src/reyna_local/liquidacion.py",
+      "bytes": 8205,
+      "sha256": "c8a93459defbe342daf5b472a707fc16e0eea68d51a8f7db7381edcb52a0040b",
+      "git_blob": "e51e4a3ba3a4cf3030e94e79a633cfede3487ab3"
+    },
+    {
+      "path": "src/reyna_local/medicion_consumidor.py",
+      "bytes": 6508,
+      "sha256": "664c488813942f679276e90eb644b58032a46ba530f601690c79f44dbbb7de74",
+      "git_blob": "ad30b7d925d52b1ec6277c8fdcac8acf0a526d21"
+    },
+    {
+      "path": "src/reyna_local/medicion_local_dt.py",
+      "bytes": 11537,
+      "sha256": "617d0b39fa4ae0dc0e1236bf9bd10be545630ac0a2777679e204e7a538e852c2",
+      "git_blob": "77b0aab136112c061218d21a61d6f77400f84ee7"
+    },
+    {
+      "path": "src/reyna_local/medicion_politica_local.py",
+      "bytes": 4147,
+      "sha256": "078c8b1d665252d6cf467192afc49f880f8414d4c6e396efdea105649e6b800d",
+      "git_blob": "f1bf9a5148df8cc481e8255f4070b9a0c83c7e55"
+    },
+    {
+      "path": "src/reyna_local/mn01_tdemo_cierre.py",
+      "bytes": 36411,
+      "sha256": "72b9aefc79f11379ef28d5767d531a89a6fd758bc2d5c358fda1c1bb366450ec",
+      "git_blob": "07008cfd4df586647efa1bd9cf79528df1715c10"
+    },
+    {
+      "path": "src/reyna_local/modelo_t7.py",
+      "bytes": 5380,
+      "sha256": "d8ef1d79e7775d9842235d387e8a7713a8820359fe5b115f3085b66d7be3eaee",
+      "git_blob": "02f3ca0e6127e60b5d1b8002d0dc61e4bda6f9aa"
+    },
+    {
+      "path": "src/reyna_local/motor_espejo.py",
+      "bytes": 64302,
+      "sha256": "2786111e19a36f3c661f34cbbc1318fdd89fe18c37364446c95c3547a2036c67",
+      "git_blob": "8ff87a7791e18b88433d46a4ca55797a7a955bed"
+    },
+    {
+      "path": "src/reyna_local/n5_consumo_recomendacion.py",
+      "bytes": 4265,
+      "sha256": "c952c22d8e51901f7a009be2e8ddbe51cbcdc16e4410df1a8b1a17325a818f59",
+      "git_blob": "5e7baf6cb870fb50ab7ac9df262501c664c4307d"
+    },
+    {
+      "path": "src/reyna_local/n5_decisiones.py",
+      "bytes": 12655,
+      "sha256": "928bf48b8cdda8f181477704731512f263d78ce3e47bfa3e953703f4b2ca8012",
+      "git_blob": "4b648b230aa2de4c32fb9b0d234c81666022298a"
+    },
+    {
+      "path": "src/reyna_local/n5_l03.py",
+      "bytes": 13339,
+      "sha256": "96ba001e0183f1f1824aab1009b24f162c04ee01181630ca3510bd6bc99300c4",
+      "git_blob": "82976b43495fc823103fc4cce5495a49374b366f"
+    },
+    {
+      "path": "src/reyna_local/n5_l06.py",
+      "bytes": 8183,
+      "sha256": "3bf9864d08b0ebffe19d1a4b4279b705402d6ddb741f52a358b1a7d7a03a97c0",
+      "git_blob": "ea2f1b292ecf0095475b7af96f579af9e16073e5"
+    },
+    {
+      "path": "src/reyna_local/niveles.py",
+      "bytes": 38968,
+      "sha256": "f0dbe80b226c1fae64b1c88659b2b5a5d3089b8c71b6bbb38fafca56f10b593d",
+      "git_blob": "678eaaa5a9f6e4a205594fab57b898df756c2196"
+    },
+    {
+      "path": "src/reyna_local/normal.py",
+      "bytes": 6635,
+      "sha256": "2e7ab60e04b2f9939a9b4596eb3304765c0cc184f9a1817417af9e1945914877",
+      "git_blob": "ac8ee96c9a5cfa14ba6e8a3ff4db533c2a9edcf7"
+    },
+    {
+      "path": "src/reyna_local/p1_captura.py",
+      "bytes": 15861,
+      "sha256": "0d8fbbc76c2b89f219d93365947c73ba7f659dee01c89b97b42475dd1c64820b",
+      "git_blob": "f89c037ba15e09cc23720117fe2e17f67701a5d2"
+    },
+    {
+      "path": "src/reyna_local/pedido.py",
+      "bytes": 38863,
+      "sha256": "33629f65184e4dae7fe891fa22e7a3571870b10ff2264e827293707dd73d0e49",
+      "git_blob": "3dd7d38d83c2e2ee430902696ee3c851ea927c7d"
+    },
+    {
+      "path": "src/reyna_local/periodos.py",
+      "bytes": 6076,
+      "sha256": "bc7545f3be71a54e9dc5081c802c5a1454631efdbeee4f68fd8b6c1bd2d73ee3",
+      "git_blob": "e84af516a2d47e6e5a4e6d68c3fbaf228c90a164"
+    },
+    {
+      "path": "src/reyna_local/plan_local.py",
+      "bytes": 23724,
+      "sha256": "bfecc54ddf092b3f03df65b3fa72e2f7fcb88c0f2277d39f66ab8bb05fa0dcb9",
+      "git_blob": "dac4dba6344c50c2f36c7ed59884720f813cf771"
+    },
+    {
+      "path": "src/reyna_local/plazo_pedido.py",
+      "bytes": 4664,
+      "sha256": "1a70990d2e461c982b635689195a0c7885ecd159dcbaf3203e571639d4288c15",
+      "git_blob": "2072bfae3eebfee1375247df4eaee7e7ccdb4018"
+    },
+    {
+      "path": "src/reyna_local/politica_aprendizaje.py",
+      "bytes": 3262,
+      "sha256": "a975f58cd083add202194413599ee1e8f5c29800cc0138ec1d36ef726d6119c2",
+      "git_blob": "1accf6a9c52ad04cf6ed196635cc3d17b6059c88"
+    },
+    {
+      "path": "src/reyna_local/politica_cif.py",
+      "bytes": 5565,
+      "sha256": "8d55c41ca002d277474924f5fc78932efd1291ac3553675772d8190edfb7d3d6",
+      "git_blob": "1383d5ca5363592d273028b04f812150b7a8d3f4"
+    },
+    {
+      "path": "src/reyna_local/prediccion_ex_ante.py",
+      "bytes": 5900,
+      "sha256": "a6b48a65ee180890fc2ea3b609ff65c89d7d90bdd0792050ef7e3a1cdb24725f",
+      "git_blob": "52e619326ddadbc1b8630acfa91937e8cc4f1561"
+    },
+    {
+      "path": "src/reyna_local/presentacion_resultados.py",
+      "bytes": 3070,
+      "sha256": "d3c676eb8bf74cc1aa018b8f26d4be2341ef9ab030a5d9af902c0f933d116132",
+      "git_blob": "8f7145b097da2f9f5d0d3a1ca320551901338740"
+    },
+    {
+      "path": "src/reyna_local/procesos.py",
+      "bytes": 13996,
+      "sha256": "d8d5b0f75b56028e3f85e0912ef229a5f08b80676bdf8bc95cd3e1c5cdd918cb",
+      "git_blob": "98b09029f1dfcb7dfb52b02a53f6e26c4e3e6d9c"
+    },
+    {
+      "path": "src/reyna_local/procesos_incorporados.py",
+      "bytes": 4924,
+      "sha256": "438cc4cf4e1f83cecf7664b6fa414c983594d86404187b774c1de09352b126e0",
+      "git_blob": "96f50aecfb2be06c60cb513eb1491e0ab1eb7bcd"
+    },
+    {
+      "path": "src/reyna_local/productor_puente.py",
+      "bytes": 4316,
+      "sha256": "52d699dcd43c52d46473a5c4fa45bf9d39963ff332fc9698f99b7cebcccf5cc5",
+      "git_blob": "a020e89893dbb5368e04998e0e0bed4cc3baa41e"
+    },
+    {
+      "path": "src/reyna_local/proyeccion.py",
+      "bytes": 47586,
+      "sha256": "e66669f0dd302596af7b40ba2b127fcacae3fe1d94a5f6dc0824605a16c61249",
+      "git_blob": "c9d8b2ee8b2e3a39d9fd2c4c57a08a99bf61e918"
+    },
+    {
+      "path": "src/reyna_local/proyeccion_qt.py",
+      "bytes": 10308,
+      "sha256": "4d783b52a39d01101aa94091a9fdf536bca5cc40dec3fe85deeeacffd5a7a35d",
+      "git_blob": "5ee23f284e27854d3cc960f35405d843da8a028e"
+    },
+    {
+      "path": "src/reyna_local/publicacion_externa.py",
+      "bytes": 1733,
+      "sha256": "34056b8d63b366cd68acb3ce8c1f1ec521ec5f5ca3a24f31130d321376f08d3f",
+      "git_blob": "ad445e14591bbb91268ec0acc1c7b801fc90d9bc"
+    },
+    {
+      "path": "src/reyna_local/puente_resultado_caja.py",
+      "bytes": 5142,
+      "sha256": "f9ba19be536aa85c5b15934c6090dcac5599f868407136e0570e2578e55e7c38",
+      "git_blob": "2390677068a9778629fa15abea6cf00d5b9ecd5f"
+    },
+    {
+      "path": "src/reyna_local/raiz.py",
+      "bytes": 241,
+      "sha256": "edcd446098309d80de6735645961049cc35ae6cfbc41e4b4d08617d3b53ccd90",
+      "git_blob": "f8462179acf349e01e179506f7cfdc2017106538"
+    },
+    {
+      "path": "src/reyna_local/real_presupuesto.py",
+      "bytes": 13925,
+      "sha256": "afee449a34d1f66abbc342fa36086dceaaf62918987dd2cef3e5d07a0800226e",
+      "git_blob": "b7e62e7633537fec037ffd4edcffc66e8ab1ada9"
+    },
+    {
+      "path": "src/reyna_local/receipt_audit.py",
+      "bytes": 10811,
+      "sha256": "df9f82396b0deaab8531cf8fd4a8ff80ec1b256370acfa5b4d1d9354985785f7",
+      "git_blob": "05efe70ab0f3d7fa63eab974080c9476f92c6766"
+    },
+    {
+      "path": "src/reyna_local/recetas_pedido.py",
+      "bytes": 30464,
+      "sha256": "9cf136cd4ab56f7d23435daddb1696fb9935badbf024367b2a35646838eaf96a",
+      "git_blob": "a7628d5730f084ec41b0d75d3559c227fe2c392c"
+    },
+    {
+      "path": "src/reyna_local/resultados.py",
+      "bytes": 48461,
+      "sha256": "06162e01a648e8c06ae2098a5b111bfaa1505cecf35d5ec78c7574b2ee30faf9",
+      "git_blob": "ada7d715813e3970652015e547c6694206138de1"
+    },
+    {
+      "path": "src/reyna_local/revelacion_gastos.py",
+      "bytes": 6940,
+      "sha256": "2a48174b92eb371a105a76bb571ddcb64afd8ef8fdf0a73196bdbbb1e8dbe580",
+      "git_blob": "1e76ab0bc4638cf74c8f2558a01d652bc71fe3e3"
+    },
+    {
+      "path": "src/reyna_local/riesgo.py",
+      "bytes": 29854,
+      "sha256": "748b6204820a2f646157ccf582eb0603af6cefd8be1e9bb6e3b63f79098459af",
+      "git_blob": "321e48e949a915ea1411ee31377c0fe8146df7f0"
+    },
+    {
+      "path": "src/reyna_local/riesgo_mixto_qt.py",
+      "bytes": 8247,
+      "sha256": "fb4d6109fd8a6c0e47c861a7f8be46be2071fd66afe9872ba9fcf1ed7e887b88",
+      "git_blob": "308be93f7422fc8620859e790ecae66f8d21ab41"
+    },
+    {
+      "path": "src/reyna_local/riesgo_mixto_qt_v2.py",
+      "bytes": 6693,
+      "sha256": "3a1a643916cd4ffdb964bc052a16a6b422c2139ee3caa5b93450216b3bc5679b",
+      "git_blob": "7ba67e622f2f14cf0461ce467bdf7573d59b3d96"
+    },
+    {
+      "path": "src/reyna_local/riesgo_ot_config.py",
+      "bytes": 7130,
+      "sha256": "2bb6920e33768d3342543553e9a89ed0336d5db70f56467bad03dc867e94d574",
+      "git_blob": "0641a1d59d5e6d35461282b0647760d44c58d1ff"
+    },
+    {
+      "path": "src/reyna_local/riesgo_ot_host.py",
+      "bytes": 5203,
+      "sha256": "5d05496df14b50cce9c6b37f50937a4237169a3846188b64b9a5775bdf1d5902",
+      "git_blob": "0e3106ced5cbc3a14d08b7e0d8b8701588251880"
+    },
+    {
+      "path": "src/reyna_local/riesgo_ot_local.py",
+      "bytes": 21531,
+      "sha256": "6067184edfc034593a9d5cae539996709b48a3cb9da0045ac717f9387cb66a89",
+      "git_blob": "67bdc3deaa8fe24c0d2672814f3de20508b25c51"
+    },
+    {
+      "path": "src/reyna_local/semillas.py",
+      "bytes": 7912,
+      "sha256": "0691ba91c911d2cb71c70b2f60877e3a20e623d9d4681793195f5969a3240ef5",
+      "git_blob": "567c376c2d443b190ad1aee71f380976a9206146"
+    },
+    {
+      "path": "src/reyna_local/store.py",
+      "bytes": 57234,
+      "sha256": "635c52d670f4e6c19f5a68252e94355afdff4ec5d5d6b4770fac34d638cfaefc",
+      "git_blob": "8be3399ef5968caf54c38bac3d314ff06264abbe"
+    },
+    {
+      "path": "src/reyna_local/student.py",
+      "bytes": 1491,
+      "sha256": "39b9a7d594c83e4e6c8bba91172390d0b58ec026a24b2cf9aa8897e1227b2bec",
+      "git_blob": "b7f39c5a05514e69ac6218a6c0ab96b6bc2bd555"
+    },
+    {
+      "path": "src/reyna_local/suficiencia.py",
+      "bytes": 11210,
+      "sha256": "01f489cb95b278f899af04a7e651288d2566a4796a02596da7c9313004c89be4",
+      "git_blob": "6c19f9b50d9548ec95397f33a87fac92dd5962a6"
+    },
+    {
+      "path": "src/reyna_local/superior_autoridad.py",
+      "bytes": 6399,
+      "sha256": "59a6ecedcfb4e6240902e903a92444e60f9aca3684268453813142d0da828a9d",
+      "git_blob": "e445e55db850918300b39ec8da38a7953dd3ce01"
+    },
+    {
+      "path": "src/reyna_local/t15r_consulta.py",
+      "bytes": 13893,
+      "sha256": "4aa210edc276697956c5dc6feeebf75e7bc3334d1ff5975dbcbe42c41483db4b",
+      "git_blob": "415b556d6c6a8bf5d92aed51378f35bdc5da9a26"
+    },
+    {
+      "path": "src/reyna_local/t17r3_a06_portable.py",
+      "bytes": 8607,
+      "sha256": "c10f89d3f71792465d7ba9354cc45a75cc762722fae41aa545445eff38cc6c1a",
+      "git_blob": "13c50c728f8f5b01387c4c970c6160ca8b77ccfa"
+    },
+    {
+      "path": "src/reyna_local/t17r3_t15_http.py",
+      "bytes": 2822,
+      "sha256": "84389c96eb9128ca21ddb36c54f93fa0966a47a7f4dec33bd2c2cd59aff7e130",
+      "git_blob": "ae6e28a3eb2b7b28d7cc3c62a00dedfa4e2407f6"
+    },
+    {
+      "path": "src/reyna_local/tramos_cantidad.py",
+      "bytes": 6986,
+      "sha256": "8550f6c20874c029ea115cbe9dfb3837ed591acc66213d61cb28e4bdeed6bc82",
+      "git_blob": "8fe2a4517266b3f2676aec017f173c554b855def"
+    },
+    {
+      "path": "src/reyna_local/validacion_aprendizaje.py",
+      "bytes": 1892,
+      "sha256": "3484c052b957a1b5862ee38f083ee2e3d4ac55ee16da62f71e328e6777c2c0cf",
+      "git_blob": "55235de261bf8b9ebd68345faf4c4b4c097c5bb0"
+    },
+    {
+      "path": "src/reyna_local/validacion_qt_archivo.py",
+      "bytes": 6775,
+      "sha256": "638b964e7a1f4d53fdae699cd4c489d219e8bfb383d090aaad468a6fdec47233",
+      "git_blob": "fed802c0c03122ef9a67e8e20b645281109e26a9"
+    },
+    {
+      "path": "src/reyna_local/variable.py",
+      "bytes": 14216,
+      "sha256": "c0d2091e5a0ba868233bd035a2a99e4b265a535dc2836b8445ffb1ee4186366b",
+      "git_blob": "f30970b58feb99a96534bb19d18a8e2edde1880e"
+    },
+    {
+      "path": "src/reyna_local/variantes.py",
+      "bytes": 6918,
+      "sha256": "5cb3eb47c1a13ee66990f81bec996856928e3e4c7f950c7da66e192975063229",
+      "git_blob": "742fb730bcff51951b9234ab9bfc462959469435"
+    },
+    {
+      "path": "src/reyna_local/web/a06.html",
+      "bytes": 14555,
+      "sha256": "6919a1b9d9658ca5e7eb79819bc869f0757d8cb5b167e8a89ede9c68acc6daec",
+      "git_blob": "9be533adef0583a4aa60d4eb655e7836691fce0d"
+    },
+    {
+      "path": "src/reyna_local/web/ac02.html",
+      "bytes": 19500,
+      "sha256": "0c5bb45d591c463b9b867608fe04e046384e913710010e9d003b9172dcaf8854",
+      "git_blob": "1f4af10112af6b437bc522a3272e2a3962437356"
+    },
+    {
+      "path": "src/reyna_local/web/ac03_autonomo.html",
+      "bytes": 53850654,
+      "sha256": "a293522173c0ab3d2d632e19f4123051d8c09abc91c4bdc9e4297c1e9e5577d8",
+      "git_blob": "7b5abd1799ae91a5c1dc7958c864012d38a1990a"
+    },
+    {
+      "path": "src/reyna_local/web/index.html",
+      "bytes": 399376,
+      "sha256": "92ed0b8647cdb4ace3adc8ab08fb3d00cfc1d5fdd8d042fd35bbbe77ae0229e6",
+      "git_blob": "5fa9fa709b44da2e000b73b3103dc6c484effdea"
+    },
+    {
+      "path": "src/reyna_local/web/resultados_ejemplo.json",
+      "bytes": 5985,
+      "sha256": "e5f1e9978bc4ff7b5372056a2400fbbf0e326e9a3387b4ed7fe4bf5a8be530ea",
+      "git_blob": "af506155176b15fbdc9de7b54ee9b98cbd0c8035"
+    },
+    {
+      "path": "src/reyna_local/xlsx_seguro.py",
+      "bytes": 2538,
+      "sha256": "64240c754ba46b037a093ad37894dc2996a8a8377133ee580eeb73c10310b63e",
+      "git_blob": "ba26e42a329c576f42f1bfdbdef2ac49b513e6d2"
+    },
+    {
+      "path": "src/reyna_superior/__init__.py",
+      "bytes": 360,
+      "sha256": "32465a0de046f206f17e82b28c71fa69a31dcf3216b8e98abdb595ec7ae82e0d",
+      "git_blob": "2b1cb28357a45bf96c1b935c4632c160959a48b6"
+    },
+    {
+      "path": "src/reyna_superior/__main__.py",
+      "bytes": 87,
+      "sha256": "db5f43bc84f90100ae41465a1f85fac6e44546b17b4c311fea6b8540c6fbea6b",
+      "git_blob": "eaad4ee14b1b74275f7f522a4a4cbc12c872baa9"
+    },
+    {
+      "path": "src/reyna_superior/integracion_c0.py",
+      "bytes": 12462,
+      "sha256": "f4e2b8207680f4cf16e49f6747e5c80b2ea9d3b5ae67267e129ff3c5bb2a2e99",
+      "git_blob": "62e5392c04f301428727fab4e8ba92c75827dcf6"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/__init__.py",
+      "bytes": 101,
+      "sha256": "a0f2cb86461bb9e54939545053a897a327823d5872d011ae1f200b7f150c1518",
+      "git_blob": "93fb769b6478716f44fe5f5839a079bd6759f04e"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/almacen.py",
+      "bytes": 12227,
+      "sha256": "c96560ba5988f68b97be821a654f8bf0bbdc69968559b2f526577c4fd7161af9",
+      "git_blob": "90d53822294c09c7bba9604dc7d9c13ec90e23a4"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/autoridad.py",
+      "bytes": 3287,
+      "sha256": "81261ccb9d9b6542c11cfd0e5685860bdfedb30e7f5090a181c3f23c1329ba67",
+      "git_blob": "f97934f7cf688a1dc710e785aba7408c9fa59048"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/fechas.py",
+      "bytes": 2823,
+      "sha256": "13213fcd792072ad670c8911726b0271bcd95a3b1ad827011112bf00113ce833",
+      "git_blob": "028c814e8e4907d1347df76df0517352e30941e6"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/huella.py",
+      "bytes": 1045,
+      "sha256": "fa76356c98e3693aded5c20cdd50bb536d3c8a5de809986330c9c15c26f435b5",
+      "git_blob": "1185b0dce01926d7d28714ff10ca7b310a46ec34"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/numeros.py",
+      "bytes": 4728,
+      "sha256": "3e7b3a69a00145fc669ded2dde9552fc8fad8e8b8f0c55794133078f0b5d8188",
+      "git_blob": "7f254fc0f49e2496a5a3946e898cfc476ec77e44"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/rutas_util.py",
+      "bytes": 2243,
+      "sha256": "c6911b8c0242ce9a67a5c55246836ddefd62a3a48bd4e2c902f8f1731e9abaf8",
+      "git_blob": "0ff266a9e7f8318125ddc773c9c14620e80d1f9c"
+    },
+    {
+      "path": "src/reyna_superior/nucleo/servidor.py",
+      "bytes": 13834,
+      "sha256": "de383b8b977e30a4aff8f1f45e0dbe837aea78c91ecf2a80a798de5859a0a35a",
+      "git_blob": "ad2910c908e10068719893f84e891d075aba35e8"
+    },
+    {
+      "path": "src/reyna_superior/t01_ambiente.py",
+      "bytes": 40808,
+      "sha256": "a7eed56330372e430870b9893989139aef831db699e668ab000ac46ac2c65a5d",
+      "git_blob": "5f5a83f4e3a9b75b7690cd0d0e325d6858b4bcf5"
+    },
+    {
+      "path": "src/reyna_superior/t02_perfil.py",
+      "bytes": 41185,
+      "sha256": "7940064ff02b0a0617ecf7a443c637efff01dd178495f74590e96c75fc35471a",
+      "git_blob": "5d82cd6e4cc8aea85527fe660338bb4e40bd007c"
+    },
+    {
+      "path": "src/reyna_superior/t03_ingenieria.py",
+      "bytes": 39479,
+      "sha256": "4e7d85e0e09bfb6f7b653ca696cb2261076639f93db3ef5e67bff6ba84d8df9a",
+      "git_blob": "3e0974a852ceb7eb68ba9f1dae75dcc973f7900d"
+    },
+    {
+      "path": "src/reyna_superior/t04_cotizador.py",
+      "bytes": 46655,
+      "sha256": "6a8a106a7ee38a924d3131410b57bc8242d108dc4dfa8c363857320366d132b4",
+      "git_blob": "8ca8246c5ba056609fecfa130c4da528f4aa1c3f"
+    },
+    {
+      "path": "src/reyna_superior/t05_conocimiento.py",
+      "bytes": 25680,
+      "sha256": "cc44dbbc958106a40f30604cc0f52dbc7b3115d9fb80bec06fac10a279c5de52",
+      "git_blob": "fbc5965759e016d0f56691c6652d2fef0e1b5eae"
+    },
+    {
+      "path": "src/reyna_superior/t06_politicas.py",
+      "bytes": 31055,
+      "sha256": "0ecb107707d04e1ffa67e0bf10e68197b72f19718420a7e10c6feeecb3fe3980",
+      "git_blob": "f54bc62eb3b9e68ebed409001914911f447a0997"
+    },
+    {
+      "path": "src/reyna_superior/t07_tablero.py",
+      "bytes": 23546,
+      "sha256": "cc8b1b5f9b0aed12b76e3982460be958eeb6dfff0a3560e37a03d1a85e87e3de",
+      "git_blob": "809b18328f64a4d77ce01db37c38a79ec71c40a9"
+    },
+    {
+      "path": "src/reyna_superior/t08_guia.py",
+      "bytes": 7547,
+      "sha256": "0cf52017f01dd648d151df44be6763718f3d4f2b53cc246fb5c7bb538896a509",
+      "git_blob": "27c9d45e1a820fe1659e659e7d1f26e6685d0b8c"
+    },
+    {
+      "path": "src/reyna_superior/t09_diagnostico.py",
+      "bytes": 24175,
+      "sha256": "6b707bf1a76d06dd1eac8274011e03ec8a53492716366fd026029f6ad6b88c82",
+      "git_blob": "4ef4631e6e5a932dda1134c7d3f2a9a430bccd23"
+    },
+    {
+      "path": "src/reyna_superior/t10_relevancia.py",
+      "bytes": 12828,
+      "sha256": "4c4848c3d9181dba21424db6e7c086e70229f443c7abe03eccf80dbbae67525e",
+      "git_blob": "1c9c5b80c70fbb62f52015d185d428ac3934f663"
+    },
+    {
+      "path": "src/reyna_superior/t11_prescriptiva.py",
+      "bytes": 22016,
+      "sha256": "85b9b85215302409ad8f964e16fb463eae38d225c7140a41ddcfd7784b462c25",
+      "git_blob": "3b2b23874585423292948cb289183cfed2cd19cb"
+    },
+    {
+      "path": "src/reyna_superior/t12_impacto.py",
+      "bytes": 45134,
+      "sha256": "31e5071de80150ec13372fbd8eb2a4812ee21528e8de5a7b2260246d33e6da75",
+      "git_blob": "aa5825ffd2572b520c55e789f51719c78f5aec76"
+    },
+    {
+      "path": "src/reyna_superior/t13_abc.py",
+      "bytes": 63916,
+      "sha256": "5374dc29239c732a490714c795df6315fc49dce7d463d014308af1c8be6db22a",
+      "git_blob": "c48067de351a6b990edd4493417f83af67c90bbe"
+    },
+    {
+      "path": "src/reyna_superior/t16_prediccion.py",
+      "bytes": 61767,
+      "sha256": "b5beaacc5062155ff5cf79c6e61038ebe4762b5549ea7418e5729bd9bdee3d48",
+      "git_blob": "3d6918276fea793552d985b56a15c6281d4898d8"
+    },
+    {
+      "path": "src/reyna_superior/t17_simulacion.py",
+      "bytes": 26086,
+      "sha256": "6edc72f8c96ec6491942a9f1fe46492b37419004e7e466dc93a4f73cd7ecdfe0",
+      "git_blob": "ad611ff7430cec0ea005ac6d7b9bb0637ba48ac9"
+    },
+    {
+      "path": "src/reyna_superior/web/index.html",
+      "bytes": 13625,
+      "sha256": "fef2e81b9e8dcc415d7720641a13130e39fc0631224f05709d879f7a71f40001",
+      "git_blob": "d374a228dfc0b9e8d18a7661c04b640b46f2dfee"
+    },
+    {
+      "path": "src/reyna_superior/web/panel_prescriptiva.js",
+      "bytes": 4125,
+      "sha256": "72659aad76738a5f36fd06c57e75a14414e735115012d323f5f4a93596d93f89",
+      "git_blob": "98964839916fa6b685a2bd0f85e52c838fcf4411"
+    },
+    {
+      "path": "src/reyna_superior/web/panel_tablero.js",
+      "bytes": 14350,
+      "sha256": "ec0be272fb1f4fbb2aa34ffc662fff9f5cc122261547950d4345bd6bd17bf237",
+      "git_blob": "e4f4ce8822f4ff1242ac89ebd539161185b30f64"
+    },
+    {
+      "path": "src/rutas.py",
+      "bytes": 668,
+      "sha256": "0485f2e60c5c3708c5da21520c7302c66930b608246449708513d7e716683e48",
+      "git_blob": "458a1c8922171f814cb1bd45a973fd3eab39e261"
+    },
+    {
+      "path": "tests/datos/c39/fixture_B.json",
+      "bytes": 2256,
+      "sha256": "0c86768250f4d2c97df859f0e0f344d82cf6c72a7c177a4a3a173d060aca4a00",
+      "git_blob": "059af3970f163a1d1a360d037660e6dffeca92f0"
+    },
+    {
+      "path": "tests/fixtures/ola1/Sistema_Costos.xlsx",
+      "bytes": 267417,
+      "sha256": "43c9170c04b23e678de7abf7bab39f43c4251ea14695b351d884639ea972be40",
+      "git_blob": "dfc2a68956d61021cc4cdc7d2620dd38e93e0575"
+    },
+    {
+      "path": "tests/test_mn01_tdemo_operativo.py",
+      "bytes": 12039,
+      "sha256": "1ab50952e77761b9b2fb2663e7dd397bec010268496a11f57de741c74c8db2c8",
+      "git_blob": "54987a9b77b1ecd292c54a320b903c00beb03aef"
+    },
+    {
+      "path": "tools/certificacion/requirements-certificacion-win64.txt",
+      "bytes": 2355,
+      "sha256": "973440c0e96880038c0e7b391c0f13c395b6ee0416f25a8aa0a4bfb0a95bdca0",
+      "git_blob": "3813826899f05e0693a83f5170268d80b17e3979"
+    },
+    {
+      "path": "tools/mapa_b/spec.py",
+      "bytes": 10198,
+      "sha256": "9495282c237e215ecc4c5e46cee0a1f389d1bff1fe2e2b5f113af631fd6f5fcc",
+      "git_blob": "9768280d8e8f276390b0d1f71485d782c485e7c8"
+    },
+    {
+      "path": "tools/windows/INICIO.txt",
+      "bytes": 1880,
+      "sha256": "e120dc65c963bf90eba35c3c2e5b445ab374c78a48821f3fc21e204e5999f520",
+      "git_blob": "5c04c0a953f7f6a44b9635bd56e9b263c1344b83"
+    },
+    {
+      "path": "tools/windows/LEEME.md",
+      "bytes": 2023,
+      "sha256": "071ce6ab26287cc1bb878c4c91c71493b17f3276b6a0c72bb70c6ff3f1a1ec2d",
+      "git_blob": "1770114b789e979a678c4af24fe9a5309fec1c04"
+    },
+    {
+      "path": "tools/windows/build.py",
+      "bytes": 7076,
+      "sha256": "5c9069a9f163e5f36201ae9066e6f94e30b1b48a77f2f582f9f06fbd45f51e08",
+      "git_blob": "f62bf56eec2e213fdfdbc9cc1e33bd4603f82679"
+    },
+    {
+      "path": "tools/windows/requirements-build.txt",
+      "bytes": 1839,
+      "sha256": "db288faeb3ebea983213a47e4e3c5ec5f2ff102654d94082e0ba9b515df7ebaa",
+      "git_blob": "2b14e017c8c9be4d5cece90a987fcc960d1b6a3a"
+    },
+    {
+      "path": "tools/windows/reyna.manifest",
+      "bytes": 888,
+      "sha256": "8e76dc8126d375c90843527ca2a02eb1f77c561320d5a305245bad87344e8026",
+      "git_blob": "3882e803f86e14c71fa5d0c3cbce7fddf2670c4f"
+    },
+    {
+      "path": "tools/windows/reyna_windows.py",
+      "bytes": 4248,
+      "sha256": "0c00beb5f993fd939231b1de61be1a18c67832d41913d42c0999cc9cd2008ce5",
+      "git_blob": "bf15c321a64a577c016676e0add6705fe1546001"
+    },
+    {
+      "path": "tools/windows/smoke.py",
+      "bytes": 10753,
+      "sha256": "af22f34099027de3932e92586b676af031eea48bae8d04747a8b7b9707523ce9",
+      "git_blob": "2fed2b79731b5eba86e22cea8e74a366bc2dba1c"
+    },
+    {
+      "path": "tools/windows/smoke_b.py",
+      "bytes": 2126,
+      "sha256": "f4d43a9e22ffa79e23c566973aaafa802020e5c303a4d9d7420e1a133d2e82c5",
+      "git_blob": "e25abee6a771cf789e720a6c79f507ccbbeb23f8"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ El workflow `.github/workflows/reyna-mn01-windows-parametrizado.yml` solo se eje
 
 ## Gate de autorización
 
-El despachador debe leer el comentario vigente del integrador en el issue #280 y usar sus valores exactos: SHA privado, árbol, rama y URL del comentario. El kit público se fija además a un commit Git independiente. El workflow rechaza `8ac3b3297f2584a8d44860eadf8326ed9d354195`, exige la rama `consolidacion/mn01-t17-20261209`, compara el SHA/árbol/rama con tres manifiestos y valida cada archivo fuente antes de compilar. No tiene disparador por `push`.
+El despachador debe leer el comentario vigente del integrador en el issue #280 y usar sus valores exactos: SHA privado, árbol, rama y URL del comentario. El kit público se fija además al commit de esta rama. Esta rama y el workflow están fijados exclusivamente al candidato `30fd00d3e46c08ca60a540c1b915d3623377ab3c`, árbol `098cc1e19ae12dc1835e86903d8d20e5ddbb174b`, rama privada `consolidacion/mn01-t17-20261209`. El workflow compara esos valores con tres manifiestos y valida cada archivo fuente antes de compilar. No tiene disparador por `push`.
 
 ## Paquete fuente curado
 
@@ -25,9 +25,9 @@ Con el nuevo comentario de autorización y el commit público del kit, ejecutar 
 ```bash
 gh workflow run reyna-mn01-windows-parametrizado.yml \
   --repo patrickpaucara-eng/sistema-costos-consolidado \
-  --ref main \
-  -f candidate_sha='<SHA autorizado>' \
-  -f candidate_tree='<tree autorizado>' \
+  --ref codex/mn01-build-30fd00d-20261209 \
+  -f candidate_sha='30fd00d3e46c08ca60a540c1b915d3623377ab3c' \
+  -f candidate_tree='098cc1e19ae12dc1835e86903d8d20e5ddbb174b' \
   -f candidate_branch='consolidacion/mn01-t17-20261209' \
   -f candidate_kit_commit='<commit público exacto del kit>' \
   -f candidate_kit_path='windows/mn01-candidates/<SHA autorizado>' \
@@ -37,4 +37,4 @@ gh workflow run reyna-mn01-windows-parametrizado.yml \
 
 `publish_release` queda por defecto en `false`; activarlo solo para el candidato autorizado después de inspeccionar el manifiesto. Con `true`, un job separado publica un prerelease con un tag nuevo que incluye SHA y run ID. Adjunta EXE, ZIP portable, `index.html`, `ac03_autonomo.html`, resultado, sumas y log. No publica el ZIP de fuentes. El release de respaldo anterior no se modifica.
 
-El `BUILD_RESULT.json` declara PASS para la aceptación TDEMO EXE y la comprobación Chromium `file://` únicamente si corren y terminan bien los pasos correspondientes. El artefacto contiene `08_PRESENTACION_EJECUTIVA.html` generado por el EXE, el informe de resultado, sumas, JUnit y logs. El nombre de artefacto consumido por el job de publicación coincide con el nombre producido por el job Windows. No se ha despachado esta campaña: queda para el SHA nuevo autorizado.
+El `BUILD_RESULT.json` declara PASS para la aceptación TDEMO EXE y la comprobación Chromium `file://` únicamente si corren y terminan bien los pasos correspondientes. El artefacto contiene `08_PRESENTACION_EJECUTIVA.html` generado por el EXE, el informe de resultado, sumas, JUnit y logs. El nombre de artefacto consumido por el job de publicación coincide con el nombre producido por el job Windows. Este workflow de rama no se debe reutilizar para otro SHA; una revisión requiere su propia rama, kit y autorización exactos.

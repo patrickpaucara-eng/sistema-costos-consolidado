@@ -1,0 +1,12 @@
+{
+  "commit": "30fd00d3e46c08ca60a540c1b915d3623377ab3c",
+  "tree": "098cc1e19ae12dc1835e86903d8d20e5ddbb174b",
+  "branch": "consolidacion/mn01-t17-20261209",
+  "source_snapshot_commit": "30fd00d3e46c08ca60a540c1b915d3623377ab3c",
+  "source_snapshot_tree": "098cc1e19ae12dc1835e86903d8d20e5ddbb174b",
+  "source_archive": "REYNA_MN01_WIN_SOURCES_30fd00d.zip",
+  "source_archive_sha256": "814ee7afff7920fb62d33629c9a896d45c2961b35e1878fa3b8ce633d70b80a2",
+  "source_scope": "Kit de fuentes curado desde el árbol exacto autorizado; código y herramientas del candidato, datos sintéticos TDEMO/Ensambladora; excluye datos empresariales privados, Frenosa, resultados reales y credenciales. Incluye marcador vacío datos/.keep del kit previo.",
+  "exe_sha256": null,
+  "build_status": "PENDIENTE_WINDOWS"
+}
