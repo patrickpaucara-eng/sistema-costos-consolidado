@@ -397,6 +397,8 @@ jobs:
             $origin = (Get-FileHash -LiteralPath (Join-Path $source "src/reyna_local/web/$name") -Algorithm SHA256).Hash.ToLowerInvariant()
             if ($built -ne $origin) { throw "HTML empaquetado distinto del origen: $name" }
           }
+          $indexText = [IO.File]::ReadAllText((Join-Path $dist 'index.html'))
+          if (-not $indexText.Contains('Descargar HTML autónomo sin conexión (entregable 12)')) { throw 'La interfaz no ofrece el HTML autónomo independiente del entregable 12.' }
           $verifiedPackageNames = @{}
           foreach ($line in (Get-Content (Join-Path $package 'SHA256SUMS.txt'))) {
             $match = [regex]::Match($line, '^([0-9a-f]{64})  (.+)$')
@@ -427,6 +429,55 @@ jobs:
           Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Filter 'reyna-*.log' -File | Copy-Item -Destination $dist
           $exeSha = (Get-FileHash -LiteralPath (Join-Path $dist 'ReynaCostos.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
           $zipSha = (Get-FileHash -LiteralPath (Join-Path $dist 'ReynaCostos-Windows-x64.zip') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $htmlIndexSha = (Get-FileHash -LiteralPath (Join-Path $dist 'index.html') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $htmlAutonomoSha = (Get-FileHash -LiteralPath (Join-Path $dist 'ac03_autonomo.html') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $activeMandatory = @(
+            'configuracion_n_modelos_abc','carga_excel','registro_directo','persistencia','costeo_integral','reparto_proporcional','trazabilidad','dashboard',
+            'analitica_descriptiva','analitica_diagnostica','analitica_relevancia','analitica_predictiva','prediccion_seis_meses','simulacion_deterministica',
+            'simulacion_estocastica','decisiones_reduccion_costos','impacto_economico_futuro','excel_06_resultados','excel_07_analiticas',
+            'excel_08_proyecciones_y_alternativas','informe_tecnico','presentacion_ejecutiva','html_autonomo_entregable_12'
+          )
+          $activeComplementary = @('cotizador_pedido_parametrizado','asignacion_recurso_escaso','alternativa_procesar_o_vender')
+          $inactive = @(
+            'A06_avanzado','N5','MN02','familias_automaticas_avanzadas','SUPERIA_T18_T23','CONTABLE_interactivo','comparar_sintesis',
+            'agrupamientos_temporales','herramientas_experimentales_independientes','laboratorio','cotizacion_mixta_A03_A04','solver',
+            'perfil_economico_no_acreditado','capacidad_contractual_no_acreditada','supuestos_decisor_no_acreditados','costeo_normal_no_evaluable',
+            'tour_guiado_no_acreditado','exportacion_html_consulta_precomputada_no_acreditada'
+          )
+          foreach ($capability in @($activeMandatory + $activeComplementary + $inactive)) {
+            if (-not $indexText.Contains("'$capability'")) { throw "El manifiesto funcional no coincide con la lista positiva de index.html: $capability" }
+          }
+          $featureManifest = [ordered]@{
+            schema_version = 1
+            scope = 'MN01 · Nivel C'
+            candidate = [ordered]@{ sha = $env:REQUESTED_SHA; tree = $env:REQUESTED_TREE; branch = $env:REQUESTED_BRANCH }
+            windows_run = $env:GITHUB_RUN_ID
+            artifacts = [ordered]@{
+              exe = [ordered]@{ file='ReynaCostos.exe'; sha256=$exeSha; bytes=(Get-Item (Join-Path $dist 'ReynaCostos.exe')).Length }
+              html_app = [ordered]@{ file='index.html'; sha256=$htmlIndexSha; bytes=(Get-Item (Join-Path $dist 'index.html')).Length }
+              html_autonomo_12 = [ordered]@{ file='ac03_autonomo.html'; sha256=$htmlAutonomoSha; bytes=(Get-Item (Join-Path $dist 'ac03_autonomo.html')).Length; offline_file_uri='PASS' }
+              distribution_zip = [ordered]@{ file='ReynaCostos-Windows-x64.zip'; sha256=$zipSha; bytes=(Get-Item (Join-Path $dist 'ReynaCostos-Windows-x64.zip')).Length }
+            }
+            capabilities = [ordered]@{ active_mandatory=$activeMandatory; active_complementary_with_limits=$activeComplementary; inactive=$inactive }
+            complementary_limits = [ordered]@{
+              cotizador_pedido_parametrizado='Requiere receta disponible y datos del cliente; un resultado preliminar no abre una OT.'
+              asignacion_recurso_escaso='Una sola restricción; requiere resultado REAL, capacidad medida y demanda completa.'
+              alternativa_procesar_o_vender='Compara precios y costos declarados; no confirma precios observados ni contratos.'
+            }
+            usability_criteria = @(
+              [ordered]@{ criterion='Inicio con indicadores y alertas empresariales'; status='PARCIAL'; detail='Inicio ofrece accesos operativos; los cinco KPI están en Costos y no hay panel de alertas en Inicio.' },
+              [ordered]@{ criterion='Operaciones centradas en el registro de acontecimientos'; status='PARCIAL'; detail='El registro abre primero; el cierre MVP todavía no concilia cuentas D9 ni valida el costo integral de la orden.' },
+              [ordered]@{ criterion='Configuración y carga de modelos ABC sin programación'; status='PARCIAL'; detail='La carga se guía con plantilla Excel y el Modelo ABC muestra etapas/reglas configuradas; modificar reglas requiere editar el libro fuente.' },
+              [ordered]@{ criterion='Navegación independiente de nueve espacios y conservación de contexto'; status='PASS'; detail='Los nueve espacios se visitaron individualmente; empresa, período y síntesis se conservaron y Atrás volvió al espacio previo.' },
+              [ordered]@{ criterion='Futuro con supuestos declarados y escenarios modificables'; status='PARCIAL'; detail='La proyección estadística de seis meses y bandas P05/P50/P95 se muestran; el detalle por orden queda consultando y el supuesto no se edita en esta vista.' },
+              [ordered]@{ criterion='Diagnóstico, propuestas e impacto económico conectados'; status='PARCIAL'; detail='Relevancia y decisiones nativas están disponibles; las brechas son referencias y no generan un plan futuro presupuestado.' },
+              [ordered]@{ criterion='Exportaciones obligatorias Excel 06/07/08 y HTML autónomo 12'; status='PARCIAL'; detail='Los tres botones Excel están habilitados; las pruebas focales pasan y el HTML 12 pasa file:// offline. El smoke Windows no genera por separado los Excel 07/08.' }
+            )
+            internal_motors = 'Motores y dependencias ABC se conservan en el código; la lista positiva MN01 bloquea la experiencia de módulos diferidos.'
+            economic_limit = 'Las brechas históricas no son ahorros, impactos anuales ni pronósticos de ahorro. El impacto futuro activo se presenta como proyección de costos, ventas y margen.'
+            checks = [ordered]@{ candidate_sha_tree_manifest='PASS'; curated_source_file_hashes='PASS'; windows_smoke='PASS'; tdemo_exe_offline_acceptance='PASS'; autonomous_html_file_uri_offline='PASS'; excel_exports_06_07_08='UI_ENABLED; focal browser tests PASS; Excel 07/08 Windows generation NOT_RUN' }
+          }
+          $featureManifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dist 'MN01_MANIFESTO_FUNCIONALIDADES.json') -Encoding utf8
           $result = [ordered]@{
             repository = 'patrickpaucara-eng/sistema-costos-consolidado'
             candidate_repository = 'patrickpaucara-eng/sistema-costos-reyna'
@@ -457,6 +508,7 @@ jobs:
             }
             exe = [ordered]@{ file = 'ReynaCostos.exe'; sha256 = $exeSha; bytes = (Get-Item (Join-Path $dist 'ReynaCostos.exe')).Length }
             distribution_zip = [ordered]@{ file = 'ReynaCostos-Windows-x64.zip'; sha256 = $zipSha; bytes = (Get-Item (Join-Path $dist 'ReynaCostos-Windows-x64.zip')).Length }
+            functionality_manifest = 'MN01_MANIFESTO_FUNCIONALIDADES.json'
             html = @(
               [ordered]@{ file='index.html'; role='local application UI'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist 'index.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist 'index.html')).Length },
               [ordered]@{ file='ac03_autonomo.html'; role='standalone autonomous application HTML; file:// offline TDEMO PASS'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist 'ac03_autonomo.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist 'ac03_autonomo.html')).Length },
@@ -519,7 +571,7 @@ jobs:
           gh release create "$RELEASE_TAG" \
             dist/ReynaCostos-Windows-x64.zip dist/ReynaCostos.exe \
             dist/index.html dist/ac03_autonomo.html dist/08_PRESENTACION_EJECUTIVA.html \
-            dist/BUILD_RESULT.json dist/SHA256SUMS.txt dist/build-windows.log dist/reyna-*.log \
+            dist/BUILD_RESULT.json dist/MN01_MANIFESTO_FUNCIONALIDADES.json dist/SHA256SUMS.txt dist/build-windows.log dist/reyna-*.log \
             dist/tdemo-source.log dist/tdemo-source.xml dist/tdemo-exe.log \
             dist/ac03-file-uri.log dist/ac03-file-uri-result.json dist/EXE_TDEMO_RESULT.json \
             --repo patrickpaucara-eng/sistema-costos-consolidado \
