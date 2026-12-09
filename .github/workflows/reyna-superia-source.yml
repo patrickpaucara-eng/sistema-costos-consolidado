@@ -24,7 +24,7 @@ jobs:
           repo=patrickpaucara-eng/sistema-costos-reyna
           commit=3a37622779b3f7d212b7e18524b7bed37a3dc9ad
           archive=REYNA_MN01_FUENTE_WINDOWS_C0_3A376227_20261208.zip
-          gh api "repos/$repo/contents/docs/entrega/emergencia_mn01/$archive?ref=990e29271335d026294148601de4801c6971851d" -H 'Accept: application/vnd.github.raw+json' > "$archive"
+          curl --fail --silent --show-error --location -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github.raw+json' -o "$archive" "https://api.github.com/repos/$repo/contents/docs/entrega/emergencia_mn01/$archive?ref=990e29271335d026294148601de4801c6971851d"
           echo "3dfaf395c8433b27b89117849093953c63a06a8d31a60da8bf7680f8ed929e00  $archive" | sha256sum -c
           gh auth setup-git >/dev/null
           mkdir reyna-exact
