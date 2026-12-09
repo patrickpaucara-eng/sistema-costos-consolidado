@@ -2,13 +2,13 @@
   "candidate_commit": "822a2ba6bc51790619f5e044e97bec998809c8f1",
   "candidate_tree": "550b8033be5136b013298cba2e719aeb47945ca3",
   "candidate_branch": "auditoria/mn01-cierre-rutas-20261209",
-  "source_files": 310,
-  "source_bytes": 59956773,
+  "source_files": 311,
+  "source_bytes": 59966971,
   "archive": "REYNA_MN01_WIN_SOURCES_822a2ba.zip",
-  "archive_bytes": 33595162,
-  "archive_sha256": "7066aeef99a578521f78d41671d07817dcd12a13f2700f9536faa4a1523b5066",
+  "archive_bytes": 33599488,
+  "archive_sha256": "c3dcdf75b2b1da65335cdb5425cb407f3425fc47bbd61ffd86dcbe04fd265868",
   "private_business_data": "Excluidos datos empresariales privados, libros Frenosa, resultados reales exportados, Datos_Iniciales.xlsx y credenciales. Incluye TDEMO/Ensambladora sintéticos y fixtures metodológicos.",
   "exe_sha256": null,
   "windows_build": "PENDIENTE_WINDOWS",
-  "source_package_manifest_sha256": "a751741306016c2650448bc5210293a184aadd1cf3cbf48c2ed144d18e46945d"
+  "source_package_manifest_sha256": "c18c0da5ee656d431af647cab58ebe969b1d81d7bda32cb9293ff373d293a327"
 }

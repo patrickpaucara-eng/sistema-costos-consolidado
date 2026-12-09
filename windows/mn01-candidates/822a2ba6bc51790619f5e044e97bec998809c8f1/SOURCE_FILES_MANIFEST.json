@@ -1816,6 +1816,12 @@
       "git_blob": "3813826899f05e0693a83f5170268d80b17e3979"
     },
     {
+      "path": "tools/mapa_b/spec.py",
+      "bytes": 10198,
+      "sha256": "9495282c237e215ecc4c5e46cee0a1f389d1bff1fe2e2b5f113af631fd6f5fcc",
+      "git_blob": "9768280d8e8f276390b0d1f71485d782c485e7c8"
+    },
+    {
       "path": "tools/windows/INICIO.txt",
       "bytes": 1880,
       "sha256": "e120dc65c963bf90eba35c3c2e5b445ab374c78a48821f3fc21e204e5999f520",

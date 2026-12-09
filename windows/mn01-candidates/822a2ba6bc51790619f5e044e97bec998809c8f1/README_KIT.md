@@ -4,9 +4,9 @@
 - Árbol: `550b8033be5136b013298cba2e719aeb47945ca3`
 - Rama autorizada: `auditoria/mn01-cierre-rutas-20261209`
 - Fuente: snapshot exacto del commit candidato.
-- Archivos fuente/soporte: 310 (59956773 bytes sin comprimir).
-- ZIP: `REYNA_MN01_WIN_SOURCES_822a2ba.zip` — SHA-256 `7066aeef99a578521f78d41671d07817dcd12a13f2700f9536faa4a1523b5066`.
-- Construcción Windows: pendiente de ejecutar en el workflow autorizado.
+- Archivos fuente/soporte: 311 (59966971 bytes sin comprimir).
+- ZIP: `REYNA_MN01_WIN_SOURCES_822a2ba.zip` — SHA-256 `c3dcdf75b2b1da65335cdb5425cb407f3425fc47bbd61ffd86dcbe04fd265868`.
+- Incluye la especificación canónica `tools/mapa_b/spec.py` exigida al cargar planeamiento en el EXE. Construcción Windows: pendiente de ejecutar en el workflow autorizado.
 
 ## Curación y privacidad
 
