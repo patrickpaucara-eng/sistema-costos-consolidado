@@ -1,0 +1,12 @@
+{
+  "commit": "822a2ba6bc51790619f5e044e97bec998809c8f1",
+  "tree": "550b8033be5136b013298cba2e719aeb47945ca3",
+  "branch": "auditoria/mn01-cierre-rutas-20261209",
+  "source_snapshot_commit": "822a2ba6bc51790619f5e044e97bec998809c8f1",
+  "source_snapshot_tree": "550b8033be5136b013298cba2e719aeb47945ca3",
+  "source_archive": "REYNA_MN01_WIN_SOURCES_822a2ba.zip",
+  "source_archive_sha256": "7066aeef99a578521f78d41671d07817dcd12a13f2700f9536faa4a1523b5066",
+  "source_scope": "Kit de fuentes curado desde el árbol exacto autorizado; código y herramientas del candidato, datos sintéticos TDEMO/Ensambladora; excluye datos empresariales privados, Frenosa, resultados reales y credenciales. Incluye marcador vacío datos/.keep del kit previo.",
+  "exe_sha256": null,
+  "build_status": "PENDIENTE_WINDOWS"
+}
