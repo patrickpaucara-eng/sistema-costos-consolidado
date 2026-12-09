@@ -117,6 +117,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "pip check falló en el entorno del smoke." }
           $wrapper = Join-Path $env:RUNNER_TEMP "build_keep_temp.py"
           $wrapperSource = @'
+          import os
           import runpy
           import sys
           import tempfile
@@ -126,7 +127,8 @@ jobs:
                   if getattr(self, "_finalizer", None) is not None:
                       self._finalizer.detach()
           
-          target = sys.argv[1]
+          target = os.path.abspath(sys.argv[1])
+          sys.path.insert(0, os.path.dirname(target))
           sys.argv = [target]
           tempfile.TemporaryDirectory = KeepTempDirectory
           runpy.run_path(target, run_name="__main__")
