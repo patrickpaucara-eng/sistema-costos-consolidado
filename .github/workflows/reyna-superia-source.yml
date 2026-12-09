@@ -1,0 +1,74 @@
+name: REYNA - Prepare private Linux fabrication sources
+on:
+  push:
+    branches:
+      - build/reyna-mn01-windows-20261208
+    paths:
+      - '.github/workflows/reyna-superia-source.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/build/reyna-mn01-windows-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Retrieve pinned source and test inputs privately
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.REYNA_BUILD_TOKEN }}
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          repo=patrickpaucara-eng/sistema-costos-reyna
+          commit=3a37622779b3f7d212b7e18524b7bed37a3dc9ad
+          archive=REYNA_MN01_FUENTE_WINDOWS_C0_3A376227_20261208.zip
+          gh api "repos/$repo/contents/docs/entrega/emergencia_mn01/$archive?ref=990e29271335d026294148601de4801c6971851d" -H 'Accept: application/vnd.github.raw+json' > "$archive"
+          echo "3dfaf395c8433b27b89117849093953c63a06a8d31a60da8bf7680f8ed929e00  $archive" | sha256sum -c
+          gh auth setup-git >/dev/null
+          mkdir reyna-exact
+          cd reyna-exact
+          git init -q
+          git remote add origin "https://github.com/$repo.git"
+          git config core.autocrlf false
+          git sparse-checkout init --cone
+          git sparse-checkout set src tests tools casos datos fuente docs/planeamiento/fuentes docs/planeamiento/plantillas >/dev/null 2>&1
+          git fetch -q --depth=1 --filter=blob:none origin "$commit" >"$RUNNER_TEMP/git-fetch.log" 2>&1
+          git checkout -q --detach FETCH_HEAD >"$RUNNER_TEMP/git-checkout.log" 2>&1
+          test "$(git rev-parse HEAD)" = "$commit"
+          test "$(git rev-parse 'HEAD^{tree}')" = be180a032b445ca1b9c16ec39cb3db7e05fad315
+          python - <<'PY'
+          import hashlib,json,os,pathlib,subprocess,zipfile,stat
+          root=pathlib.Path.cwd()
+          temp=pathlib.Path(os.environ['RUNNER_TEMP'])
+          orig=temp/'REYNA_MN01_FUENTE_WINDOWS_C0_3A376227_20261208.zip'
+          target=temp/'REYNA_SUPERIA_FUENTES_C0_3A376227.zip'
+          entries=[]
+          with zipfile.ZipFile(orig) as z:
+              assert z.testzip() is None
+              existing={i.filename:i for i in z.infolist() if not i.is_dir()}
+          paths=subprocess.check_output(['git','ls-tree','-rz','HEAD']).split(b'\0')
+          with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+              z.write(orig,orig.name)
+              for rec in paths:
+                  if not rec: continue
+                  meta,rawpath=rec.split(b'\t',1)
+                  mode,kind,blob=meta.decode().split()
+                  rel=rawpath.decode()
+                  if kind!='blob' or mode not in ('100644','100755'): continue
+                  if not (rel.startswith(('src/','tests/','tools/','casos/','datos/','fuente/','docs/planeamiento/fuentes/','docs/planeamiento/plantillas/')) or rel in ('pyproject.toml','README.md')): continue
+                  if rel in existing: continue
+                  p=root/rel
+                  if not p.is_file() or p.is_symlink(): raise RuntimeError('Sparse source input unavailable')
+                  b=p.read_bytes()
+                  assert hashlib.sha1(('blob %d\0'%len(b)).encode()+b).hexdigest()==blob
+                  z.writestr('OVERLAY/'+rel,b)
+                  entries.append(dict(path=rel,blob_git=blob,sha256=hashlib.sha256(b).hexdigest(),bytes=len(b)))
+              z.writestr('MANIFIESTO_OVERLAY.json',json.dumps(dict(commit='3a37622779b3f7d212b7e18524b7bed37a3dc9ad',tree='be180a032b445ca1b9c16ec39cb3db7e05fad315',base_sha256='3dfaf395c8433b27b89117849093953c63a06a8d31a60da8bf7680f8ed929e00',alcance='Archivos omitidos de directorios seleccionados; no todo el historial ni todos los documentos; no se ejecutaron pruebas.',files=entries),indent=2))
+          with zipfile.ZipFile(target) as z: assert z.testzip() is None
+          print('Private source package CRC verified; overlay files:',len(entries))
+          PY
+          cd "$RUNNER_TEMP"
+          gh release create "superia-source-3a376227-$GITHUB_RUN_ID" --repo "$repo" --target "$commit" --draft --title "SUPERIA source and regression inputs 3a376227" --notes "Exact original source archive plus Git-blob-verified overlay in selected directories. No tests executed; no product changes. Review private data before transfer." REYNA_SUPERIA_FUENTES_C0_3A376227.zip
+          echo 'Source package receipt private.'
