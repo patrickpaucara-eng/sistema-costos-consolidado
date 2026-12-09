@@ -1,0 +1,25 @@
+name: REYNA MN01 - Windows runner preflight
+on:
+  push:
+    branches:
+      - build/reyna-mn01-windows-20261208
+    paths:
+      - '.github/workflows/reyna-mn01-windows-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/build/reyna-mn01-windows-20261208'
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Verify hosted Windows x64
+        shell: pwsh
+        run: |
+          if (-not [Environment]::Is64BitOperatingSystem) { throw "Expected x64" }
+          Write-Output "Hosted Windows x64 runner operational"
+          Write-Output ([Environment]::OSVersion.VersionString)
+          Get-Command python -ErrorAction Stop | Select-Object -ExpandProperty Name
+          python --version
+          Write-Output "Preflight only: no private sources or binaries transferred."
