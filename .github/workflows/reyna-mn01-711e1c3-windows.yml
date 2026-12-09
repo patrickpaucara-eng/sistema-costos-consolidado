@@ -31,11 +31,11 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 0
+          fetch-depth: 2
           sparse-checkout: |
-            .github/workflows/reyna-mn01-711e1c3-windows.yml
-            windows/mn01-candidate-711e1c3
-          sparse-checkout-cone-mode: true
+            /.github/workflows/reyna-mn01-711e1c3-windows.yml
+            /windows/mn01-candidate-711e1c3/
+          sparse-checkout-cone-mode: false
 
       - name: Verify candidate identity, hashes, privacy, and ancestry
         shell: pwsh
@@ -50,11 +50,24 @@ jobs:
           $archive = Join-Path $kit $env:SOURCE_ARCHIVE
           $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($actual -ne $env:SOURCE_ARCHIVE_SHA256 -or $actual -ne $manifest.archive_sha256) { throw "SHA-256 del ZIP de fuentes no coincide." }
+          function Get-CanonicalHash($Path) {
+            $extension = [IO.Path]::GetExtension($Path).ToLowerInvariant()
+            if ($extension -in @(".json",".md",".txt")) {
+              $text = [IO.File]::ReadAllText($Path)
+              $bytes = [Text.UTF8Encoding]::new($false).GetBytes($text.Replace("`r`n","`n"))
+              $algorithm = [Security.Cryptography.SHA256]::Create()
+              try { $digest = $algorithm.ComputeHash($bytes) } finally { $algorithm.Dispose() }
+              return [BitConverter]::ToString($digest).Replace("-","").ToLowerInvariant()
+            }
+            return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant()
+          }
           foreach ($line in (Get-Content (Join-Path $kit "SHA256SUMS.txt"))) {
             if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { throw "Línea SHA256SUMS inválida." }
-            $file = Join-Path $kit $Matches[2]
-            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
-            if ($hash -ne $Matches[1]) { throw "Hash no coincide: $($Matches[2])" }
+            $expectedHash = $Matches[1]
+            $relativePath = $Matches[2]
+            $file = Join-Path $kit $relativePath
+            $hash = Get-CanonicalHash -Path $file
+            if ($hash -ne $expectedHash) { throw "Hash no coincide: $relativePath" }
           }
           git merge-base --is-ancestor $env:KIT_BASE_COMMIT $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw "El commit de distribución no desciende de la base curada autorizada." }
@@ -67,7 +80,7 @@ jobs:
             foreach ($entry in $zip.Entries) {
               $name = $entry.FullName.Replace('\', '/')
               if ($name.StartsWith('/') -or $name -match '(^|/)\.\.(/|$)' -or $name -match '^[A-Za-z]:') { throw "Ruta insegura en ZIP: $name" }
-              if ($name -match '(?i)(^|/)(\.env(?:\.[^/]*)?|credentials?(?:\.[^/]*)?|secrets?(?:\.[^/]*)?|[^/]*private[^/]*key[^/]*)(/|$)' -or $name -match '(?i)(^|/)(Datos_Iniciales\.xlsx|Frenosa)(/|$)') { throw "Nombre privado/no permitido en ZIP: $name" }
+              if ($name -match '(?i)(^|/)(\.env(?:\.[^/]*)?|credentials?(?:\.[^/]*)?|secrets?(?:\.[^/]*)?|[^/]*private[^/]*key[^/]*)(/|$)' -or $name -match '(?i)(Datos_Iniciales\.xlsx|Frenosa)') { throw "Nombre privado/no permitido en ZIP: $name" }
               $count++
             }
             if ($count -lt 200) { throw "El ZIP de fuentes está incompleto: $count entradas." }
@@ -114,6 +127,12 @@ jobs:
           $zip = [System.IO.Compression.ZipFile]::OpenRead($portable)
           try { $actual = @($zip.Entries | ForEach-Object { $_.FullName } | Sort-Object) } finally { $zip.Dispose() }
           if (Compare-Object $expected $actual) { throw "El ZIP de distribución no contiene exactamente EXE, HTML, instrucciones y sumas esperadas." }
+          foreach ($name in @("index.html","ac03_autonomo.html")) {
+            $builtHash = (Get-FileHash -LiteralPath (Join-Path $package $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+            $sourcePath = Join-Path $source "src/reyna_local/web/$name"
+            $sourceHash = (Get-FileHash -LiteralPath $sourcePath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($builtHash -ne $sourceHash) { throw "El HTML del paquete difiere del origen: $name" }
+          }
           foreach ($line in (Get-Content (Join-Path $package "SHA256SUMS.txt"))) {
             if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { throw "SHA256SUMS del paquete inválido." }
             $path = Join-Path $package $Matches[2]
@@ -187,20 +206,21 @@ jobs:
           $ErrorActionPreference = "Stop"
           $tag = "mn01-win-711e1c3-backup-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
           $notesPath = Join-Path $env:RUNNER_TEMP "RELEASE_NOTES.md"
-          @"
-          # REYNA MN01 — Respaldo Windows
-
-          Candidato: `$env:CANDIDATE_COMMIT`
-          Árbol del candidato: `$env:CANDIDATE_TREE`
-          Commit público de distribución: `$env:GITHUB_SHA`
-          SHA-256 del EXE: `$env:EXE_SHA`
-          SHA-256 del ZIP listo para ejecutar: `$env:ZIP_SHA`
-
-          Compilado en Windows Server 2022 x64 con CPython 3.12.10 y dependencias fijadas por SHA-256. El smoke incorporado comprobó el arranque local sin red, el servicio HTTP, demo sintética, cálculo REAL/CONTABLE, CBC empaquetado, exportación, persistencia al reabrir y cierre.
-
-          El ZIP incluye el HTML autónomo. Esta publicación acredita que está incluido y que el smoke funcional del EXE pasó; no afirma una prueba de navegador independiente del HTML autónomo ni aceptación humana.
-          "@ | Set-Content -Encoding utf8 $notesPath
+          $notes = @(
+            "# REYNA MN01 — Respaldo Windows"
+            ""
+            "Candidato: $($env:CANDIDATE_COMMIT)"
+            "Árbol del candidato: $($env:CANDIDATE_TREE)"
+            "Commit público de distribución: $($env:GITHUB_SHA)"
+            "SHA-256 del EXE: $($env:EXE_SHA)"
+            "SHA-256 del ZIP listo para ejecutar: $($env:ZIP_SHA)"
+            ""
+            "Compilado en Windows Server 2022 x64 con CPython 3.12.10 y dependencias fijadas por SHA-256. El smoke incorporado comprobó el arranque local sin red, el servicio HTTP, demo sintética, cálculo REAL/CONTABLE, CBC empaquetado, exportación, persistencia al reabrir y cierre."
+            ""
+            "El ZIP incluye el HTML autónomo. Esta publicación acredita que está incluido y que el smoke funcional del EXE pasó; no afirma una prueba de navegador independiente del HTML autónomo ni aceptación humana."
+          ) -join [Environment]::NewLine
+          [IO.File]::WriteAllText($notesPath,$notes + [Environment]::NewLine,[Text.UTF8Encoding]::new($false))
           $assets = @($env:EXE_PATH,$env:ZIP_PATH,$env:RESULT_PATH,$env:SUMS_PATH)
-          $args = @("release","create",$tag) + $assets + @("--repo","patrickpaucara-eng/sistema-costos-consolidado","--title","REYNA MN01 Windows · respaldo 711e1c3","--notes-file",$notesPath,"--target",$env:GITHUB_SHA,"--prerelease")
-          & gh @args
+          $releaseArgs = @("release","create",$tag) + $assets + @("--repo","patrickpaucara-eng/sistema-costos-consolidado","--title","REYNA MN01 Windows · respaldo 711e1c3","--notes-file",$notesPath,"--target",$env:GITHUB_SHA,"--prerelease")
+          & gh @releaseArgs
           if ($LASTEXITCODE -ne 0) { throw "No se pudo publicar el release público." }
