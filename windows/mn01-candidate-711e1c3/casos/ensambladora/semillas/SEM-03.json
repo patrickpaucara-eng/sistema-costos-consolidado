@@ -1,0 +1,15 @@
+{
+  "precio_insumo": 1,
+  "horas": 1,
+  "capacidad": 1,
+  "pedido_extra": 3,
+  "caja_inicial": 5000,
+  "caja_min": 500,
+  "cobranza_inmediata": 1,
+  "proyectos": [],
+  "presupuesto": 0,
+  "horas_proyectos": 0,
+  "id": "SEM-03",
+  "semilla": 2026120103,
+  "nombre": "Pedido extraordinario"
+}

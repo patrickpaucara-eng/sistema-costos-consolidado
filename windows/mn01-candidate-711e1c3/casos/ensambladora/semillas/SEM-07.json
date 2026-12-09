@@ -1,0 +1,15 @@
+{
+  "precio_insumo": 1.25,
+  "horas": 1.25,
+  "capacidad": 0.03,
+  "pedido_extra": 3,
+  "caja_inicial": 1500,
+  "caja_min": 500,
+  "cobranza_inmediata": 0.2,
+  "proyectos": [],
+  "presupuesto": 0,
+  "horas_proyectos": 0,
+  "id": "SEM-07",
+  "semilla": 2026120107,
+  "nombre": "Crisis combinada"
+}

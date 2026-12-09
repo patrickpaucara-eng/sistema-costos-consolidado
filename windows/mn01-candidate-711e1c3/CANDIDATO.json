@@ -1,0 +1,13 @@
+{
+  "commit": "711e1c35e76156852f2d47a00ca1011f4d6c5a6b",
+  "tree": "e0ae280dd6a3bd990d8a50d60d825b48b2003dc5",
+  "branch": "consolidacion/mn01-t17-20261209",
+  "source_snapshot_commit": "711e1c35e76156852f2d47a00ca1011f4d6c5a6b",
+  "source_snapshot_tree": "e0ae280dd6a3bd990d8a50d60d825b48b2003dc5",
+  "source_archive": "REYNA_MN01_WIN_SOURCES_711e1c3.zip",
+  "source_archive_sha256": "a567a69d00ec789aaf3c5f1e5cda240bed8a46bb9b1c8b248e11d1668a764e34",
+  "source_scope": "Fuentes curadas verificadas contra este commit; excludes libros/resultados de negocio, Datos_Iniciales.xlsx, credenciales y fuentes privadas. El fixture histórico se mapea únicamente a la copia sintética de Ensambladora.",
+  "application_entry_sha256": "a30a1817991955e2ec64fc9175555b365275a6d1353031b6a876288b59f655a4",
+  "exe_sha256": null,
+  "build_status": "PENDIENTE_WINDOWS"
+}

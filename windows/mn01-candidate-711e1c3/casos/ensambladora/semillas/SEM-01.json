@@ -1,0 +1,15 @@
+{
+  "precio_insumo": 1,
+  "horas": 1,
+  "capacidad": 0.03,
+  "pedido_extra": 0,
+  "caja_inicial": 5000,
+  "caja_min": 500,
+  "cobranza_inmediata": 1,
+  "proyectos": [],
+  "presupuesto": 0,
+  "horas_proyectos": 0,
+  "id": "SEM-01",
+  "semilla": 2026120101,
+  "nombre": "Avería de máquina"
+}

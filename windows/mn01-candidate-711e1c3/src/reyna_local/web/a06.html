@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REYNA · Inteligencia financiera A06</title>
+<style>
+:root{font:15px system-ui;color:#142e34;background:#eef3f4}body{max-width:1450px;margin:auto;padding:1.4rem}h1,h2,h3{color:#163d43}section{background:#fff;border:1px solid #d6e4e5;border-radius:12px;padding:1.2rem;margin:1rem 0}label{display:inline-flex;flex-direction:column;gap:4px;margin:.35rem;font-weight:600}input,select,button{font:inherit;padding:.5rem;border:1px solid #b9cbce;border-radius:7px;background:white;color:inherit}button{background:#116b61;color:#fff;cursor:pointer;margin:.3rem}button:disabled{opacity:.55;cursor:wait}a{color:#116b61}table{border-collapse:collapse;font-size:.88rem}td,th{padding:.35rem;border:1px solid #d6e4e5;text-align:right;white-space:nowrap}th{background:#eef3f4}td input{width:108px}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff}div.scroll{overflow:auto;max-width:100%}details{margin:.75rem 0;border:1px solid #d6e4e5;padding:.6rem;border-radius:7px}summary{font-weight:650;cursor:pointer}#estado{white-space:pre-wrap;min-height:1.5em;font-weight:600}pre{white-space:pre-wrap}small{color:#52686e}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #207f73}footer{font-size:.9rem}
+</style><style>
+:root{--reyna-rail:#112d33;--reyna-ink:#142e34;--reyna-green:#116b61;--reyna-line:#d8e3e5}
+header.reyna-header,header.reyna-page-header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;min-height:54px;padding:6px clamp(10px,1.5vw,22px);background:var(--reyna-rail);color:#fff;box-shadow:0 2px 8px #142e3418}
+.reyna-brand{display:flex;align-items:center;gap:8px;flex:0 0 auto;color:#fff!important;text-decoration:none;letter-spacing:.08em}
+.reyna-mark{display:grid;place-items:center;width:31px;height:31px;border:1px solid #72b9ab;border-radius:8px;color:#c5e6df;font-weight:750}
+.reyna-nav{display:flex;align-items:center;gap:4px;min-width:0;overflow:auto;scrollbar-width:thin}
+.reyna-nav a{flex:0 0 auto;padding:7px 9px;border-radius:7px;color:#d9e7e8!important;text-decoration:none;font-size:.82rem}
+.reyna-nav a:hover,.reyna-nav a:focus-visible{background:#22454c}
+.reyna-page-context{margin-left:auto;color:#c5e6df;font-size:.75rem;white-space:nowrap}
+@media(max-width:720px){header.reyna-header,header.reyna-page-header{flex-wrap:wrap;gap:5px;padding:6px 8px}.reyna-nav{order:3;flex:1 1 100%}.reyna-nav a{padding:6px 7px;font-size:.76rem}.reyna-page-context{margin-left:auto}}
+</style><style>body{max-width:none;margin:0;padding:0}body>h1,body>p,body>section,body>footer{max-width:1450px;margin-inline:auto;padding-inline:clamp(10px,1.6vw,24px)}body>section{width:calc(100% - 16px);padding:clamp(10px,1.5vw,18px);margin-block:8px}body>h1{padding-top:12px}</style>
+<header class="reyna-header"><a class="reyna-brand" href="/" aria-label="REYNA, volver al sistema"><span class="reyna-mark" aria-hidden="true">R</span><strong>REYNA</strong></a><nav class="reyna-nav" aria-label="Navegación REYNA"><a href="/">Costos y operaciones</a><a href="/a06" aria-current="page">Inteligencia financiera</a><a href="/ac02">Planeamiento AC02</a></nav><span class="reyna-page-context">MN01 · A06</span></header><h1>Inteligencia financiera y autonomía</h1>
+<p>Escenarios declarados de seis meses sobre una proyección sellada. No se registran hechos REAL ni se autorizan operaciones.</p>
+<section><h2>1. Empresa y proyección</h2>
+<label>Empresa<select id="empresa"></select></label><label>Corte<input id="corte" type="month"></label>
+<button id="preparar">Preparar proyección</button><label>Revisión histórica (vacío: última)<input id="revision" type="number" min="1" step="1"></label><button id="consultar">Consultar escenario guardado</button>
+<p id="estado" role="status" aria-live="polite"></p><div id="proyeccion" class="scroll"></div>
+</section>
+<section id="editor" hidden><h2>2. Supuestos y alternativas</h2><p>Campos vacíos = desconocidos. Declare cero solo si corresponde. Importes en moneda del libro, proporciones entre 0 y 1. Cobro/pago de pendientes al mes siguiente. El interés y otros ingresos/egresos se declaran fuera del margen nativo. Depreciación base incluida en el costo proyectado.</p>
+<div id="cabecera"></div><h3>Apertura y política</h3><div id="apertura"></div><div id="politica"></div>
+<h3>Base mensual — debe conciliar el costo de la proyección</h3><div id="base" class="scroll"></div>
+<h3>Alternativas excluyentes</h3><p>Se comparan BASE, ESTRES y OPTIMISTA. El motor nativo de cartera no suma alternativas mutuamente excluyentes.</p><div id="alternativas"></div><button id="agregar">Agregar alternativa</button>
+<div><button id="guardar">Evaluar y guardar revisión</button><button id="guardarjson">Descargar supuestos JSON</button><label>Importar supuestos JSON<input type="file" id="cargarjson" accept=".json,application/json"></label></div>
+</section>
+<section id="salida" hidden><h2>3. Decisión y resultados</h2><p id="decision"></p><div id="comparacion" class="scroll"></div><div id="detalle"></div><button data-fmt="xlsx">Excel</button><button data-fmt="html">HTML</button><button data-fmt="docx">Word</button></section>
+<footer>IR mensual simplificado, sin pérdidas ni diferidos. VAN parcial de flujo libre sin financiación de seis meses, sin valor terminal. Las bandas nativas no son una probabilidad conjunta de escenarios.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), node=(t,v)=>{const e=document.createElement(t);if(v!==undefined)e.textContent=v;return e};
+const ESC=["BASE","ESTRES","OPTIMISTA"];
+let info=null,doc=null,scope=null,rev=0,last=null,busy=false;
+const labels={cxc:"CxC",cxp:"CxP",ir_pagar:"IR por pagar",caja:"Caja",activo_neto:"Activo neto",deuda:"Deuda",inventario:"Inventario",tasa_descuento_mes:"Tasa descuento mensual",ir_tasa:"Tasa IR",caja_minima:"Caja mínima",presupuesto_capex:"Presupuesto CAPEX",horas_total:"Horas disponibles (6 meses)",pago_contado:"Fracción pago contado",cobro_contado:"Fracción cobro contado",ir_contado:"Fracción IR contado",otros_efectivo:"Otros costos efectivos",depreciacion_extra:"Depreciación incremental",plazo_conforme:"Cumple plazo",calidad_minima:"Calidad mínima"};
+const label=k=>labels[k]||k.replaceAll("_"," ");
+async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok){let j=await r.json();throw Error(j.error||j.mensaje||"Error HTTP "+r.status)}return r}
+async function rpc(body){return (await api("/api/a06/escenario",body)).json()}
+function actual(){const empresa=$("empresa").value,corte=$("corte").value;if(!empresa||!corte)throw Error("Seleccione empresa y corte.");return {empresa,corte}}
+function checkScope(){const a=actual();if(!scope||a.empresa!==scope.empresa||a.corte!==scope.corte)throw Error("Prepare de nuevo la empresa y el corte seleccionados.")}
+function act(fn){return async()=>{if(busy)return;busy=true;document.querySelectorAll("button").forEach(b=>b.disabled=true);$("estado").textContent="Procesando…";try{await fn()}catch(e){$("estado").textContent=e.message}finally{busy=false;document.querySelectorAll("button").forEach(b=>b.disabled=false)}}}
+function control(parent,obj,k,t="number"){
+ const l=node("label",label(k)), e=node("input");e.type=t;if(t==="number")e.step="any";
+ e.value=obj[k]??"";e.addEventListener("input",()=>{obj[k]=t==="number"?(e.value===""?null:e.valueAsNumber):e.value});
+ l.append(e);parent.append(l);return e
+}
+function tabla(parent,rows,keys=null){
+ parent.replaceChildren();if(!rows.length){parent.textContent="Sin datos";return}
+ keys=keys||Object.keys(rows[0]);const t=node("table"),head=node("tr");keys.forEach(k=>head.append(node("th",label(k))));t.append(head);
+ for(const r of rows){const tr=node("tr");for(const k of keys){const v=r[k];tr.append(node("td",v==null?"No disponible":Array.isArray(v)?v.join("; "):typeof v==="number"?v.toLocaleString("es-PE",{maximumFractionDigits:4}):String(v)))}t.append(tr)}parent.append(t)
+}
+function editarTabla(parent,rows){parent.replaceChildren();const keys=["periodo",...Object.keys(rows[0]).filter(k=>k!=="periodo")];const t=node("table"),head=node("tr");keys.forEach(k=>head.append(node("th",label(k))));t.append(head);
+ for(const row of rows){const tr=node("tr");for(const k of keys){const td=node("td");if(k==="periodo"){td.textContent=row[k]}else if(k==="plazo_conforme"){const e=node("select");for(const [v,txt] of [["","—"],["true","Sí"],["false","No"]]){const o=node("option",txt);o.value=v;e.append(o)}e.value=row[k]===null?"":String(row[k]);e.setAttribute("aria-label",k+" "+row.periodo);e.onchange=()=>row[k]=e.value===""?null:e.value==="true";td.append(e)}else{const e=node("input");e.type="number";e.step="any";e.value=row[k]??"";e.setAttribute("aria-label",label(k)+" "+row.periodo);e.oninput=()=>row[k]=e.value===""?null:e.valueAsNumber;td.append(e)}tr.append(td)}t.append(tr)}parent.append(t)}
+function copiarBase(a){for(const esc of ESC)for(let i=0;i<6;i++){let f=a.escenarios[esc][i],b=doc.base[i];for(const k of Object.keys(f))if(k in b&&k!=="periodo")f[k]=b[k];for(const k of ["control","implementacion","depreciacion_extra"])f[k]=0}render()}
+function render(){
+ $("editor").hidden=false;$("cabecera").replaceChildren();control($("cabecera"),doc,"fuente","text");
+ for(const k of ["apertura","politica"]){$(k).replaceChildren();for(const field of Object.keys(doc[k]))control($(k),doc[k],field)}
+ editarTabla($("base"),doc.base);$("alternativas").replaceChildren();
+ doc.alternativas.forEach((a,i)=>{
+ const panel=node("details"),title=node("summary","Alternativa "+(i+1)+": "+a.id);panel.open=true;panel.append(title);
+ control(panel,a,"id","text");control(panel,a,"fuente","text");control(panel,a,"inversion_inicial");
+ const l=node("label","Propuesta publicada"),sel=node("select");const empty=node("option","Seleccione");empty.value="";sel.append(empty);
+ for(const p of info.propuestas){const o=node("option",p.codigo+" · "+(p.descripcion||""));o.value=p.codigo;sel.append(o)}
+ sel.value=a.propuesta;sel.onchange=()=>a.propuesta=sel.value;l.append(sel);panel.append(l);
+ const copy=node("button","Copiar supuestos base y declarar sin incremento de control/depreciación");copy.onclick=()=>copiarBase(a);panel.append(copy);
+ if(doc.alternativas.length>1){const del=node("button","Eliminar alternativa");del.onclick=()=>{doc.alternativas.splice(i,1);render()};panel.append(del)}
+ for(const esc of ESC){const d=node("details"),ss=node("summary",esc),box=node("div");box.className="scroll";d.append(ss,box);editarTabla(box,a.escenarios[esc]);panel.append(d)}$("alternativas").append(panel)
+ })
+}
+function mostrar(reg){
+ last={...scope,revision:reg.revision};const r=reg.resultado;$("salida").hidden=false;$("detalle").replaceChildren();
+ if(r.schema!=="REYNA_A06_INTEGRAL_v1"){$("decision").textContent="Versión anterior; consulte su exportación Excel/HTML.";tabla($("comparacion"),Object.entries(r.escenarios).map(([esc,z])=>({esc,delta_margen:z.delta_margen,delta_caja:z.delta_caja,motivos:z.motivos})));return}
+ $("decision").textContent=r.decision.estado+" · "+r.decision.motivo+" · Selección: "+(r.decision.seleccion||[]).join(", ")+" · Revisión "+reg.revision+" · No autorizable.";
+ let resumen=[];for(const [a,v] of Object.entries(r.alternativas))for(const [esc,z] of Object.entries(v.escenarios)){resumen.push({alternativa:a,escenario:esc,delta_margen:z.delta_margen,delta_neto:z.delta_neto,delta_caja:z.delta_caja,delta_flujo_libre:z.delta_flujo_libre,capex:z.capex,motivos:z.motivos});const d=node("details"),s=node("summary",a+" / "+esc),b=node("div");b.className="scroll";d.append(s,b);tabla(b,z.filas);$("detalle").append(d)}
+ tabla($("comparacion"),resumen);$("detalle").prepend(node("p",r.nota));
+}
+$("preparar").onclick=act(async()=>{const a=actual();const prepared=await rpc({accion:"preparar",...a});info=prepared;scope=a;rev=info.revision;doc=structuredClone(info.plantilla);last=null;$("salida").hidden=true;tabla($("proyeccion"),info.serie);render();$("estado").textContent="Proyección vigente. Revisión actual: "+rev+". Complete supuestos."});
+$("consultar").onclick=act(async()=>{const a=actual(),num=$("revision").valueAsNumber;const q=await rpc({accion:"consultar",...a,revision:Number.isNaN(num)?null:num});scope=a;last=null;$("editor").hidden=true;mostrar(q);$("estado").textContent="Revisión "+q.revision+" recuperada."});
+$("agregar").onclick=()=>{if(doc.alternativas.length>=8)return;const a=structuredClone(info.plantilla.alternativas[0]);let i=1;while(doc.alternativas.some(x=>x.id==="ALT"+i))i++;a.id="ALT"+i;doc.alternativas.push(a);render()};
+$("guardar").onclick=act(async()=>{checkScope();const q=await rpc({accion:"registrar",...scope,documento:doc,revision:rev});rev=q.revision;mostrar(q);$("estado").textContent="Revisión "+rev+(q.repetido?" (ya registrada)":" guardada")});
+function descargar(blob,name){const u=URL.createObjectURL(blob),a=node("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$("guardarjson").onclick=()=>descargar(new Blob([JSON.stringify(doc,null,2)],{type:"application/json"}),"a06-supuestos.json");
+$("cargarjson").onchange=act(async()=>{checkScope();const f=$("cargarjson").files[0];if(!f)return;const j=JSON.parse(await f.text());if(j.schema!==info.plantilla.schema||!j.identidad||Object.keys(info.plantilla.identidad).some(k=>j.identidad[k]!==info.plantilla.identidad[k]))throw Error("Importe un documento de la proyección vigente.");doc=j;render();$("estado").textContent="Supuestos importados; el servidor validará al guardar."});
+document.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=act(async()=>{checkScope();if(!last)throw Error("Consulte o guarde una revisión.");const formato=b.dataset.fmt;const r=await api("/api/a06/informe",{...last,formato});descargar(await r.blob(),"a06-integral."+formato);$("estado").textContent="Exportación de revisión "+last.revision}));
+for(const k of ["empresa","corte"])$(k).addEventListener("change",()=>{$("editor").hidden=true;$("salida").hidden=true;$("proyeccion").replaceChildren();last=null;info=null;doc=null;scope=null});
+(async()=>{try{let j=await (await fetch("/api/libros")).json();for(const x of j.libros||j.empresas||j){let o=node("option",x.nombre||x.name||x.id);o.value=x.id;$("empresa").append(o)}}catch(e){$("estado").textContent="No se pudo cargar catálogo: "+e.message}})();
+</script></html>

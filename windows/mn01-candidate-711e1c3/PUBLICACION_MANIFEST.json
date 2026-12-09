@@ -1,0 +1,23 @@
+{
+  "candidate_commit": "711e1c35e76156852f2d47a00ca1011f4d6c5a6b",
+  "candidate_tree": "e0ae280dd6a3bd990d8a50d60d825b48b2003dc5",
+  "candidate_branch": "consolidacion/mn01-t17-20261209",
+  "source_snapshot_commit": "711e1c35e76156852f2d47a00ca1011f4d6c5a6b",
+  "source_snapshot_tree": "e0ae280dd6a3bd990d8a50d60d825b48b2003dc5",
+  "source_files": 306,
+  "source_bytes": 59443695,
+  "archive": "REYNA_MN01_WIN_SOURCES_711e1c3.zip",
+  "archive_bytes": 33160774,
+  "archive_sha256": "a567a69d00ec789aaf3c5f1e5cda240bed8a46bb9b1c8b248e11d1668a764e34",
+  "public_base": "patrickpaucara-eng/sistema-costos-consolidado@6fb639268d2daee81496dcde11bf010769dfb262",
+  "public_branch_base_commit": "70499e79ecf9fba93cc779d4d7b46e0e0b827646",
+  "candidate_runtime_deltas_since_5a109b2": [
+    "src/reyna_local/web/index.html"
+  ],
+  "candidate_entry_sha256": "a30a1817991955e2ec64fc9175555b365275a6d1353031b6a876288b59f655a4",
+  "linux_regression": "PASS: 6/6 guided tour checks; Chromium layout matrix and synthetic HIST-36 evidence in the private candidate",
+  "windows_build": "PENDIENTE_WINDOWS",
+  "actions": "not used",
+  "private_business_data": "excluded; synthetic Ensambladora only; historical smoke fixture verified byte-identical to casos/libros/ensambladora.xlsx",
+  "exe_sha256": null
+}

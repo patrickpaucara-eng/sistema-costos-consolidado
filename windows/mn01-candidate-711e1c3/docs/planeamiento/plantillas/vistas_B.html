@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planeamiento B · vistas de datos</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:880px;margin:2rem auto;padding:0 1rem;color:#183047;background:#f6f8fa}
+section{background:white;border:1px solid #cbd5e1;border-radius:8px;padding:1rem;margin-bottom:1rem}h1,h2{margin-top:0}dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}dd{margin:0}button{margin-right:.5rem;padding:.4rem .8rem}li{margin:.35rem 0}small{color:#475569}label{display:block;margin:.6rem 0}input,select{font:inherit;max-width:100%;padding:.3rem}button{margin:.25rem}button:disabled{opacity:.5} .acciones{display:flex;flex-wrap:wrap;gap:.25rem}table{font-size:.9rem}
+</style>
+</head>
+<body>
+<h1>Planeamiento · presupuesto maestro</h1>
+<section id="flujo-b"><h2>1. Preparar y resolver</h2><p id="flujo-estado" role="status"></p><div id="flujo-controles"></div><small>Seleccione una publicación de su empresa; la sesión y permisos los determina el servidor único.</small></section>
+<section><h2>2. Presupuesto y análisis prospectivo</h2><div id="consultas-b"></div><p id="analitica-estado" role="status"></p><div id="analitica-datos"></div><small>Consultas de lectura. Los resultados de riesgo y pronóstico no son propuestas K4.</small></section>
+<section><h2>3. Gerente · Confirmación K4</h2><dl id="indicadores"></dl><p id="estado" role="status"></p><h3>Propuesta</h3><p id="motivo"></p><ul id="cambios"></ul><div id="acciones"></div><small>Las acciones requieren autorización y conexión del servidor único.</small></section>
+<section><h2>4. Operario</h2><div id="operario-controles"></div><p id="instruccion"></p><p id="aviso"></p><ul id="retenidas"></ul></section>
+<script>
+// API de presentación pura. No servidor, fetch, ni cambios de estado.
+function pintarB(gerente, operario, solicitarDecision, solicitarAnalitica) {
+  const el = id => document.getElementById(id);
+  const texto = v => v == null ? 'No disponible' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  function nodo(tag, value) { const n = document.createElement(tag); n.textContent = texto(value); return n; }
+  el('consultas-b').replaceChildren();
+  const root=el('consultas-b'); const lab=nodo('label','Versión a consultar '), sel=document.createElement('select');
+  for(const [val,nombre] of [['false','Vigente'],['true','Borrador']]) {const o=nodo('option',nombre);o.value=val;sel.append(o);} if(!gerente.version_vigente && gerente.propuesta)sel.value='true'; lab.append(sel);root.append(lab);
+  function boton(nombre,accion,datos) {const b=nodo('button',nombre);b.disabled=typeof solicitarAnalitica!=='function';if(!b.disabled)b.addEventListener('click',()=>{try{solicitarAnalitica({accion,datos:datos()});}catch(e){el('analitica-estado').textContent=e.message;}});root.append(b);return b;}
+  const ver=()=>({borrador:sel.value==='true'});
+  for(const [nombre,accion,version] of [['Presupuesto','presupuesto',true],['Plan Excel','excel',true],['Pronóstico','pronostico',false],['Riesgo Student / Normal por actividad','riesgo_actividad',true],['Perfil S20 (solo si acreditado)','riesgo',false],['Bandas S20 Excel','riesgo_excel',false]]) boton(nombre,accion,version?ver:()=>({}));
+  for(const [nombre,consulta,version] of [['Pronóstico Excel','pronostico',false],['Conversión Excel','riesgo_actividad',true]]) boton(nombre,'consulta_excel',()=>({consulta,...(version?ver():{})}));
+  boton('Plantilla PLAN mensual','plantilla_plan',()=>({}));boton('Plantilla de pedidos','plantilla_analitica',()=>({tipo:'pedidos'}));boton('Plantilla de inductores','plantilla_analitica',()=>({tipo:'inductores'}));
+  const lim=nodo('label','Tope total de crédito nuevo (moneda del plan) '), inp=document.createElement('input'); inp.type='number';inp.min='0';inp.step='0.01';inp.placeholder='Importe';inp.id='tope-b';lim.append(inp);root.append(lim);
+  function caps(){if(inp.value===''||!inp.checkValidity()) {inp.reportValidity();throw new Error('Indique tope');}const n=Number(inp.value);return n===0?[0]:[0,n];}
+  boton('Comparar sin crédito y con tope','alternativas',()=>({...ver(),limites:caps()}));boton('Comparación Excel','consulta_excel',()=>({consulta:'alternativas',...ver(),limites:caps()}));
+  const stres=nodo('details','');stres.append(nodo('summary','Estrés de cobros y pagos (supuestos)'));const fac={};
+  for(const [k,t] of [['cobros','Cobros'],['pagos','Pagos']]){const l=nodo('label',t+' · multiplicadores mínimo / moda / máximo');fac[k]=[];for(const q of ['Mínimo','Moda','Máximo']){const i=document.createElement('input');i.type='number';i.min='0';i.step='any';i.placeholder=q;i.setAttribute('aria-label',t+' '+q);i.style.width='7em';l.append(i);fac[k].push(i);}stres.append(l);}
+  const rho=document.createElement('input');rho.type='number';rho.min='-1';rho.max='1';rho.step='any';rho.placeholder='Vacío: independientes';const rl=nodo('label','Correlación entre cobros y pagos ');rl.append(rho);stres.append(rl);root.append(stres);
+  function estrés(){const factores={};for(const [k,fs] of Object.entries(fac)){if(fs.every(i=>i.value===''))continue;if(fs.some(i=>i.value===''||!i.checkValidity()))throw Error('Complete mínimo, moda y máximo');factores[k]=fs.map(i=>Number(i.value));}if(!Object.keys(factores).length)return ver();if(rho.value!==''&&(!rho.checkValidity()||Object.keys(factores).length!==2))throw Error('Correlación requiere ambos factores y rango -1 a 1');const r=Number(rho.value);return {...ver(),factores,correlacion:rho.value===''?null:[[1,r],[r,1]]};}
+  boton('Riesgo de caja','riesgo_caja',estrés);boton('Riesgo de caja Excel','consulta_excel',()=>({consulta:'riesgo_caja',...estrés()}));
+  const pr=nodo('details','');pr.append(nodo('summary','Evaluación de inversión (flujos declarados)'));const campos={};
+  for(const [k,t] of [['patrimonio','Patrimonio'],['deuda','Deuda'],['ke','ke (decimal)'],['kd','kd neta (decimal)'],['flujo_e','Flujo económico: inicial negativo, luego montos separados por ;'],['flujo_f','Flujo financiero: inicial negativo, luego montos separados por ;'],['periodicidad','Periodicidad: mensual o anual']]){const l=nodo('label',t+' '),i=document.createElement('input');i.type='text';l.append(i);pr.append(l);campos[k]=i;}
+  function proyecto(){const d={};for(const [k,i] of Object.entries(campos)){if(!i.value.trim())throw Error('Complete '+k);d[k]=k==='periodicidad'?i.value.trim():k.startsWith('flujo_')?i.value.split(';').map(x=>{if(!x.trim())throw Error('Flujo vacío');return Number(x);}):Number(i.value);}return {proyecto:d};}
+  root.append(pr);pr.append(boton('Evaluar inversión','proyecto',proyecto),boton('Inversión Excel','consulta_excel',()=>({consulta:'proyecto',...proyecto()})));
+  const sg=nodo('details','');sg.append(nodo('summary','Desviación de ejecución'));const csg={};for(const [k,t] of [['tipo','Tipo: volumen, precio, eficiencia u oportunidad'],['programado','Programado'],['ejecutado','Ejecutado'],['umbral','Umbral (decimal)']]){const l=nodo('label',t+' '),i=document.createElement('input');l.append(i);sg.append(l);csg[k]=i;}
+  function seguimiento(){const d={};for(const [k,i] of Object.entries(csg)){if(!i.value.trim())throw Error('Complete '+k);d[k]=k==='tipo'?i.value.trim():Number(i.value);}return {seguimiento:d};}
+  root.append(sg);sg.append(boton('Medir desviación','seguimiento',seguimiento),boton('Desviación Excel','consulta_excel',()=>({consulta:'seguimiento',...seguimiento()})));
+  el('indicadores').replaceChildren();
+  for (const [titulo, valor] of Object.entries({'Versión vigente':gerente.version_vigente,'Caja mínima':gerente.caja_minima,'Días en riesgo':gerente.dias_en_riesgo,'Períodos en riesgo':gerente.periodos_en_riesgo,'Compromisos atrasados':gerente.compromisos_atrasados,'Utilidad proyectada':gerente.indicadores?.utilidad_proyectada,'Caja final':gerente.indicadores?.caja_final,'Órdenes programadas':gerente.indicadores?.ordenes_programadas,'Versión de los indicadores':gerente.version_proyectada})) {
+    el('indicadores').append(nodo('dt',titulo),nodo('dd',valor));
+  }
+  function posicion(v) {
+    if (!v) return 'Sin asignación';
+    const partes = [v.ot && `Orden ${v.ot}`, v.actividad, v.recurso && `Recurso ${v.recurso}`];
+    if (v.turno != null) partes.push(`Turno ${v.turno + 1}`);
+    else if (v.periodo != null) partes.push(`Período ${v.periodo + 1}`);
+    return partes.filter(Boolean).join(' · ');
+  }
+  el('estado').textContent = [gerente.solo_prueba && 'Datos de prueba; no usar para operar.',
+    gerente.proyeccion_desactualizada && 'Proyección no actualizada.',
+    gerente.motivo_bloqueo && texto(gerente.motivo_bloqueo),
+    gerente.motivos_abstencion?.length && 'Abstención económica: ' + gerente.motivos_abstencion.join('; '),
+    gerente.hechos_por_conciliar && `Hechos por conciliar: ${gerente.hechos_por_conciliar}`
+  ].filter(Boolean).join(' ');
+  const p = gerente.propuesta;
+  el('motivo').textContent = p ? texto(p.motivo) : 'Sin propuesta pendiente';
+  el('cambios').replaceChildren(); el('acciones').replaceChildren();
+  if (p) {
+    for (const c of p.cambios) el('cambios').append(nodo('li', `${posicion(c.antes)} → ${posicion(c.despues)}`));
+    const motivo=document.createElement('input');motivo.placeholder='Motivo de rechazo';motivo.setAttribute('aria-label','Motivo de rechazo');
+    const op=document.createElement('select');op.setAttribute('aria-label','Orden y período para ajustar');for(const x of p.opciones_ajuste||[]){const o=nodo('option',`${x.ot} · ${x.periodo}`);o.value=x.fijacion;op.append(o);}
+    for (const a of p.acciones) { const b=nodo('button',a.etiqueta); b.disabled=typeof solicitarDecision !== 'function'||(a.accion==='ajustar'&&!op.options.length); if (!b.disabled) b.addEventListener('click', () => {const d={accion:a.accion,id:a.id,revision:a.revision};if(a.accion==='rechazar'){if(!motivo.value.trim()){motivo.focus();return;}d.motivo=motivo.value.trim();}if(a.accion==='ajustar')d.fijaciones={[op.value]:1};solicitarDecision(d);}); b.dataset.accion=a.accion; b.dataset.version=a.id; b.dataset.revision=a.revision; el('acciones').append(b); }
+    if(p.acciones.some(a=>a.accion==='rechazar'))el('acciones').append(nodo('label','Para rechazar:'),motivo);if(op.options.length&&p.acciones.some(a=>a.accion==='ajustar'))el('acciones').append(nodo('label','Para ajustar y aprobar si es factible:'),op);
+  }
+  el('instruccion').textContent=operario.texto;
+  el('aviso').textContent = [operario.solo_prueba && 'Datos de prueba; no usar para operar.', operario.aviso].filter(Boolean).join(' ');
+  el('retenidas').replaceChildren();
+  for (const t of operario.tareas_retenidas || []) el('retenidas').append(nodo('li', t.motivo));
+}
+
+// El anfitrión entrega la respuesta de atender(); maneja los bytes Excel aparte.
+function pintarAnaliticaB(accion, respuesta) {
+  const estado=document.getElementById('analitica-estado'), root=document.getElementById('analitica-datos');
+  root.replaceChildren();
+  const d=respuesta?.datos || {};
+  function nodo(tag,t) { const e=document.createElement(tag); e.textContent=t == null ? 'No disponible' : String(t); return e; }
+  function tabla(titulo,cab,filas) {
+    root.append(nodo('h3',titulo)); const t=document.createElement('table'); t.style.cssText='border-collapse:collapse;display:block;overflow:auto;max-width:100%';
+    for (const [i,f] of [cab,...filas].entries()) { const tr=document.createElement('tr'); for(const v of f) {const c=nodo(i?'td':'th',typeof v==='number' ? v.toLocaleString('es-PE',{maximumFractionDigits:2}) : v); c.style.cssText='padding:5px;border-bottom:1px solid #cbd5e1;text-align:left'; tr.append(c);} t.append(tr); } root.append(t);
+  }
+  estado.textContent=[respuesta?.mensaje,d.estado, 'Consulta de lectura; no autoriza K4',(d.procedencia?.solo_prueba || d.solo_prueba) && 'Datos de prueba',d.version && `Versión ${d.version}`,d.desactualizada && 'Desactualizada', d.motivo_bloqueo, d.moneda && `Moneda ${d.moneda}`, ...(d.motivos || d.control_economico?.motivos || []),...(d.limites || []),...(d.faltantes || [])].filter(Boolean).join(' · ');
+  if (respuesta?.codigo!==200) return;
+  if (d.negativos_detalle?.length) { root.append(nodo('p',`${d.negativos_detalle.length} costos inadmisibles registrados en la respuesta; sin bandas económicas válidas.`)); return; }
+  if (accion==='proyecto') {tabla('Evaluación · CPPC '+d.cppc,['Flujo','Tasa','VAN','TIR','Recuperación','Recuperación descontada'],d.filas.map(f=>[f.flujo,f.tasa,f.van,f.tir,f.recuperacion,f.recuperacion_descontada]));return;}
+  if (accion==='seguimiento') {tabla('Desviación',['Tipo','Programado','Ejecutado','Umbral','Desviación','Disparo'],[[d.tipo,d.programado,d.ejecutado,d.umbral,d.desviacion,d.disparo]]);return;}
+  if (accion==='presupuesto') { for (const [k,filas] of Object.entries(d.cedulas || {})) tabla(k,k==='CED_FALTANTES'?['Faltante','Origen']:['Concepto','Unidad',...d.periodos,'Total / saldo'],filas); return; }
+  if (accion==='pronostico') { for (const p of d.productos || []) tabla(p.producto,['Mes','P10','P50','P90','Ingenuo'],d.periodos.map((m,i)=>[m,p.p10[i],p.p50[i],p.p90[i],p.ingenuo[i]])); return; }
+  if (accion==='alternativas') {const filas=[['Base',d.base],...(d.alternativas||[]).map((a,i)=>['Alternativa '+(i+1),a])]; tabla('Comparación de crédito y plan',['Caso','Tope','Estado solver','Backend','Atraso / multa / objetivo','Resultado neto','Desembolsos','Caja mínima','Caja final','OT','Deuda terminal'],filas.map(([k,a])=>[k,a.limite,a.estado,a.backend,a.niveles?.join(' / '),a.resultado_neto,a.desembolsos,a.caja_minima,a.caja_final,a.ordenes,a.deuda_terminal]));for(const [k,a] of filas)if(a.diagnostico)root.append(nodo('p',k+': '+JSON.stringify(a.diagnostico)));return;}
+  if (accion==='riesgo_actividad') {if(d.estado!=='ABSTENCION')for(const [k,s] of [['Conversión total',d.conversion],...Object.entries(d.actividades||{})])if(s)tabla(k,['Mes','Media','P10','P50','P90','P95'],d.periodos.map((m,i)=>[m,...['media','p10','p50','p90','p95'].map(q=>s[q][i])]));if(d.soporte)tabla('Soporte de inductores',['Actividad','Mínimo','Máximo','Períodos fuera'],Object.entries(d.soporte).map(([k,s])=>[k,s.minimo,s.maximo,s.fuera.map(i=>d.periodos[i]).join(', ')]));return;}
+  if (accion==='riesgo') { for(const [k,t] of [['ventas','Ventas'],['utilidad','Utilidad antes IR'],['caja','Caja con crédito supuesto'],['caja_sin_credito','Caja sin crédito nuevo']]) if(d[k]) tabla(t,['Mes','Media','P10','P50','P90','P95'],d.periodos.map((m,i)=>[m,...['media','p10','p50','p90','p95'].map(q=>d[k][q][i])])); }
+  if (accion==='riesgo_caja' && d.caja_condicional) tabla('Caja con financiación fija',['Período','P05','P50','P95'],d.periodos.map((m,i)=>[m,...['p05','p50','p95'].map(q=>d.caja_condicional[i][q])]));
+  if(d.prob_caja) tabla('Riesgo de perforación',['Período','Probabilidad (%)'],d.periodos.map((m,i)=>[m,d.prob_caja[i]*100]));
+  if(d.reserva_horizonte_p95!=null) root.append(nodo('p',`Reserva P95 del déficit máximo: ${d.reserva_horizonte_p95.toLocaleString('es-PE',{maximumFractionDigits:2})} (condicionada, no recomendación).`));
+  if(d.sensibilidad_rho) tabla('Sensibilidad a correlación',['Rho','Estado','Reserva P95'],d.sensibilidad_rho.map(x=>[x.rho,x.estado,x.reserva]));
+}
+// Adaptador de flujo. El servidor proporciona callbacks autenticados y publica los archivos.
+// No hay fetch propio ni rutas del usuario. El callback de archivos valida y conserva la selección.
+function montarFlujoB({solicitar,seleccionarArchivos,descargar,hechos=[],recursos=[],turno=0,esGerente=true,puedePlanificar=true,puedeRegistrar=true,puedeDecidir=true}) {
+  const el=id=>document.getElementById(id), panel=el('flujo-controles'), op=el('operario-controles'); let gerente={},operario={texto:'Sin instrucción'};let ocupado=false;
+  function texto(s){el('flujo-estado').textContent=s||'';}
+  async function llamar(accion,datos={}) {const r=await solicitar(accion,datos);if(!r||typeof r.codigo!=='number')throw Error('Respuesta inválida');return r;}
+  async function ejecutar(accion,datos={},analitica=false){if(ocupado)return;ocupado=true;texto('Procesando '+accion);try{const r=await llamar(accion,datos);texto([r.mensaje,r.datos?.estado,...(r.datos?.motivos||r.datos?.motivos_abstencion||[])].filter(Boolean).join(' · ')||'Consulta terminada');if(r.datos?.nombre&&r.codigo===200){if(typeof descargar!=='function')throw Error('Descarga no montada');await descargar(r.datos);}else if(analitica)pintarAnaliticaB(accion,r);else await refrescar();return r;}catch(e){texto('No disponible: '+e.message);}finally{ocupado=false;}}
+  function pintar(){pintarB(gerente,operario,esGerente&&puedeDecidir?({accion,...d})=>ejecutar(accion,d):null,esGerente?({accion,datos})=>ejecutar(accion,datos,true):null);}
+  async function refrescar(){if(esGerente){const r=await llamar('gerente');if(r.codigo===200)gerente=r.datos;else texto(r.mensaje);}pintar();}
+  function boton(raiz,nombre,f){const b=document.createElement('button');b.textContent=nombre;b.addEventListener('click',()=>Promise.resolve(f()).catch(e=>texto(e.message)));raiz.append(b);return b;}
+  panel.replaceChildren();op.replaceChildren();
+  if(esGerente&&typeof seleccionarArchivos==='function'){
+    const campos={};for(const [k,t,a] of [['c39','Publicación C39 JSON','.json'],['plan','PLAN.xlsx','.xlsx'],['historia','Pedidos (opcional)','.xlsx'],['inductores','Inductores (opcional)','.xlsx'],['student','Diseño Student (opcional)','.json']]){const l=document.createElement('label');l.textContent=t;const i=document.createElement('input');i.type='file';i.accept=a;i.id='b-archivo-'+k;l.append(i);panel.append(l);campos[k]=i;}
+    const modo=document.createElement('select');for(const [v,t] of [['STUDENT_INDIVIDUAL','Student'],['NORMAL_S20','Normal']]){const o=document.createElement('option');o.value=v;o.textContent=t;modo.append(o);}const l=document.createElement('label');l.textContent='Modelo de riesgo (selección explícita) ';l.append(modo);panel.append(l);
+    boton(panel,'Validar archivos seleccionados',async()=>{const archivos={};for(const [k,i] of Object.entries(campos))if(i.files.length)archivos[k]=i.files[0];const r=await seleccionarArchivos(archivos,{modo_costos:modo.value});texto(r?.mensaje||'Archivos entregados al anfitrión para validación');});
+  }
+  if(esGerente&&puedePlanificar){boton(panel,'Cargar C39 y PLAN',()=>ejecutar('cargar'));boton(panel,'Resolver presupuesto',()=>ejecutar('inicial'));boton(panel,'Reintentar',()=>ejecutar('reintentar'));}
+  if(esGerente)boton(panel,'Actualizar versión',refrescar);
+  if(puedeRegistrar&&hechos.length){const s=document.createElement('select');for(const h of hechos){const o=document.createElement('option');o.value=h.id;o.textContent=h.etiqueta||h.id;s.append(o);}panel.append(s);boton(panel,'Registrar hecho publicado',()=>ejecutar('evento',{hecho:hechos.find(h=>h.id===s.value).hecho}));}
+  if(recursos.length){const s=document.createElement('select');s.setAttribute('aria-label','Recurso');for(const k of recursos){const o=document.createElement('option');o.value=k;o.textContent=k;s.append(o);}const t=document.createElement('input');t.type='number';t.min='1';t.step='1';t.value=String(turno+1);t.setAttribute('aria-label','Turno (desde 1)');op.append(s,t);boton(op,'Ver instrucción',async()=>{if(!t.checkValidity())return;const r=await llamar('operario',{recurso:s.value,turno:Number(t.value)-1});if(r.codigo===200){operario=r.datos;pintar();}else texto(r.mensaje);});}
+  refrescar().catch(e=>texto(e.message));return {refrescar};
+}
+</script>
+</body>
+</html>

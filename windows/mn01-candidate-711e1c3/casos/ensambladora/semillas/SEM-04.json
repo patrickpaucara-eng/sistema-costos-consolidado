@@ -1,0 +1,15 @@
+{
+  "precio_insumo": 1,
+  "horas": 1,
+  "capacidad": 1,
+  "pedido_extra": 0,
+  "caja_inicial": 1500,
+  "caja_min": 500,
+  "cobranza_inmediata": 0.2,
+  "proyectos": [],
+  "presupuesto": 0,
+  "horas_proyectos": 0,
+  "id": "SEM-04",
+  "semilla": 2026120104,
+  "nombre": "Retraso de cobranza"
+}

@@ -1,0 +1,109 @@
+{
+  "version": "C39-1",
+  "periodo_base": "2026-03",
+  "capacidad": [
+    {
+      "actividad": "ENSAMBLAR",
+      "recurso": "R1",
+      "periodo": "2026-03",
+      "practica_h": 5.0,
+      "comprometida_h": 2.0,
+      "libre_h": 3.0,
+      "ocio_h": 1.0,
+      "fuente": "MEDIDA CAP"
+    },
+    {
+      "actividad": "ENSAMBLAR",
+      "recurso": "R1",
+      "periodo": "2026-04",
+      "practica_h": 5.0,
+      "comprometida_h": 2.0,
+      "libre_h": 3.0,
+      "ocio_h": 1.0,
+      "fuente": "MEDIDA CAP"
+    }
+  ],
+  "recetas": [
+    {
+      "producto": "CARRO_D1",
+      "insumo": "CMP_MOTOR_D1",
+      "tipo": "COMPONENTE",
+      "cantidad": 1.0,
+      "merma": 0.0,
+      "fuente": "COMPONENTE"
+    },
+    {
+      "producto": "CARRO_D1",
+      "insumo": "ENSAMBLAR",
+      "tipo": "ACTIVIDAD",
+      "cantidad": 2.0,
+      "merma": 0.0,
+      "fuente": "MEDIDA EST"
+    }
+  ],
+  "ordenes_abiertas": [
+    {
+      "ot": "OT-A",
+      "producto": "CARRO_D1",
+      "cantidad": 1.0,
+      "valor_en_proceso": 5.0,
+      "pendiente_h": {
+        "ENSAMBLAR": 2.0
+      },
+      "fecha_compromiso": "2026-03-31"
+    },
+    {
+      "ot": "OT-B",
+      "producto": "CARRO_D1",
+      "cantidad": 1.0,
+      "valor_en_proceso": 5.0,
+      "pendiente_h": {
+        "ENSAMBLAR": 2.0
+      },
+      "fecha_compromiso": "2026-04-30"
+    }
+  ],
+  "stock": [
+    {
+      "recurso": "CMP_MOTOR_D1",
+      "almacen": "ALM_ENS",
+      "cantidad": 2.0,
+      "valor": 20.0,
+      "costo_unitario": 10.0
+    }
+  ],
+  "tasas": [
+    {
+      "actividad": "ENSAMBLAR",
+      "periodo": "2026-03",
+      "tasa": 10.0,
+      "base": "REAL",
+      "inductor": "HORAS"
+    },
+    {
+      "actividad": "ENSAMBLAR",
+      "periodo": "2026-04",
+      "tasa": 10.0,
+      "base": "REAL",
+      "inductor": "HORAS"
+    }
+  ],
+  "costos_unitarios": [
+    {
+      "producto": "CMP_MOTOR_D1",
+      "variable": 8.0,
+      "fijo_especifico": 1.0,
+      "completo": 10.0
+    },
+    {
+      "producto": "CARRO_D1",
+      "variable": 25.0,
+      "fijo_especifico": 2.0,
+      "completo": 30.0
+    }
+  ],
+  "faltantes": [
+    "[SUPUESTO: fixture B] Datos sintéticos; no provienen de ensambladora.xlsx."
+  ],
+  "huella": "2869dbc99cf98a32d3bd5c1f89fa0e6dc062dd96cca23417db43cbec637f7bea"
+}

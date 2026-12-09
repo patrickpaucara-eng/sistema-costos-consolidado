@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "reyna-local"
+version = "0.2.0"
+requires-python = ">=3.11"
+dependencies = ["openpyxl==3.1.5", "defusedxml==0.7.1", "python-docx==1.1.2", "numpy==2.3.5", "scipy>=1.14,<2", "PuLP==2.9.0"]
+description = "Piloto local del sistema de costos Reyna"
+
+[project.optional-dependencies]
+dev = ["python-pptx==1.0.2"]
+
+[project.scripts]
+reyna-local = "reyna_local.__main__:main"
+
+[tool.setuptools.package-data]
+reyna_local = ["web/*"]

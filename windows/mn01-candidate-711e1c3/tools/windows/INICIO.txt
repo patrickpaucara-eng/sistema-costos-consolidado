@@ -1,0 +1,31 @@
+REYNA — Sistema local de costos y planeamiento
+
+Inicio
+1. Extrae los archivos del ZIP en una carpeta de tu usuario.
+2. Abre ReynaCostos.exe con doble clic. Está configurado para ejecutarse con los
+   permisos de tu cuenta; no requiere instalar Python ni conectarse a internet.
+3. El navegador abre REYNA en la portada. Elige «Crear mi empresa» para cargar tus datos
+   o «Explorar demo sintética» para solicitar la empresa de ensayo con 36 meses de historia.
+   La demo se prepara solo después de que la elijas; se validan REAL y CONTABLE, seis meses
+   de proyección y cinco escenarios antes de mostrarla.
+
+La empresa aparece como «DEMOSTRACIÓN SINTÉTICA». Es un caso de ensayo, no representa
+datos de una empresa real. Puedes usar el recorrido guiado de ocho paradas para conocer el
+dashboard, la analítica, los pronósticos, las decisiones y las exportaciones. El recorrido
+puede pausarse, retomarse o omitirse. Solo navega: no registra hechos ni aprueba decisiones.
+SEM-00 permanece disponible en «Operación» para probar el PLAN de ensayo.
+
+Tus empresas, resultados, preferencias y registros se guardan en:
+%LOCALAPPDATA%\ReynaCostos\datos
+
+Al volver a abrir ReynaCostos.exe, REYNA recupera el espacio de trabajo anterior. El
+botón «Cerrar» apaga el servicio local; también puedes cerrar la pestaña del navegador,
+pero conviene usar el botón para terminar el proceso. Los registros locales están en:
+%LOCALAPPDATA%\ReynaCostos\logs\reyna.log
+
+El EXE ejecuta un servicio local solo en este equipo y abre la interfaz en el navegador
+predeterminado. El HTML principal es una copia de la interfaz de consulta; para operar,
+usa el EXE. REYNA_MN01_AC03_AUTONOMO.html funciona por separado con su motor WebAssembly;
+su sesión se guarda únicamente cuando exportas un ZIP de sesión.
+
+SHA256SUMS.txt contiene las huellas SHA-256 de los archivos del paquete.

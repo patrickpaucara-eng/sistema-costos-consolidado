@@ -1,0 +1,82 @@
+{
+  "precio_insumo": 1,
+  "horas": 0.85,
+  "capacidad": 1.2,
+  "pedido_extra": 0,
+  "caja_inicial": 5000,
+  "caja_min": 500,
+  "cobranza_inmediata": 1,
+  "proyectos": [
+    {
+      "id": "TEC",
+      "fuente": "SUPUESTO: inversión y flujos incrementales después de impuestos; mensual",
+      "inversion": 12000,
+      "tasa": 0.012,
+      "flujos_incrementales": [
+        2500,
+        2500,
+        2500,
+        2500,
+        2500,
+        2500
+      ],
+      "nopat": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "capital_invertido": [
+        12000,
+        10000,
+        8000,
+        6000,
+        4000,
+        2000
+      ],
+      "sensibilidades": {
+        "bajo": [
+          1500,
+          1500,
+          1500,
+          1500,
+          1500,
+          1500
+        ],
+        "alto": [
+          3000,
+          3000,
+          3000,
+          3000,
+          3000,
+          3000
+        ]
+      },
+      "horas": 12,
+      "flujos_independientes": true
+    },
+    {
+      "id": "MANT",
+      "fuente": "SUPUESTO: mantenimiento incremental, no inferido de ABC",
+      "inversion": 4000,
+      "tasa": 0.012,
+      "flujos_incrementales": [
+        850,
+        850,
+        850,
+        850,
+        850,
+        850
+      ],
+      "horas": 6,
+      "flujos_independientes": true
+    }
+  ],
+  "presupuesto": 13000,
+  "horas_proyectos": 16,
+  "id": "SEM-06",
+  "semilla": 2026120106,
+  "nombre": "Inversión tecnológica"
+}
