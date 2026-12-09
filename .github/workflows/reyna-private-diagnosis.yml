@@ -1,0 +1,25 @@
+name: REYNA - Recover private build diagnosis
+on:
+  push:
+    branches:
+      - build/reyna-mn01-windows-20261208
+    paths:
+      - '.github/workflows/reyna-private-diagnosis.yml'
+permissions:
+  contents: read
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/build/reyna-mn01-windows-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Preserve diagnosis in private branch
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.REYNA_BUILD_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api repos/patrickpaucara-eng/sistema-costos-reyna/releases/assets/853456690 -H 'Accept: application/octet-stream' > "$RUNNER_TEMP/reyna-build.log"
+          echo 'ac4c96fc857e75b230c5b808dd4b3936b7c5e0f5e79396076d51ad2e9a70bfdf  '"$RUNNER_TEMP/reyna-build.log" | sha256sum -c
+          gh api --method PUT repos/patrickpaucara-eng/sistema-costos-reyna/contents/docs/entrega/emergencia_mn01/DIAGNOSTICO_WINDOWS_RUN_48214490412.log -f branch=diagnostico/windows-3a376227-20261208 -f 'message=Preserve private Windows diagnostic [skip ci]' -f content="$(base64 -w0 "$RUNNER_TEMP/reyna-build.log")" >/dev/null
+          echo 'Private diagnostic preserved.'
