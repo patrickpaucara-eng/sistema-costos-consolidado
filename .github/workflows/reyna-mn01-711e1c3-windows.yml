@@ -71,8 +71,16 @@ jobs:
           }
           git merge-base --is-ancestor $env:KIT_BASE_COMMIT $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw "El commit de distribución no desciende de la base curada autorizada." }
-          git diff --exit-code $env:KIT_BASE_COMMIT $env:GITHUB_SHA -- windows/mn01-candidate-711e1c3
-          if ($LASTEXITCODE -ne 0) { throw "El kit cambió respecto al commit base verificado." }
+          $dependencyRelative = "windows/mn01-candidate-711e1c3/dependencies/tools/mapa_b/spec.py"
+          $changedFiles = @(& git diff --name-only $env:KIT_BASE_COMMIT $env:GITHUB_SHA -- "windows/mn01-candidate-711e1c3")
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo comparar el kit de distribución." }
+          $unexpected = @($changedFiles | Where-Object { $_ -ne $dependencyRelative })
+          if ($unexpected.Count -gt 0 -or -not ($changedFiles -contains $dependencyRelative)) { throw "El kit cambió fuera de la única dependencia autorizada: $($changedFiles -join ', ')" }
+          $dependency = Join-Path $kit "dependencies/tools/mapa_b/spec.py"
+          if (-not (Test-Path -LiteralPath $dependency)) { throw "Falta la dependencia runtime autorizada." }
+          $dependencyBlob = (& git hash-object "--path=$dependencyRelative" $dependency).Trim()
+          if ($LASTEXITCODE -ne 0 -or $dependencyBlob -ne "9768280d8e8f276390b0d1f71485d782c485e7c8") { throw "La especificación runtime no es el blob exacto del candidato 711e1c3." }
+          Write-Host "Única adición de distribución: especificación runtime exacta del candidato ($dependencyBlob)."
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           $zip = [System.IO.Compression.ZipFile]::OpenRead($archive)
           try {
@@ -103,6 +111,16 @@ jobs:
           New-Item -ItemType Directory -Force -Path $source | Out-Null
           Expand-Archive -LiteralPath (Join-Path $kit $env:SOURCE_ARCHIVE) -DestinationPath $source
           Copy-Item -LiteralPath (Join-Path $kit "CANDIDATO.json") -Destination (Join-Path $source "CANDIDATO.json")
+          $dependencyRelative = "windows/mn01-candidate-711e1c3/dependencies/tools/mapa_b/spec.py"
+          $dependencySource = Join-Path $kit "dependencies/tools/mapa_b/spec.py"
+          $dependencyTarget = Join-Path $source "tools/mapa_b/spec.py"
+          New-Item -ItemType Directory -Force -Path (Split-Path -Parent $dependencyTarget) | Out-Null
+          Copy-Item -LiteralPath $dependencySource -Destination $dependencyTarget
+          $dependencyBlob = (& git hash-object "--path=$dependencyRelative" $dependencySource).Trim()
+          if ($LASTEXITCODE -ne 0 -or $dependencyBlob -ne "9768280d8e8f276390b0d1f71485d782c485e7c8") { throw "La dependencia runtime cambió antes de empaquetarla." }
+          $runtimeSpecSha = (Get-FileHash -LiteralPath $dependencyTarget -Algorithm SHA256).Hash.ToLowerInvariant()
+          "RUNTIME_SPEC_SHA=$runtimeSpecSha" >> $env:GITHUB_ENV
+          Write-Host "Especificación PRES exacta copiada como recurso del runtime. SHA-256 de los bytes compilados: $runtimeSpecSha"
           $python = (Get-Command python).Source
           & $python -c "import platform,sys; assert sys.version_info[:3] == (3,12,10); assert platform.machine().lower() in ('amd64','x86_64')"
           if ($LASTEXITCODE -ne 0) { throw "Python de compilación no es CPython 3.12.10 x64." }
@@ -212,7 +230,9 @@ jobs:
               CBC_included_and_available = "PASS"
               restart_persistence_export_and_close = "PASS"
               autonomous_html_in_distribution = "PASS (included; separate browser behavior not claimed)"
+              pres_runtime_specification = "PASS (exact candidate blob 9768280d8e8f276390b0d1f71485d782c485e7c8)"
             }
+            runtime_dependency = [ordered]@{ file = "tools/mapa_b/spec.py"; candidate_source_commit = $env:CANDIDATE_COMMIT; git_blob_sha = "9768280d8e8f276390b0d1f71485d782c485e7c8"; compiled_bytes_sha256 = $env:RUNTIME_SPEC_SHA }
             exe = [ordered]@{ file = "ReynaCostos.exe"; sha256 = $exeSha; bytes = (Get-Item $exe).Length }
             distribution_zip = [ordered]@{ file = "ReynaCostos-Windows-x64.zip"; sha256 = $zipSha; bytes = (Get-Item $portable).Length }
             build_run = $env:GITHUB_RUN_ID
@@ -254,7 +274,7 @@ jobs:
             "SHA-256 del EXE: $($env:EXE_SHA)"
             "SHA-256 del ZIP listo para ejecutar: $($env:ZIP_SHA)"
             ""
-            "Compilado en Windows Server 2022 x64 con CPython 3.12.10 y dependencias fijadas por SHA-256. El smoke incorporado comprobó el arranque local sin red, el servicio HTTP, demo sintética, cálculo REAL/CONTABLE, CBC empaquetado, exportación, persistencia al reabrir y cierre."
+            "Compilado en Windows Server 2022 x64 con CPython 3.12.10 y dependencias fijadas por SHA-256. El smoke incorporado comprobó el arranque local sin red, el servicio HTTP, demo sintética, cálculo REAL/CONTABLE, PLAN SEM-00, CBC empaquetado, exportación, persistencia al reabrir y cierre."
             ""
             "El ZIP incluye el HTML autónomo. Esta publicación acredita que está incluido y que el smoke funcional del EXE pasó; no afirma una prueba de navegador independiente del HTML autónomo ni aceptación humana."
           ) -join [Environment]::NewLine
