@@ -1,0 +1,16 @@
+{
+  "candidate_commit": "5a109b2c629923dc21d260dd53ce2fc277108ff1",
+  "candidate_tree": "2e979d60b54e1fc415569206cf499cf23c53b982",
+  "candidate_branch": "consolidacion/mn01-t17-20261209",
+  "source_files": 306,
+  "source_bytes": 59472368,
+  "archive": "REYNA_MN01_WIN_SOURCES_5a109b2.zip",
+  "archive_bytes": 33195682,
+  "archive_sha256": "a062af78e946897ecd41bb0db76965e28a894c4bccbb48e7049b0aa8c865b2bf",
+  "public_base": "patrickpaucara-eng/sistema-costos-consolidado@6fb639268d2daee81496dcde11bf010769dfb262",
+  "windows_build": "PENDIENTE_WINDOWS",
+  "linux_source_preflight": "PASS: fresh data dir, explicit HIST-36 demo, 6 projected months, 5 scenarios; no Windows claim",
+  "actions": "not used",
+  "private_business_data": "excluded; synthetic Ensambladora and DBD schema only",
+  "source_package_manifest_sha256": "94034d1abe50432aac86d66696250e2416a6699810f21f6ed4077ce6c1c7ad21"
+}
