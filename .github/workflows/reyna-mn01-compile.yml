@@ -1,0 +1,78 @@
+name: REYNA MN01 - Compile exact candidate
+on:
+  push:
+    branches:
+      - build/reyna-mn01-windows-20261208
+    paths:
+      - '.github/workflows/reyna-mn01-compile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: reyna-mn01-windows-build
+  cancel-in-progress: false
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/build/reyna-mn01-windows-20261208'
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Retrieve authorized private candidate
+        id: source
+        shell: pwsh
+        env:
+          REYNA_TOKEN: ${{ secrets.REYNA_BUILD_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:REYNA_TOKEN)) { throw "Missing REYNA_BUILD_TOKEN. Configure restricted repository secret, then rerun." }
+          $ErrorActionPreference = 'Stop'
+          $zip = Join-Path $env:RUNNER_TEMP 'candidate.zip'
+          $url = 'https://api.github.com/repos/patrickpaucara-eng/sistema-costos-reyna/contents/docs/entrega/emergencia_mn01/REYNA_MN01_FUENTE_WINDOWS_C0_3A376227_20261208.zip?ref=990e29271335d026294148601de4801c6971851d'
+          & curl.exe --fail --silent --show-error --location -H "Authorization: Bearer $env:REYNA_TOKEN" -H "Accept: application/vnd.github.raw+json" -o $zip $url
+          if ($LASTEXITCODE -ne 0) { throw "Private candidate retrieval failed" }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '3dfaf395c8433b27b89117849093953c63a06a8d31a60da8bf7680f8ed929e00') { throw "Candidate SHA256 mismatch" }
+          $dest = Join-Path $env:RUNNER_TEMP 'reyna-source'
+          Expand-Archive -LiteralPath $zip -DestinationPath $dest
+          $builders = @(Get-ChildItem $dest -Recurse -File -Filter build.py | Where-Object { $_.Directory.Name -eq 'windows' -and $_.Directory.Parent.Name -eq 'tools' })
+          if ($builders.Count -ne 1) { throw "Expected exactly one Windows builder" }
+          $root = $builders[0].Directory.Parent.Parent.FullName
+          "REYNA_ROOT=$root" >> $env:GITHUB_ENV
+          "REYNA_LOG=$env:RUNNER_TEMP\reyna-build.log" >> $env:GITHUB_ENV
+          "ready=true" >> $env:GITHUB_OUTPUT
+          Write-Output "Exact candidate SHA256 verified."
+      - name: Install locked Python x64
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+      - name: Build and execute native smoke
+        id: build
+        shell: pwsh
+        run: |
+          Set-Location -LiteralPath $env:REYNA_ROOT
+          python tools/windows/build.py *> $env:REYNA_LOG
+          if ($LASTEXITCODE -ne 0) { throw "Windows build or smoke failed. Diagnostic log is kept private." }
+          $zip = Join-Path $env:REYNA_ROOT 'dist\ReynaCostos-Windows-x64.zip'
+          if (-not (Test-Path -LiteralPath $zip)) { throw "Expected portable ZIP missing" }
+          python -c "import zipfile,hashlib,sys; z=zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; assert z.read('ReynaCostos.exe')[:2]==b'MZ'; assert all(hashlib.sha256(z.read(n)).hexdigest()==h for h,n in (l.split('  ',1) for l in z.read('SHA256SUMS.txt').decode().splitlines())); print('ZIP, PE signature and internal SHA256 PASS')" $zip
+          if ($LASTEXITCODE -ne 0) { throw "Portable package verification failed" }
+          Write-Output "Portable ZIP SHA256:"
+          (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+          "passed=true" >> $env:GITHUB_OUTPUT
+      - name: Receive output privately
+        if: always() && steps.source.outputs.ready == 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.REYNA_BUILD_TOKEN }}
+          BUILD_PASSED: ${{ steps.build.outputs.passed }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "mn01-win-3a376227-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $files = @()
+          if (Test-Path -LiteralPath $env:REYNA_LOG) { $files += $env:REYNA_LOG }
+          if ($env:BUILD_PASSED -eq 'true') {
+            $files += (Join-Path $env:REYNA_ROOT 'dist\ReynaCostos-Windows-x64.zip')
+            $state = 'Native build and smoke passed'
+          } else { $state = 'Build not accepted; private diagnostics only' }
+          & gh release create $tag --repo patrickpaucara-eng/sistema-costos-reyna --target 3a37622779b3f7d212b7e18524b7bed37a3dc9ad --draft --title "MN01 Windows 3a376227 - $state" --notes "$state. Exact candidate source SHA256 verified. Independent C5 and Office acceptance not declared." @files
+          if ($LASTEXITCODE -ne 0) { throw "Private release receipt failed" }
+          Write-Output "Receipt stored in private repository releases. No public artifact uploaded."
