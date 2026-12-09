@@ -130,3 +130,134 @@ jobs:
           sys.argv = [target]
           tempfile.TemporaryDirectory = KeepTempDirectory
           runpy.run_path(target, run_name="__main__")
+          '@
+          [IO.File]::WriteAllText($wrapper,$wrapperSource,[Text.Encoding]::ASCII)
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
+          Push-Location $source
+          try {
+            & $python $wrapper (Join-Path $source "tools/windows/build.py")
+            $buildExit = $LASTEXITCODE
+          } finally { Pop-Location }
+          if ($buildExit -ne 0) {
+            $logs = @(Get-ChildItem -Path $env:RUNNER_TEMP -Filter "reyna.log" -File -Recurse -ErrorAction SilentlyContinue)
+            foreach ($log in $logs) {
+              Write-Host "==== Registro local preservado: $($log.FullName) ===="
+              Get-Content -LiteralPath $log.FullName -Raw
+            }
+            throw "Falló la compilación/smoke Windows incorporada; se imprimieron los registros locales."
+          }
+          Write-Host "El build.py ejecutó el smoke local completo del EXE antes de empaquetar."
+          Get-ChildItem -Path $env:RUNNER_TEMP -Directory -Filter "reyna-windows-*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+
+      - name: Verify portable package and prepare release assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $source = Join-Path $env:RUNNER_TEMP "mn01-source"
+          $portable = Join-Path $source "dist/ReynaCostos-Windows-x64.zip"
+          if (-not (Test-Path -LiteralPath $portable)) { throw "No se generó el paquete Windows." }
+          $package = Join-Path $env:RUNNER_TEMP "mn01-package"
+          Expand-Archive -LiteralPath $portable -DestinationPath $package
+          $expected = @("ReynaCostos.exe","index.html","ac03_autonomo.html","INICIO.txt","SHA256SUMS.txt") | Sort-Object
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($portable)
+          try { $actual = @($zip.Entries | ForEach-Object { $_.FullName } | Sort-Object) } finally { $zip.Dispose() }
+          if (Compare-Object $expected $actual) { throw "El ZIP de distribución no contiene exactamente EXE, HTML, instrucciones y sumas esperadas." }
+          foreach ($name in @("index.html","ac03_autonomo.html")) {
+            $builtHash = (Get-FileHash -LiteralPath (Join-Path $package $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+            $sourcePath = Join-Path $source "src/reyna_local/web/$name"
+            $sourceHash = (Get-FileHash -LiteralPath $sourcePath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($builtHash -ne $sourceHash) { throw "El HTML del paquete difiere del origen: $name" }
+          }
+          foreach ($line in (Get-Content (Join-Path $package "SHA256SUMS.txt"))) {
+            if ($line -notmatch '^([0-9a-f]{64})  (.+)$') { throw "SHA256SUMS del paquete inválido." }
+            $path = Join-Path $package $Matches[2]
+            $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $Matches[1]) { throw "Archivo del paquete no coincide: $($Matches[2])" }
+          }
+          $exe = Join-Path $package "ReynaCostos.exe"
+          $stream = [IO.File]::OpenRead($exe)
+          try {
+            $reader = [IO.BinaryReader]::new($stream)
+            if ([string]::Concat([char]$reader.ReadByte(),[char]$reader.ReadByte()) -ne "MZ") { throw "El EXE no tiene encabezado PE." }
+            $stream.Position = 0x3c
+            $peOffset = $reader.ReadInt32()
+            if ($peOffset -le 0 -or $peOffset -gt ($stream.Length - 6)) { throw "Cabecera PE fuera del ejecutable." }
+            $stream.Position = $peOffset
+            $signature = [BitConverter]::ToString($reader.ReadBytes(4))
+            $machine = $reader.ReadUInt16()
+            if ($signature -ne "50-45-00-00" -or $machine -ne 0x8664) { throw "El EXE no es PE Windows x64." }
+          } finally { $stream.Dispose() }
+          $exeSha = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipSha = (Get-FileHash -LiteralPath $portable -Algorithm SHA256).Hash.ToLowerInvariant()
+          $result = [ordered]@{
+            candidate_commit = $env:CANDIDATE_COMMIT
+            candidate_tree = $env:CANDIDATE_TREE
+            public_distribution_commit = $env:GITHUB_SHA
+            public_distribution_branch = $env:GITHUB_REF_NAME
+            source_archive = $env:SOURCE_ARCHIVE
+            source_archive_sha256 = $env:SOURCE_ARCHIVE_SHA256
+            platform = "Windows Server 2022 x64"
+            python = "CPython 3.12.10 x64; embedded by PyInstaller"
+            dependency_verification = "Pinned requirements with SHA-256; pip check passed in build.py"
+            checks = [ordered]@{
+              curated_source_and_privacy = "PASS"
+              windows_executable_architecture = "PASS"
+              package_crc_and_sha256sums = "PASS"
+              startup_offline_smoke = "PASS"
+              local_http_ui_and_demo_calculation = "PASS"
+              CBC_included_and_available = "PASS"
+              restart_persistence_export_and_close = "PASS"
+              autonomous_html_in_distribution = "PASS (included; separate browser behavior not claimed)"
+            }
+            exe = [ordered]@{ file = "ReynaCostos.exe"; sha256 = $exeSha; bytes = (Get-Item $exe).Length }
+            distribution_zip = [ordered]@{ file = "ReynaCostos-Windows-x64.zip"; sha256 = $zipSha; bytes = (Get-Item $portable).Length }
+            build_run = $env:GITHUB_RUN_ID
+          }
+          $resultPath = Join-Path $env:RUNNER_TEMP "BUILD_RESULT.json"
+          $result | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 $resultPath
+          $sumLines = @()
+          foreach ($file in @($exe,$portable,$resultPath)) {
+            $h = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $sumLines += "$h  $([IO.Path]::GetFileName($file))"
+          }
+          $sumsPath = Join-Path $env:RUNNER_TEMP "BUILD_SHA256SUMS.txt"
+          $sumLines | Set-Content -Encoding ascii $sumsPath
+          Write-Host "EXE SHA-256: $exeSha"
+          Write-Host "ZIP SHA-256: $zipSha"
+          "EXE_PATH=$exe" >> $env:GITHUB_ENV
+          "ZIP_PATH=$portable" >> $env:GITHUB_ENV
+          "RESULT_PATH=$resultPath" >> $env:GITHUB_ENV
+          "SUMS_PATH=$sumsPath" >> $env:GITHUB_ENV
+          "EXE_SHA=$exeSha" >> $env:GITHUB_ENV
+          "ZIP_SHA=$zipSha" >> $env:GITHUB_ENV
+          "EXE_BYTES=$((Get-Item $exe).Length)" >> $env:GITHUB_ENV
+          "ZIP_BYTES=$((Get-Item $portable).Length)" >> $env:GITHUB_ENV
+
+      - name: Publish public downloadable backup
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = "mn01-win-711e1c3-backup-$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          $notesPath = Join-Path $env:RUNNER_TEMP "RELEASE_NOTES.md"
+          $notes = @(
+            "# REYNA MN01 — Respaldo Windows"
+            ""
+            "Candidato: $($env:CANDIDATE_COMMIT)"
+            "Árbol del candidato: $($env:CANDIDATE_TREE)"
+            "Commit público de distribución: $($env:GITHUB_SHA)"
+            "SHA-256 del EXE: $($env:EXE_SHA)"
+            "SHA-256 del ZIP listo para ejecutar: $($env:ZIP_SHA)"
+            ""
+            "Compilado en Windows Server 2022 x64 con CPython 3.12.10 y dependencias fijadas por SHA-256. El smoke incorporado comprobó el arranque local sin red, el servicio HTTP, demo sintética, cálculo REAL/CONTABLE, CBC empaquetado, exportación, persistencia al reabrir y cierre."
+            ""
+            "El ZIP incluye el HTML autónomo. Esta publicación acredita que está incluido y que el smoke funcional del EXE pasó; no afirma una prueba de navegador independiente del HTML autónomo ni aceptación humana."
+          ) -join [Environment]::NewLine
+          [IO.File]::WriteAllText($notesPath,$notes + [Environment]::NewLine,[Text.UTF8Encoding]::new($false))
+          $assets = @($env:EXE_PATH,$env:ZIP_PATH,$env:RESULT_PATH,$env:SUMS_PATH)
+          $releaseArgs = @("release","create",$tag) + $assets + @("--repo","patrickpaucara-eng/sistema-costos-consolidado","--title","REYNA MN01 Windows · respaldo 711e1c3","--notes-file",$notesPath,"--target",$env:GITHUB_SHA,"--prerelease")
+          & gh @releaseArgs
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo publicar el release público." }
