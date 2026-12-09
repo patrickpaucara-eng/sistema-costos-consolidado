@@ -257,6 +257,40 @@ jobs:
           $logIndex = 0
           foreach ($log in $logs) { Copy-Item -LiteralPath $log.FullName -Destination (Join-Path $env:RUNNER_TEMP "reyna-$logIndex.log"); $logIndex++ }
 
+      - name: Capturar traceback del smoke Windows fallido
+        if: ${{ failure() }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $logs = @(Get-ChildItem -Path $env:RUNNER_TEMP -Filter 'reyna.log' -File -Recurse -ErrorAction SilentlyContinue)
+          $diagnostic = Join-Path $env:RUNNER_TEMP 'reyna-diagnostic.txt'
+          $sections = @()
+          foreach ($log in $logs) {
+            $lines = @(Get-Content -LiteralPath $log.FullName)
+            $indices = @(); for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match '^Traceback \(most recent call last\):') { $indices += $i } }
+            if ($indices.Count -gt 0) {
+              $start = $indices[-1]
+              $sections += "LOG: $($log.FullName)`n" + ($lines[$start..($lines.Count - 1)] -join "`n")
+            }
+          }
+          if ($sections.Count -eq 0) {
+            $sections = @('No se encontró traceback Python en los logs aislados del smoke.')
+            if ($logs.Count -gt 0) { $sections += (Get-Content -LiteralPath $logs[-1].FullName -Tail 80) -join "`n" }
+          }
+          $body = $sections -join "`n`n--- LOG SIGUIENTE ---`n`n"
+          Set-Content -LiteralPath $diagnostic -Value $body -Encoding utf8
+          Write-Host 'Traceback capturado desde el log local del smoke aislado:'
+          Write-Host $body
+
+      - name: Adjuntar diagnóstico del smoke Windows fallido
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: REYNA_MN01_WINDOWS_DIAGNOSTIC_${{ inputs.candidate_sha }}
+          path: ${{ runner.temp }}/reyna-diagnostic.txt
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Preparar paquete para aceptación TDEMO y HTML
         shell: pwsh
         run: |
