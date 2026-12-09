@@ -115,12 +115,40 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "No se pudieron instalar las dependencias fijadas del smoke." }
           & $python -m pip check
           if ($LASTEXITCODE -ne 0) { throw "pip check falló en el entorno del smoke." }
+          $wrapper = Join-Path $env:RUNNER_TEMP "build_keep_temp.py"
+          $wrapperSource = @'
+import runpy
+import sys
+import tempfile
+
+class KeepTempDirectory(tempfile.TemporaryDirectory):
+    def cleanup(self):
+        if getattr(self, "_finalizer", None) is not None:
+            self._finalizer.detach()
+
+target = sys.argv[1]
+sys.argv = [target]
+tempfile.TemporaryDirectory = KeepTempDirectory
+runpy.run_path(target, run_name="__main__")
+'@
+          [IO.File]::WriteAllText($wrapper,$wrapperSource,[Text.Encoding]::ASCII)
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
           Push-Location $source
           try {
-            & $python tools/windows/build.py
-            if ($LASTEXITCODE -ne 0) { throw "Falló la compilación/smoke Windows incorporada." }
+            & $python $wrapper (Join-Path $source "tools/windows/build.py")
+            $buildExit = $LASTEXITCODE
           } finally { Pop-Location }
+          if ($buildExit -ne 0) {
+            $logs = @(Get-ChildItem -Path $env:RUNNER_TEMP -Filter "reyna.log" -File -Recurse -ErrorAction SilentlyContinue)
+            foreach ($log in $logs) {
+              Write-Host "==== Registro local preservado: $($log.FullName) ===="
+              Get-Content -LiteralPath $log.FullName -Raw
+            }
+            throw "Falló la compilación/smoke Windows incorporada; se imprimieron los registros locales."
+          }
           Write-Host "El build.py ejecutó el smoke local completo del EXE antes de empaquetar."
+          Get-ChildItem -Path $env:RUNNER_TEMP -Directory -Filter "reyna-windows-*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 
       - name: Verify portable package and prepare release assets
         shell: pwsh
