@@ -35,6 +35,33 @@ jobs:
           $builders = @(Get-ChildItem $dest -Recurse -File -Filter build.py | Where-Object { $_.Directory.Name -eq 'windows' -and $_.Directory.Parent.Name -eq 'tools' })
           if ($builders.Count -ne 1) { throw "Expected exactly one Windows builder" }
           $root = $builders[0].Directory.Parent.Parent.FullName
+          # Recover only pinned builder inputs omitted from the published source ZIP.
+          $required = @{
+            'docs/planeamiento/fuentes/contrato_A/atributos.py' = '3cb2291da4eb9685af133531c1099792b52bfa91'
+            'docs/planeamiento/fuentes/contrato_A/contrato.py' = 'b78d6661f524a59db3047aba51fd0cf5f0521750'
+            'docs/planeamiento/fuentes/contrato_A/fundamento.py' = 'ec7167f4fed8d04c0244b02dcb49dbbb37e11fca'
+            'docs/planeamiento/fuentes/contrato_A/segundo_2025-08_REAL.json' = 'd1312c81fe8c143b99b039911fbed0539bda696b'
+            'docs/planeamiento/plantillas/vistas_B.html' = 'dfb590aed7e6e48d56388203d51d094e52347443'
+            'tests/datos/c39/fixture_B.json' = '059af3970f163a1d1a360d037660e6dffeca92f0'
+            'tests/fixtures/ola1/Sistema_Costos.xlsx' = 'dfc2a68956d61021cc4cdc7d2620dd38e93e0575'
+          }
+          $restored = 0
+          foreach ($rel in ($required.Keys | Sort-Object)) {
+            $target = Join-Path $root $rel
+            if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
+              New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+              $assetUrl = "https://api.github.com/repos/patrickpaucara-eng/sistema-costos-reyna/contents/${rel}?ref=3a37622779b3f7d212b7e18524b7bed37a3dc9ad"
+              & curl.exe --fail --silent --show-error --location -H "Authorization: Bearer $env:REYNA_TOKEN" -H "Accept: application/vnd.github.raw+json" -o $target $assetUrl
+              if ($LASTEXITCODE -ne 0) { throw "Pinned input retrieval failed" }
+              $restored++
+            }
+            $blob = (& git hash-object --no-filters -- $target).Trim()
+            if ($LASTEXITCODE -ne 0 -or $blob -ne $required[$rel]) { throw "Pinned input Git blob mismatch" }
+          }
+          foreach ($rel in @('src','casos','fuente','datos','tools','src/metodos','src/casos')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Container)) { throw "Required builder directory missing: $rel" }
+          }
+          Write-Output "Verified seven exact candidate inputs. Recovered $restored omitted files."
           "REYNA_ROOT=$root" >> $env:GITHUB_ENV
           "REYNA_LOG=$env:RUNNER_TEMP\reyna-build.log" >> $env:GITHUB_ENV
           "ready=true" >> $env:GITHUB_OUTPUT
