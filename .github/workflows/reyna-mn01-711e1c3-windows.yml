@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 0
           sparse-checkout: |
             /.github/workflows/reyna-mn01-711e1c3-windows.yml
             /windows/mn01-candidate-711e1c3/
