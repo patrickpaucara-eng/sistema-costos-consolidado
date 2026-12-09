@@ -1,6 +1,6 @@
 # REYNA MN01 — build Windows parametrizado
 
-El workflow `.github/workflows/reyna-mn01-windows-parametrizado.yml` solo se ejecuta por `workflow_dispatch` en `patrickpaucara-eng/sistema-costos-consolidado`. No consulta ni ejecuta Actions en `sistema-costos-reyna`. El build corre en `windows-2022`, CPython 3.12.10 x64, y conserva la receta del respaldo 711e1c3: requirements con hashes, `pip check`, smoke del EXE, `TEMP/TMP` en `RUNNER_TEMP`, wrapper para los temporales de PyInstaller y logs preservados.
+El workflow `.github/workflows/reyna-mn01-windows-parametrizado.yml` solo se ejecuta por `workflow_dispatch` en `patrickpaucara-eng/sistema-costos-consolidado`. No consulta ni ejecuta Actions en `sistema-costos-reyna`. El build corre en `windows-2022`, CPython 3.12.10 x64, y conserva la receta del respaldo 711e1c3: requirements con hashes, `pip check`, smoke del EXE, `TEMP/TMP` en `RUNNER_TEMP`, wrapper para los temporales de PyInstaller y logs preservados. Después, una campaña TDEMO sintética ejercita API fuente y EXE, cierre/reapertura, proyección, informe DOCX, presentación ejecutiva HTML, e `ac03_autonomo.html` en Chromium offline mediante `file://`.
 
 ## Gate de autorización
 
@@ -37,4 +37,4 @@ gh workflow run reyna-mn01-windows-parametrizado.yml \
 
 `publish_release` queda por defecto en `false`; activarlo solo para el candidato autorizado después de inspeccionar el manifiesto. Con `true`, un job separado publica un prerelease con un tag nuevo que incluye SHA y run ID. Adjunta EXE, ZIP portable, `index.html`, `ac03_autonomo.html`, resultado, sumas y log. No publica el ZIP de fuentes. El release de respaldo anterior no se modifica.
 
-El `BUILD_RESULT.json` diferencia los checks del smoke incorporado de la aceptación específica TDEMO EXE y del navegador `file://`; estos últimos quedan como `NOT_RUN_BY_BUILD_SMOKE` hasta añadir/ejecutar su campaña aceptada para el SHA definitivo.
+El `BUILD_RESULT.json` declara PASS para la aceptación TDEMO EXE y la comprobación Chromium `file://` únicamente si corren y terminan bien los pasos correspondientes. El artefacto contiene `08_PRESENTACION_EJECUTIVA.html` generado por el EXE, el informe de resultado, sumas, JUnit y logs. El nombre de artefacto consumido por el job de publicación coincide con el nombre producido por el job Windows. No se ha despachado esta campaña: queda para el SHA nuevo autorizado.

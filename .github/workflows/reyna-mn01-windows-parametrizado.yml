@@ -75,6 +75,15 @@ jobs:
           if ($env:KIT_PATH -notmatch '^windows/mn01-candidates/[0-9a-f]{40}$' -or -not $env:KIT_PATH.EndsWith($env:REQUESTED_SHA)) { throw 'La ruta del kit debe identificar al SHA candidato exacto.' }
           if ($env:AUTHORIZATION_COMMENT_URL -notmatch '^https://github\.com/patrickpaucara-eng/sistema-costos-reyna/issues/280#issuecomment-[0-9]+$') { throw 'Falta el enlace directo a la autorización del integrador en issue #280.' }
 
+      - name: Obtener verificadores de distribución del repositorio público
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickpaucara-eng/sistema-costos-consolidado
+          ref: ${{ github.sha }}
+          path: workflow-tools
+          fetch-depth: 1
+          persist-credentials: false
+
       - name: Obtener kit curado fijado por commit público
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -169,7 +178,7 @@ jobs:
           } finally { $zip.Dispose() }
           $sourceBytes = (Get-ChildItem -LiteralPath $sourceRoot -Recurse -File | Measure-Object -Property Length -Sum).Sum
           if ($manifest.source_bytes -and $sourceBytes -ne [long]$manifest.source_bytes) { throw 'Los bytes totales de fuentes no coinciden.' }
-          foreach ($required in @('pyproject.toml','tools/windows/build.py','tools/windows/requirements-build.txt','tools/windows/smoke.py','casos/libros/tdemo.xlsx','src/reyna_local/web/index.html','src/reyna_local/web/ac03_autonomo.html')) {
+          foreach ($required in @('pyproject.toml','tools/windows/build.py','tools/windows/requirements-build.txt','tools/windows/smoke.py','tools/certificacion/requirements-certificacion-win64.txt','tests/test_mn01_tdemo_operativo.py','casos/libros/tdemo.xlsx','docs/direccion/mn01_datos_demo_final_20261209/MN01_TALLER_DEMO_PRE_DIA.xlsx','src/reyna_local/web/index.html','src/reyna_local/web/ac03_autonomo.html')) {
             if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot $required) -PathType Leaf)) { throw "Falta archivo requerido: $required" }
           }
           $artifactName = "REYNA_MN01_WINDOWS_$($env:REQUESTED_SHA.Substring(0,12))"
@@ -244,6 +253,91 @@ jobs:
           $logIndex = 0
           foreach ($log in $logs) { Copy-Item -LiteralPath $log.FullName -Destination (Join-Path $env:RUNNER_TEMP "reyna-$logIndex.log"); $logIndex++ }
 
+      - name: Preparar paquete para aceptación TDEMO y HTML
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = $env:SOURCE_ROOT
+          $zip = Join-Path $source 'dist/ReynaCostos-Windows-x64.zip'
+          $pretest = Join-Path $env:RUNNER_TEMP 'pretest'
+          $dist = Join-Path $env:RUNNER_TEMP 'REYNA_MN01_WINDOWS'
+          New-Item -ItemType Directory -Force -Path $pretest,$dist | Out-Null
+          Expand-Archive -LiteralPath $zip -DestinationPath $pretest -Force
+          foreach ($name in @('ReynaCostos.exe','index.html','ac03_autonomo.html')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $pretest $name) -PathType Leaf)) { throw "Falta $name en el ZIP antes de aceptación." }
+            Copy-Item -LiteralPath (Join-Path $pretest $name) -Destination $dist
+          }
+          Copy-Item -LiteralPath $zip -Destination (Join-Path $dist 'ReynaCostos-Windows-x64.zip')
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'build-windows.log') -Destination $dist
+          Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Filter 'reyna-*.log' -File | Copy-Item -Destination $dist
+          "PRETEST_ROOT=$pretest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "DIST_ROOT=$dist" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Instalar dependencias de pruebas Windows fijadas
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $venv = Join-Path $env:RUNNER_TEMP 'mn01-cert-venv'
+          python -m venv $venv
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo crear el entorno de aceptación.' }
+          $testPython = Join-Path $venv 'Scripts/python.exe'
+          "TEST_PYTHON=$testPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $requirements = Join-Path $env:SOURCE_ROOT 'tools/certificacion/requirements-certificacion-win64.txt'
+          & $testPython -m pip install --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir --only-binary=:all: --require-hashes -r $requirements
+          if ($LASTEXITCODE -ne 0) { throw 'Falló la instalación fijada de dependencias de aceptación.' }
+          & $testPython -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'pip check falló en el entorno de aceptación.' }
+
+      - name: Instalar Chromium y probar ruta fuente TDEMO
+        shell: pwsh
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:TEST_PYTHON -m playwright install chromium
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo instalar Chromium en el runner Windows.' }
+          $source = $env:SOURCE_ROOT
+          $env:PYTHONPATH = Join-Path $source 'src'
+          $log = Join-Path $env:DIST_ROOT 'tdemo-source.log'
+          $junit = Join-Path $env:DIST_ROOT 'tdemo-source.xml'
+          & $env:TEST_PYTHON -m pytest -vv --junitxml $junit (Join-Path $source 'tests/test_mn01_tdemo_operativo.py') 2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) { throw 'Fallaron las pruebas HTTP/API del TDEMO sintético.' }
+
+      - name: Probar TDEMO sobre EXE con salida Internet bloqueada
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = Join-Path $env:PRETEST_ROOT 'ReynaCostos.exe'
+          $program = (Resolve-Path -LiteralPath $exe).Path
+          $ruleName = "REYNA-MN01-offline-$env:GITHUB_RUN_ID"
+          New-NetFirewallRule -DisplayName $ruleName -Direction Outbound -Action Block -Program $program -RemoteAddress Internet -Profile Any -Enabled True -ErrorAction Stop | Out-Null
+          try {
+            $verifier = Join-Path $env:GITHUB_WORKSPACE 'workflow-tools/.github/scripts/verify_mn01_exe_tdemo.py'
+            $preDia = Join-Path $env:SOURCE_ROOT 'docs/direccion/mn01_datos_demo_final_20261209/MN01_TALLER_DEMO_PRE_DIA.xlsx'
+            $summary = Join-Path $env:DIST_ROOT 'EXE_TDEMO_RESULT.json'
+            & $env:TEST_PYTHON $verifier --exe $exe --pre-dia $preDia --output-dir $env:DIST_ROOT --summary $summary 2>&1 | Tee-Object -FilePath (Join-Path $env:DIST_ROOT 'tdemo-exe.log')
+            if ($LASTEXITCODE -ne 0) { throw 'Falló la aceptación TDEMO en el EXE con firewall sin salida a Internet.' }
+          } finally {
+            Remove-NetFirewallRule -DisplayName $ruleName -ErrorAction SilentlyContinue
+          }
+
+      - name: Probar AC03 autónomo con file:// sin red
+        shell: pwsh
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/playwright-browsers
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $verifier = Join-Path $env:GITHUB_WORKSPACE 'workflow-tools/.github/scripts/verify_mn01_html_file.py'
+          $html = Join-Path $env:PRETEST_ROOT 'ac03_autonomo.html'
+          $tdemo = Join-Path $env:SOURCE_ROOT 'casos/libros/tdemo.xlsx'
+          $summary = Join-Path $env:DIST_ROOT 'ac03-file-uri-result.json'
+          & $env:TEST_PYTHON $verifier --html $html --tdemo $tdemo --period 2026-06 --summary $summary 2>&1 | Tee-Object -FilePath (Join-Path $env:DIST_ROOT 'ac03-file-uri.log')
+          if ($LASTEXITCODE -ne 0) { throw 'Falló AC03 autónomo desde file:// en contexto offline.' }
+
       - name: Validar EXE, HTML, paquete y generar sumas
         id: package
         shell: pwsh
@@ -252,7 +346,7 @@ jobs:
           $source = $env:SOURCE_ROOT
           $portable = Join-Path $source 'dist/ReynaCostos-Windows-x64.zip'
           if (-not (Test-Path -LiteralPath $portable -PathType Leaf)) { throw 'No se generó el ZIP portable.' }
-          $dist = Join-Path $env:RUNNER_TEMP 'REYNA_MN01_WINDOWS'
+          $dist = $env:DIST_ROOT
           $package = Join-Path $dist 'package'
           New-Item -ItemType Directory -Force -Path $package | Out-Null
           Expand-Archive -LiteralPath $portable -DestinationPath $package -Force
@@ -318,14 +412,17 @@ jobs:
               build_py_and_embedded_smoke = 'PASS'
               windows_pe_x64 = 'PASS'
               package_hashes_and_html_origin = 'PASS'
-              tdemo_exe_specific_acceptance = 'NOT_RUN_BY_BUILD_SMOKE'
-              standalone_file_uri_browser_acceptance = 'NOT_RUN_BY_BUILD_SMOKE'
+              tdemo_source_http_regression = 'PASS'
+              tdemo_exe_offline_acceptance = 'PASS'
+              autonomous_html_file_uri_offline = 'PASS'
+              executive_presentation_html_from_tdemo_exe = 'PASS'
             }
             exe = [ordered]@{ file = 'ReynaCostos.exe'; sha256 = $exeSha; bytes = (Get-Item (Join-Path $dist 'ReynaCostos.exe')).Length }
             distribution_zip = [ordered]@{ file = 'ReynaCostos-Windows-x64.zip'; sha256 = $zipSha; bytes = (Get-Item (Join-Path $dist 'ReynaCostos-Windows-x64.zip')).Length }
             html = @(
               [ordered]@{ file='index.html'; role='local application UI'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist 'index.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist 'index.html')).Length },
-              [ordered]@{ file='ac03_autonomo.html'; role='standalone autonomous application HTML; file:// behavior not claimed'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist 'ac03_autonomo.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist 'ac03_autonomo.html')).Length }
+              [ordered]@{ file='ac03_autonomo.html'; role='standalone autonomous application HTML; file:// offline TDEMO PASS'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist 'ac03_autonomo.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist 'ac03_autonomo.html')).Length },
+              [ordered]@{ file='08_PRESENTACION_EJECUTIVA.html'; role='executive HTML generated by compiled EXE from TDEMO'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist '08_PRESENTACION_EJECUTIVA.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist '08_PRESENTACION_EJECUTIVA.html')).Length }
             )
           }
           $result | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dist 'BUILD_RESULT.json') -Encoding utf8
@@ -338,7 +435,7 @@ jobs:
       - name: Cargar binarios curados y evidencia
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: REYNA_MN01_WINDOWS_${{ inputs.candidate_sha }}
+          name: ${{ steps.identity.outputs.artifact_name }}
           path: ${{ runner.temp }}/REYNA_MN01_WINDOWS/**
           if-no-files-found: error
           retention-days: 90
@@ -383,8 +480,10 @@ jobs:
           EOF
           gh release create "$RELEASE_TAG" \
             dist/ReynaCostos-Windows-x64.zip dist/ReynaCostos.exe \
-            dist/index.html dist/ac03_autonomo.html \
+            dist/index.html dist/ac03_autonomo.html dist/08_PRESENTACION_EJECUTIVA.html \
             dist/BUILD_RESULT.json dist/SHA256SUMS.txt dist/build-windows.log dist/reyna-*.log \
+            dist/tdemo-source.log dist/tdemo-source.xml dist/tdemo-exe.log \
+            dist/ac03-file-uri.log dist/ac03-file-uri-result.json dist/EXE_TDEMO_RESULT.json \
             --repo patrickpaucara-eng/sistema-costos-consolidado \
             --target "$KIT_COMMIT" \
             --title "REYNA MN01 Windows ${CANDIDATE_SHA:0:12}" \
