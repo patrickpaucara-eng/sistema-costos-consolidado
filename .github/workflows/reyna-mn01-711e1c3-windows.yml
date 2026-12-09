@@ -106,6 +106,15 @@ jobs:
           $python = (Get-Command python).Source
           & $python -c "import platform,sys; assert sys.version_info[:3] == (3,12,10); assert platform.machine().lower() in ('amd64','x86_64')"
           if ($LASTEXITCODE -ne 0) { throw "Python de compilación no es CPython 3.12.10 x64." }
+          $pinnedRequirements = Join-Path $kit "tools/windows/requirements-build.txt"
+          $smokeRequirements = Join-Path $env:RUNNER_TEMP "smoke-requirements.txt"
+          $smokePins = @(Get-Content $pinnedRequirements | Where-Object { $_ -match '^(openpyxl|et-xmlfile)==' })
+          if ($smokePins.Count -ne 2) { throw "El smoke no encontró las dos dependencias fijadas." }
+          $smokePins | Set-Content -Encoding ascii $smokeRequirements
+          & $python -m pip install --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r $smokeRequirements
+          if ($LASTEXITCODE -ne 0) { throw "No se pudieron instalar las dependencias fijadas del smoke." }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw "pip check falló en el entorno del smoke." }
           Push-Location $source
           try {
             & $python tools/windows/build.py
