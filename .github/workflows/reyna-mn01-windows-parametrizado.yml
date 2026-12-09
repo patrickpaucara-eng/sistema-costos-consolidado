@@ -1,0 +1,391 @@
+name: REYNA MN01 Windows — candidato autorizado
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: SHA de 40 caracteres autorizado por Integración en el issue #280
+        required: true
+        type: string
+      candidate_tree:
+        description: Tree SHA exacto del candidato privado
+        required: true
+        type: string
+      candidate_branch:
+        description: Rama privada que contiene el candidato
+        required: true
+        type: string
+      candidate_kit_commit:
+        description: Commit exacto en este repositorio público que contiene el kit curado
+        required: true
+        type: string
+      candidate_kit_path:
+        description: Ruta windows/mn01-candidates/<candidate_sha> dentro del kit público
+        required: true
+        type: string
+      authorization_comment_url:
+        description: URL del comentario de autorización del integrador en el issue #280
+        required: true
+        type: string
+      publish_release:
+        description: Crear release prerelease con EXE y HTML después de PASS del build
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: reyna-mn01-windows-${{ inputs.candidate_sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validar kit curado, compilar y comprobar en Windows
+    runs-on: windows-2022
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      artifact_name: ${{ steps.identity.outputs.artifact_name }}
+      kit_commit: ${{ steps.identity.outputs.kit_commit }}
+      candidate_short: ${{ steps.identity.outputs.candidate_short }}
+      release_tag: ${{ steps.identity.outputs.release_tag }}
+    env:
+      REQUESTED_SHA: ${{ inputs.candidate_sha }}
+      REQUESTED_TREE: ${{ inputs.candidate_tree }}
+      REQUESTED_BRANCH: ${{ inputs.candidate_branch }}
+      KIT_COMMIT: ${{ inputs.candidate_kit_commit }}
+      KIT_PATH: ${{ inputs.candidate_kit_path }}
+      AUTHORIZATION_COMMENT_URL: ${{ inputs.authorization_comment_url }}
+
+    steps:
+      - name: Validar parámetros y destino público
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_REPOSITORY -ne 'patrickpaucara-eng/sistema-costos-consolidado') { throw 'Este workflow solo se ejecuta en el repositorio público autorizado.' }
+          if ($env:GITHUB_REF -ne 'refs/heads/main') { throw 'Despachar el workflow desde main del repositorio público.' }
+          foreach ($value in @($env:REQUESTED_SHA, $env:REQUESTED_TREE, $env:KIT_COMMIT)) {
+            if ($value -notmatch '^[0-9a-f]{40}$') { throw 'SHA de candidato, árbol o kit con formato inválido.' }
+          }
+          if ($env:REQUESTED_SHA -eq '8ac3b3297f2584a8d44860eadf8326ed9d354195') { throw 'El candidato 8ac3b32 fue supersedido; se requiere la nueva autorización de Integración.' }
+          if ($env:REQUESTED_BRANCH -ne 'consolidacion/mn01-t17-20261209') { throw 'La rama candidata no coincide con el alcance MN01 autorizado.' }
+          if ($env:KIT_PATH -notmatch '^windows/mn01-candidates/[0-9a-f]{40}$' -or -not $env:KIT_PATH.EndsWith($env:REQUESTED_SHA)) { throw 'La ruta del kit debe identificar al SHA candidato exacto.' }
+          if ($env:AUTHORIZATION_COMMENT_URL -notmatch '^https://github\.com/patrickpaucara-eng/sistema-costos-reyna/issues/280#issuecomment-[0-9]+$') { throw 'Falta el enlace directo a la autorización del integrador en issue #280.' }
+
+      - name: Obtener kit curado fijado por commit público
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: patrickpaucara-eng/sistema-costos-consolidado
+          ref: ${{ inputs.candidate_kit_commit }}
+          path: candidate-kit
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verificar identidad, manifiestos, privacidad y hashes fuente
+        id: identity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = Join-Path $env:GITHUB_WORKSPACE 'candidate-kit'
+          $actualKitCommit = (& git -C $repo rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actualKitCommit -ne $env:KIT_COMMIT) { throw 'El kit público no coincide con el commit fijado.' }
+          $kit = Join-Path $repo $env:KIT_PATH
+          foreach ($name in @('CANDIDATO.json','PUBLICACION_MANIFEST.json','SHA256SUMS.txt','SOURCE_FILES_MANIFEST.json')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $kit $name) -PathType Leaf)) { throw "Falta $name en el kit curado." }
+          }
+          $candidate = Get-Content (Join-Path $kit 'CANDIDATO.json') -Raw | ConvertFrom-Json
+          $manifest = Get-Content (Join-Path $kit 'PUBLICACION_MANIFEST.json') -Raw | ConvertFrom-Json
+          if ($candidate.commit -ne $env:REQUESTED_SHA -or $candidate.tree -ne $env:REQUESTED_TREE -or $candidate.branch -ne $env:REQUESTED_BRANCH) { throw 'CANDIDATO.json no identifica el SHA/árbol/rama recibidos.' }
+          if ($manifest.candidate_commit -ne $env:REQUESTED_SHA -or $manifest.candidate_tree -ne $env:REQUESTED_TREE -or $manifest.candidate_branch -ne $env:REQUESTED_BRANCH) { throw 'PUBLICACION_MANIFEST.json no identifica el SHA/árbol/rama recibidos.' }
+          if ($candidate.source_snapshot_commit -ne $env:REQUESTED_SHA -or $candidate.source_snapshot_tree -ne $env:REQUESTED_TREE) { throw 'La fuente curada no procede del snapshot exacto solicitado.' }
+          if ($candidate.exe_sha256 -or $manifest.exe_sha256) { throw 'El kit anuncia un EXE preexistente; la compilación debe producir uno nuevo.' }
+          if ($candidate.source_scope -notmatch '(?i)curad|sint[eé]tic|exclu' -or $manifest.private_business_data -notmatch '(?i)exclu') { throw 'La declaración de curación/exclusión de datos privados está ausente.' }
+          if ($manifest.archive -ne $candidate.source_archive -or $manifest.archive_sha256 -ne $candidate.source_archive_sha256) { throw 'Los manifiestos discrepan sobre el archivo fuente.' }
+          if ($candidate.source_archive -notmatch '^[A-Za-z0-9._-]+\.zip$') { throw 'Nombre de archivo fuente inválido.' }
+          $archive = Join-Path $kit $candidate.source_archive
+          if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) { throw 'No existe el ZIP fuente curado.' }
+          $archiveHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($archiveHash -ne $candidate.source_archive_sha256) { throw 'SHA-256 del ZIP fuente no coincide.' }
+          if ($manifest.archive_bytes -and (Get-Item $archive).Length -ne [long]$manifest.archive_bytes) { throw 'Tamaño del ZIP fuente no coincide.' }
+
+          $verifiedNames = @{}
+          foreach ($line in (Get-Content (Join-Path $kit 'SHA256SUMS.txt'))) {
+            $match = [regex]::Match($line, '^([0-9a-f]{64})  (.+)$')
+            if (-not $match.Success) { throw 'Formato inválido en SHA256SUMS.txt.' }
+            $expectedHash = $match.Groups[1].Value
+            $relativeSumPath = $match.Groups[2].Value
+            $sumPath = Join-Path $kit $relativeSumPath
+            if (-not (Test-Path -LiteralPath $sumPath -PathType Leaf)) { throw "Falta el archivo declarado por SHA256SUMS: $relativeSumPath" }
+            $sum = (Get-FileHash -LiteralPath $sumPath -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($sum -ne $expectedHash) { throw "Hash externo no coincide: $relativeSumPath" }
+            $verifiedNames[$relativeSumPath] = $true
+          }
+          foreach ($requiredSum in @('CANDIDATO.json','PUBLICACION_MANIFEST.json','SOURCE_FILES_MANIFEST.json',$candidate.source_archive)) {
+            if (-not $verifiedNames.ContainsKey($requiredSum)) { throw "SHA256SUMS.txt no cubre $requiredSum." }
+          }
+
+          $sourceManifestPath = Join-Path $kit 'SOURCE_FILES_MANIFEST.json'
+          $sourceManifest = Get-Content $sourceManifestPath -Raw | ConvertFrom-Json
+          if ($sourceManifest.candidate_commit -ne $env:REQUESTED_SHA -or $sourceManifest.candidate_tree -ne $env:REQUESTED_TREE -or $sourceManifest.candidate_branch -ne $env:REQUESTED_BRANCH) { throw 'El manifiesto de archivos fuente no corresponde al candidato.' }
+          if (-not $sourceManifest.files -or $sourceManifest.files.Count -ne [int]$manifest.source_files) { throw 'El número de archivos del manifiesto no coincide.' }
+          $sourceRoot = Join-Path $env:RUNNER_TEMP 'mn01-source'
+          New-Item -ItemType Directory -Force -Path $sourceRoot | Out-Null
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($archive)
+          try {
+            $members = @{}
+            foreach ($entry in $zip.Entries) {
+              $name = $entry.FullName.Replace('\','/').TrimEnd('/')
+              if (-not $name) { continue }
+              if ($name.StartsWith('/') -or $name -match '(^|/)\.\.(/|$)' -or $name -match '^[A-Za-z]:') { throw "Ruta insegura en ZIP: $name" }
+              if ($name -match '(?i)(^|/)(\.env(?:\.[^/]*)?|credentials?(?:\.[^/]*)?|secrets?(?:\.[^/]*)?|[^/]*private[^/]*key[^/]*)(/|$)' -or $name -match '(?i)(Datos_Iniciales\.xlsx|Frenosa)') { throw "Ruta privada/no permitida en ZIP: $name" }
+              $mode = ($entry.ExternalAttributes -shr 16) -band 0xF000
+              if ($mode -eq 0xA000) { throw "El ZIP contiene symlink: $name" }
+              if (-not $entry.FullName.EndsWith('/')) { $members[$name] = $true }
+            }
+            if ($members.Count -ne $sourceManifest.files.Count) { throw 'El conjunto de miembros del ZIP difiere del manifiesto de archivos.' }
+            $listedMembers = @{}
+            foreach ($file in $sourceManifest.files) {
+              $relative = ([string]$file.path).Replace('\','/')
+              if ($relative.StartsWith('/') -or $relative -match '(^|/)\.\.(/|$)' -or $relative -match '^[A-Za-z]:') { throw "Ruta insegura en manifiesto: $relative" }
+              if ($listedMembers.ContainsKey($relative)) { throw "Archivo duplicado en manifiesto: $relative" }
+              if (-not $members.ContainsKey($relative)) { throw "Archivo declarado no está en el ZIP: $relative" }
+              $listedMembers[$relative] = $true
+              $entry = $zip.GetEntry($relative)
+              $target = Join-Path $sourceRoot ($relative.Replace('/', '\'))
+              New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+              [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $target, $true)
+              $bytes = (Get-Item -LiteralPath $target).Length
+              if ($bytes -ne [long]$file.bytes) { throw "Tamaño distinto para $relative" }
+              $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+              if ($hash -ne $file.sha256) { throw "SHA-256 distinto para $relative" }
+              $blob = (& git -C $repo hash-object --no-filters -- $target).Trim()
+              if ($LASTEXITCODE -ne 0 -or $blob -ne $file.git_blob) { throw "Git blob distinto para $relative" }
+            }
+            if ($listedMembers.Count -ne $members.Count) { throw 'El ZIP contiene archivos no enumerados por el manifiesto.' }
+          } finally { $zip.Dispose() }
+          $sourceBytes = (Get-ChildItem -LiteralPath $sourceRoot -Recurse -File | Measure-Object -Property Length -Sum).Sum
+          if ($manifest.source_bytes -and $sourceBytes -ne [long]$manifest.source_bytes) { throw 'Los bytes totales de fuentes no coinciden.' }
+          foreach ($required in @('pyproject.toml','tools/windows/build.py','tools/windows/requirements-build.txt','tools/windows/smoke.py','casos/libros/tdemo.xlsx','src/reyna_local/web/index.html','src/reyna_local/web/ac03_autonomo.html')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $sourceRoot $required) -PathType Leaf)) { throw "Falta archivo requerido: $required" }
+          }
+          $artifactName = "REYNA_MN01_WINDOWS_$($env:REQUESTED_SHA.Substring(0,12))"
+          $releaseTag = "mn01-win-$($env:REQUESTED_SHA.Substring(0,12))-run$($env:GITHUB_RUN_ID)-$($env:GITHUB_RUN_ATTEMPT)"
+          "SOURCE_ROOT=$sourceRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "KIT_ROOT=$kit" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ARCHIVE_NAME=$($candidate.source_archive)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ARCHIVE_SHA=$archiveHash" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SOURCE_FILES=$($sourceManifest.files.Count)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "SOURCE_BYTES=$sourceBytes" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "ARTIFACT_NAME=$artifactName" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RELEASE_TAG=$releaseTag" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "kit_commit=$actualKitCommit" >> $env:GITHUB_OUTPUT
+          "candidate_short=$($env:REQUESTED_SHA.Substring(0,12))" >> $env:GITHUB_OUTPUT
+          "artifact_name=$artifactName" >> $env:GITHUB_OUTPUT
+          "release_tag=$releaseTag" >> $env:GITHUB_OUTPUT
+          Write-Host "Identidad y curación verificadas: candidato $($env:REQUESTED_SHA), tree $($env:REQUESTED_TREE), kit $actualKitCommit, $($sourceManifest.files.Count) archivos."
+
+      - name: Preparar CPython de compilación
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12.10'
+          architecture: x64
+          check-latest: false
+
+      - name: Instalar dependencias del smoke con hashes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $requirements = Join-Path $env:SOURCE_ROOT 'tools/windows/requirements-build.txt'
+          $hostRequirements = Join-Path $env:RUNNER_TEMP 'smoke-requirements.txt'
+          $pins = @(Get-Content $requirements | Where-Object { $_ -match '^(openpyxl|et-xmlfile)==' })
+          if ($pins.Count -ne 2) { throw 'No se encontraron los pines anfitriones openpyxl/et-xmlfile.' }
+          $pins | Set-Content -LiteralPath $hostRequirements -Encoding ascii
+          python -m pip install --index-url https://pypi.org/simple --disable-pip-version-check --no-cache-dir --only-binary=:all: --no-deps --require-hashes -r $hostRequirements
+          if ($LASTEXITCODE -ne 0) { throw 'Falló la instalación de dependencias del smoke.' }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { throw 'pip check falló.' }
+
+      - name: Compilar y ejecutar smoke Windows aislado
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = $env:SOURCE_ROOT
+          $env:TEMP = $env:RUNNER_TEMP
+          $env:TMP = $env:RUNNER_TEMP
+          $wrapper = Join-Path $env:RUNNER_TEMP 'build_keep_temp.py'
+          $wrapperSource = @'
+          import os, runpy, sys, tempfile
+          class KeepTempDirectory(tempfile.TemporaryDirectory):
+              def cleanup(self):
+                  if getattr(self, "_finalizer", None) is not None:
+                      self._finalizer.detach()
+          target = os.path.abspath(sys.argv[1])
+          sys.path.insert(0, os.path.dirname(target))
+          sys.argv = [target]
+          tempfile.TemporaryDirectory = KeepTempDirectory
+          runpy.run_path(target, run_name="__main__")
+          '@
+          [IO.File]::WriteAllText($wrapper, $wrapperSource, [Text.Encoding]::ASCII)
+          $buildLog = Join-Path $env:RUNNER_TEMP 'build-windows.log'
+          Push-Location $source
+          try {
+            python $wrapper (Join-Path $source 'tools/windows/build.py') 2>&1 | Tee-Object -FilePath $buildLog
+            $buildExit = $LASTEXITCODE
+          } finally { Pop-Location }
+          if ($buildExit -ne 0) { throw "Falló build.py/smoke Windows; revisar $buildLog y reyna.log." }
+          $logs = @(Get-ChildItem -Path $env:RUNNER_TEMP -Filter 'reyna.log' -File -Recurse -ErrorAction SilentlyContinue)
+          if ($logs.Count -eq 0) { throw 'El smoke no dejó reyna.log para preservar evidencia.' }
+          $logIndex = 0
+          foreach ($log in $logs) { Copy-Item -LiteralPath $log.FullName -Destination (Join-Path $env:RUNNER_TEMP "reyna-$logIndex.log"); $logIndex++ }
+
+      - name: Validar EXE, HTML, paquete y generar sumas
+        id: package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $source = $env:SOURCE_ROOT
+          $portable = Join-Path $source 'dist/ReynaCostos-Windows-x64.zip'
+          if (-not (Test-Path -LiteralPath $portable -PathType Leaf)) { throw 'No se generó el ZIP portable.' }
+          $dist = Join-Path $env:RUNNER_TEMP 'REYNA_MN01_WINDOWS'
+          $package = Join-Path $dist 'package'
+          New-Item -ItemType Directory -Force -Path $package | Out-Null
+          Expand-Archive -LiteralPath $portable -DestinationPath $package -Force
+          $expected = @('ReynaCostos.exe','index.html','ac03_autonomo.html','INICIO.txt','SHA256SUMS.txt') | Sort-Object
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($portable)
+          try { $actual = @($zip.Entries | ForEach-Object { $_.FullName } | Sort-Object) } finally { $zip.Dispose() }
+          if (Compare-Object $expected $actual) { throw 'El ZIP portable no tiene los cinco miembros previstos.' }
+          foreach ($name in @('index.html','ac03_autonomo.html')) {
+            $built = (Get-FileHash -LiteralPath (Join-Path $package $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+            $origin = (Get-FileHash -LiteralPath (Join-Path $source "src/reyna_local/web/$name") -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($built -ne $origin) { throw "HTML empaquetado distinto del origen: $name" }
+          }
+          $verifiedPackageNames = @{}
+          foreach ($line in (Get-Content (Join-Path $package 'SHA256SUMS.txt'))) {
+            $match = [regex]::Match($line, '^([0-9a-f]{64})  (.+)$')
+            if (-not $match.Success) { throw 'Formato inválido en SHA256SUMS del producto.' }
+            $fileName = $match.Groups[2].Value
+            $file = Join-Path $package $fileName
+            if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Miembro ausente: $fileName" }
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($hash -ne $match.Groups[1].Value) { throw "Hash interno inválido: $fileName" }
+            $verifiedPackageNames[$fileName] = $true
+          }
+          foreach ($requiredSum in @('ReynaCostos.exe','index.html','ac03_autonomo.html','INICIO.txt')) {
+            if (-not $verifiedPackageNames.ContainsKey($requiredSum)) { throw "SHA256SUMS del producto no cubre $requiredSum." }
+          }
+          $exe = Join-Path $package 'ReynaCostos.exe'
+          $stream = [IO.File]::OpenRead($exe)
+          try {
+            $reader = [IO.BinaryReader]::new($stream)
+            if ([string]::Concat([char]$reader.ReadByte(),[char]$reader.ReadByte()) -ne 'MZ') { throw 'El archivo no es un EXE PE.' }
+            $stream.Position = 0x3c; $pe = $reader.ReadInt32()
+            if ($pe -le 0 -or $pe -gt ($stream.Length - 6)) { throw 'Offset PE inválido.' }
+            $stream.Position = $pe
+            if ([BitConverter]::ToString($reader.ReadBytes(4)) -ne '50-45-00-00' -or $reader.ReadUInt16() -ne 0x8664) { throw 'El EXE no es Windows x64.' }
+          } finally { $stream.Dispose() }
+          Copy-Item -LiteralPath $portable -Destination (Join-Path $dist 'ReynaCostos-Windows-x64.zip')
+          foreach ($name in @('ReynaCostos.exe','index.html','ac03_autonomo.html')) { Copy-Item -LiteralPath (Join-Path $package $name) -Destination (Join-Path $dist $name) }
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'build-windows.log') -Destination $dist
+          Get-ChildItem -LiteralPath $env:RUNNER_TEMP -Filter 'reyna-*.log' -File | Copy-Item -Destination $dist
+          $exeSha = (Get-FileHash -LiteralPath (Join-Path $dist 'ReynaCostos.exe') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipSha = (Get-FileHash -LiteralPath (Join-Path $dist 'ReynaCostos-Windows-x64.zip') -Algorithm SHA256).Hash.ToLowerInvariant()
+          $result = [ordered]@{
+            repository = 'patrickpaucara-eng/sistema-costos-consolidado'
+            candidate_repository = 'patrickpaucara-eng/sistema-costos-reyna'
+            candidate_commit = $env:REQUESTED_SHA
+            candidate_tree = $env:REQUESTED_TREE
+            candidate_branch = $env:REQUESTED_BRANCH
+            authorization_comment_url = $env:AUTHORIZATION_COMMENT_URL
+            public_source_kit_commit = $env:KIT_COMMIT
+            source_archive = $env:ARCHIVE_NAME
+            source_archive_sha256 = $env:ARCHIVE_SHA
+            curated_source_files = [int]$env:SOURCE_FILES
+            curated_source_bytes = [long]$env:SOURCE_BYTES
+            platform = 'Windows Server 2022 x64'
+            python = 'CPython 3.12.10 x64'
+            build_workflow_run = $env:GITHUB_RUN_ID
+            checks = [ordered]@{
+              candidate_sha_tree_manifest = 'PASS'
+              curated_source_file_hashes = 'PASS'
+              private_path_exclusions = 'PASS'
+              pinned_build_dependencies_and_pip_check = 'PASS'
+              build_py_and_embedded_smoke = 'PASS'
+              windows_pe_x64 = 'PASS'
+              package_hashes_and_html_origin = 'PASS'
+              tdemo_exe_specific_acceptance = 'NOT_RUN_BY_BUILD_SMOKE'
+              standalone_file_uri_browser_acceptance = 'NOT_RUN_BY_BUILD_SMOKE'
+            }
+            exe = [ordered]@{ file = 'ReynaCostos.exe'; sha256 = $exeSha; bytes = (Get-Item (Join-Path $dist 'ReynaCostos.exe')).Length }
+            distribution_zip = [ordered]@{ file = 'ReynaCostos-Windows-x64.zip'; sha256 = $zipSha; bytes = (Get-Item (Join-Path $dist 'ReynaCostos-Windows-x64.zip')).Length }
+            html = @(
+              [ordered]@{ file='index.html'; role='local application UI'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist 'index.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist 'index.html')).Length },
+              [ordered]@{ file='ac03_autonomo.html'; role='standalone autonomous application HTML; file:// behavior not claimed'; sha256=(Get-FileHash -LiteralPath (Join-Path $dist 'ac03_autonomo.html') -Algorithm SHA256).Hash.ToLowerInvariant(); bytes=(Get-Item (Join-Path $dist 'ac03_autonomo.html')).Length }
+            )
+          }
+          $result | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $dist 'BUILD_RESULT.json') -Encoding utf8
+          $sumFile = Join-Path $dist 'SHA256SUMS.txt'
+          $sumLines = @(Get-ChildItem -LiteralPath $dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | Sort-Object Name | ForEach-Object { "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)" })
+          $sumLines | Set-Content -LiteralPath $sumFile -Encoding ascii
+          "DIST_ROOT=$dist" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "EXE SHA-256 $exeSha; $((Get-Item (Join-Path $dist 'ReynaCostos.exe')).Length) bytes. ZIP SHA-256 $zipSha."
+
+      - name: Cargar binarios curados y evidencia
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: REYNA_MN01_WINDOWS_${{ inputs.candidate_sha }}
+          path: ${{ runner.temp }}/REYNA_MN01_WINDOWS/**
+          if-no-files-found: error
+          retention-days: 90
+
+  publish:
+    name: Publicar release prerelease con binarios verificados
+    if: ${{ inputs.publish_release && needs.build.result == 'success' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Descargar solo los binarios y evidencia curados
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: ${{ needs.build.outputs.artifact_name }}
+          path: dist
+
+      - name: Crear release nuevo sin alterar el respaldo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          CANDIDATE_TREE: ${{ inputs.candidate_tree }}
+          CANDIDATE_BRANCH: ${{ inputs.candidate_branch }}
+          AUTHORIZATION_COMMENT_URL: ${{ inputs.authorization_comment_url }}
+          KIT_COMMIT: ${{ needs.build.outputs.kit_commit }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          cat > RELEASE_NOTES.md <<EOF
+          # REYNA MN01 Windows — candidato
+
+          Candidato privado: ${CANDIDATE_SHA}
+          Árbol: ${CANDIDATE_TREE}
+          Rama: ${CANDIDATE_BRANCH}
+          Kit público curado: ${KIT_COMMIT}
+          Autorización Integración (issue #280): ${AUTHORIZATION_COMMENT_URL}
+          Run Windows: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}
+
+          CPython 3.12.10 x64 en Windows Server 2022. Los checks y huellas están en BUILD_RESULT.json y SHA256SUMS.txt. El ZIP fuente no se incluye en el release. Este prerelease declara únicamente los checks PASS del manifiesto; no eleva los controles marcados NOT_RUN.
+          EOF
+          gh release create "$RELEASE_TAG" \
+            dist/ReynaCostos-Windows-x64.zip dist/ReynaCostos.exe \
+            dist/index.html dist/ac03_autonomo.html \
+            dist/BUILD_RESULT.json dist/SHA256SUMS.txt dist/build-windows.log dist/reyna-*.log \
+            --repo patrickpaucara-eng/sistema-costos-consolidado \
+            --target "$KIT_COMMIT" \
+            --title "REYNA MN01 Windows ${CANDIDATE_SHA:0:12}" \
+            --notes-file RELEASE_NOTES.md --prerelease
